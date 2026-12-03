@@ -29,3 +29,7 @@ nothing down. The built-in multiple-choice prompt has no ranking, no bisection a
 | bisect | narrow an ordered scale ("acceptable at X?"), or halve the options ("keep this half?") | a threshold, or a shortlist |
 
 Every screen has an `[e]` key that opens the options in `$EDITOR` and reloads them.
+
+## Licence
+
+MIT, see `LICENSE`.

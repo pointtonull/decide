@@ -1,6 +1,6 @@
 # Current
 
-- [-] project: scaffold repo, CLAUDE.md, first ADR, first push to GitHub
+- [x] project: scaffold repo, CLAUDE.md, first ADR, first push to GitHub
 
 # Backlog
 

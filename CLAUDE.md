@@ -14,7 +14,8 @@ person answers in a TUI, and neither side knows the answer up front. Started 202
 
 ## Ground rules
 
-- This repo is published, early and often, to the private GitHub repo `pointtonull/decide`. Keep it free of anything
+- This repo is published, early and often, to the public GitHub repo `pointtonull/decide` (MIT, since 2026-12-03; it was
+  private for its first commit). Everything pushed is world-readable and cached. Keep it free of anything
   personal: no job-search, employer, ticket or contact details, in files or in commit messages. Use made-up examples.
 - Push from this folder over `https://pointtonull@github.com/pointtonull/decide.git`, with the repo-local noreply author
   and `credential.helper '!gh auth git-credential'` (both already set). The SSH key and the global git email belong to
