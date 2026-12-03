@@ -13,5 +13,5 @@
 - [ ] tui: [e] key opens the options in the editor and reloads the screen
 - [ ] f.sort_human: back up ~/bin/f.sort_human, then add the [e] key that edits options in nvim
 - [ ] f.sort_human: check that a restart after [e] replays cached verdicts instead of re-asking
-- [ ] publish: pick a licence and decide public or private before any public push
 - [ ] skill: try it on one real decision and record how it went in an ADR
+- [x] publish: pick a licence and decide public or private before any public push
