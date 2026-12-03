@@ -1,0 +1,29 @@
+# Decide
+
+## Purpose
+
+A Claude Code skill plus small terminal tools (TUIs) for deciding together: Claude asks one question at a time, the
+person answers in a TUI, and neither side knows the answer up front. Started 2026-12-03. Design in `decisions/`.
+
+## Layout
+
+- `decisions/`: the decision log (ADRs: context, decision, consequences, revisit when, evidence). Read the latest
+  first.
+- `TODO.md`: the task list, managed with `s.todo`.
+- Still to come: `skills/decide-together/` (the skill), `src/decide/` (the Textual screens), `tests/`.
+
+## Ground rules
+
+- This repo is published, early and often, to the private GitHub repo `pointtonull/decide`. Keep it free of anything
+  personal: no job-search, employer, ticket or contact details, in files or in commit messages. Use made-up examples.
+- Push from this folder over `https://pointtonull@github.com/pointtonull/decide.git`, with the repo-local noreply author
+  and `credential.helper '!gh auth git-credential'` (both already set). The SSH key and the global git email belong to
+  the work account, so never push over SSH and never commit with the global email.
+- Commit with `-m` or `-F <file>`, never a plain `git commit`: the global `prepare-commit-msg` hook would replace the
+  message with a generated one. No AI attribution lines in commit messages.
+- `f.sort_human` lives in `~/bin` (no git history, task-list specifics inside), not in this repo. Back it up before
+  editing it; extract its engine here only after a decision in `decisions/`.
+- Tools are plain CLIs: options in (file or stdin), JSON result out (`--output`). Opening a split pane is the skill's
+  business, never the tool's.
+- Python with Textual (the dependency `f.sort_human_tui` already uses), a `pyproject.toml` with entry points and a test
+  per screen. Use a library before writing a helper.
