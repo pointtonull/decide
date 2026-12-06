@@ -1,4 +1,4 @@
-# 0003: `s.todo sort` takes the options edited with `[e]`
+# 0004: `s.todo sort` takes the options edited with `[e]`
 
 Date: 2026-12-06. Status: implemented in `s.todo` (in `~/bin`), tested, and run once against the real `f.sort_human`.
 Resolves the second consequence of ADR 0002. TODO task: `s.todo: sort: accept the options edited with [e] in

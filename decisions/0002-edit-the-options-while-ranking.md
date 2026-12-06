@@ -42,7 +42,7 @@ pieces that made it a design question and not a keybinding:
 - A restart replays what is unchanged and asks only about what is new or reworded. Checked with a real sort: pairs
   answered before the edit are never asked again, and the first question after it is the one that was open.
 - The task-list sorter refused a result that is not the same set of lines as its input, so an `[e]` edit made from it
-  made it discard the result. Relaxed since: see ADR 0003. In a direct `f.sort_human` run the edited list is what is
+  made it discard the result. Relaxed since: see ADR 0004. In a direct `f.sort_human` run the edited list is what is
   written.
 - A duplicate line stays a pre-existing quirk of the sort (they share a cache identity); it is not made worse.
 - Undo after an edit is coherent: checkpoints are sets of cache keys, not item lists.
