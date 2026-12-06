@@ -13,6 +13,7 @@
 # Backlog
 
 - [ ] tui: yes/no: [e] key edits the question in the editor and reloads the screen
+- [ ] nvim: ,mtt: show the [e] edit report of s.todo sort (tasks removed or added there; only 'Backlog sorted' is notified)
 
 # Sun 06 Dec 2026
 
