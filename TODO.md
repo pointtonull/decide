@@ -1,8 +1,8 @@
 # Current
 
-- [-] f.sort_human: back up ~/bin/f.sort_human, then add the [e] key that edits options in nvim
-- [-] tui: [e] key opens the options in the editor and reloads the screen
-- [-] f.sort_human: check that a restart after [e] replays cached verdicts instead of re-asking
+- [x] f.sort_human: back up ~/bin/f.sort_human, then add the [e] key that edits options in nvim
+- [x] tui: [e] key opens the options in the editor and reloads the screen
+- [x] f.sort_human: check that a restart after [e] replays cached verdicts instead of re-asking
 
 # Backlog
 
