@@ -3,7 +3,18 @@
 A Claude Code skill and a few terminal tools for making a decision *together* with an AI: it asks one question at a
 time, you answer in a small TUI, and it does not know the answer in advance.
 
-Status: design stage. Nothing here runs yet. See `decisions/0001-decide-together-skill-and-tuis.md`.
+Status: early. The yes/no screen runs; the others and the skill are still to come. Design in `decisions/`, starting
+with `0001-decide-together-skill-and-tuis.md`.
+
+## Try it
+
+```sh
+uv sync
+echo "Is a week enough to try it?" | uv run decide-yesno --output answer.json   # press y, n or d
+cat answer.json
+```
+
+The result is a JSON file; exit code 0 means answered, 1 cancelled (nothing written). See `decisions/0003-*.md`.
 
 ## Why
 
@@ -24,7 +35,7 @@ nothing down. The built-in multiple-choice prompt has no ranking, no bisection a
 | Tool | You do | Result |
 |---|---|---|
 | rank | compare two options at a time | an ordered list |
-| yes/no | answer y, n or "depends" | one answer |
+| yes/no | answer y, n or "depends" (and say on what) | one answer (`decide-yesno`, built) |
 | choose | pick one of N options | one option |
 | bisect | narrow an ordered scale ("acceptable at X?"), or halve the options ("keep this half?") | a threshold, or a shortlist |
 
