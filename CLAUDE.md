@@ -10,7 +10,10 @@ person answers in a TUI, and neither side knows the answer up front. Started 202
 - `decisions/`: the decision log (ADRs: context, decision, consequences, revisit when, evidence). Read the latest
   first.
 - `TODO.md`: the task list, managed with `s.todo`.
-- Still to come: `skills/decide-together/` (the skill), `src/decide/` (the Textual screens), `tests/`.
+- `pyproject.toml`, `uv.lock`: the package (Textual; one `decide-<screen>` entry point per screen).
+- `src/decide/`: `common.py` (the contract every screen shares: ADR 0003) and one module per screen (`yesno.py`).
+- `tests/`: one test file per screen, Textual pilot plus a few runs on a pty. `uv run pytest`.
+- Still to come: `skills/decide-together/` (the skill).
 
 ## Ground rules
 
