@@ -43,9 +43,11 @@ Facts that shaped the answer:
   confirmation, because the user just did it on purpose in an editor.
 - The permutation check is no longer a net for an engine bug that drops lines. It was the only one; decision 1 is the
   argument for removing it.
-- Through `,mtt` the report is not seen (see Context). The reloaded buffer shows the result; a task in the list covers
-  showing the report there.
-- An edit is lost when the write is refused (file changed, bad line); the verdicts stay cached.
+- Through `,mtt` the report is not seen (see Context). The reloaded buffer shows the result, except when the buffer had
+  unsaved edits meanwhile: `keep_edits` then puts the buffer's own lines back over the sorted file, which overwrites
+  the `[e]` edit. A task in the list covers each of the two.
+- An edit is lost when the sort is refused, in any section (file changed, bad line, a cancel in a later section); the
+  verdicts stay cached. The edits of the sections already sorted are printed first, and the error says they are not kept.
 
 ## Revisit when
 
@@ -59,9 +61,10 @@ Facts that shaped the answer:
 
 - `~/bin/tests/test_s_todo.py`: an edit written in the answer's order with its change recorded, an edit in one section
   leaving the other alone, an edit that leaves one task, an empty answer, seven kinds of bad line, the CLI report, a bad
-  edit leaving the file as it was, the report surviving a "file changed" refusal, no report without an edit, a trailing
-  space and a repeated line that are only reorderings. Run against the original `s.todo`, 16 of the 17 new tests fail
-  (the one that passes guards the silence when there was no edit).
+  edit leaving the file as it was, the report surviving a "file changed" refusal and a refusal in a later section, no
+  report without an edit, a trailing space and a repeated line that are only reorderings. Run against the original
+  `s.todo`, 18 of the 19 new tests fail (the repeated-line one only because the old `do_fmt` has no `edits=` argument);
+  the 19th guards the silence when there was no edit. The 602 older tests pass on both.
 - A real run, `s.todo sort` with the real `f.sort_human` over HTTP in a scratch folder with its own verdict cache:
   one answer, then `[e]` rewording one task, deleting one and adding one: the file and the report were as decided;
   the 31-line finish above; a quit at the first question: refused, file untouched.
