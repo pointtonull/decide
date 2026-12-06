@@ -28,7 +28,8 @@ Build a skill, `decide-together`, that drives a small set of TUIs, and publish t
    Bisect has two modes, both built: *threshold* (narrow an ordered scale, "acceptable at X?", to find the point where
    the answer flips) and *halving* (successive elimination, "keep this half?").
 3. **Every screen has an `[e]` key** that opens the options in `$EDITOR` and reloads them. For rank this restarts the
-   sort on the edited list and relies on the verdict cache to replay unchanged pairs. Not yet tested.
+   sort on the edited list and relies on the verdict cache to replay unchanged pairs. Built and tested for the ranker
+   on 2026-12-06: see ADR 0002. The other screens do not exist yet.
 4. **The skill's rules** follow decision theory, applied qualitatively (no invented numbers):
    - classify the decision by reversibility first: a reversible one is tested, not researched;
    - ask the question with the highest P(changes the decision) x benefit / cost of answering;

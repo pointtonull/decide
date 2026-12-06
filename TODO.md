@@ -13,6 +13,8 @@
 - [ ] skill: draft decide-together SKILL.md with one question per turn, no recommendation until asked, ends with an ADR
 - [ ] skill: try it on one real decision and record how it went in an ADR
 - [ ] tui: set up pyproject.toml with Textual, entry points and a pilot test harness
+- [ ] s.todo: sort: accept the options edited with [e] in f.sort_human
+- [ ] tui: draw_bar: NoMatches '#bar' at app teardown, flakes test_one_answer_per_question
 
 # Sun 06 Dec 2026
 
