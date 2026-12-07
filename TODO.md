@@ -1,20 +1,27 @@
+---
+Project: Decide
+---
+
 # Current
 
 - [ ] tui: choose screen with keys a-z, JSON result file
 - [ ] tui: bisect screen, halving mode over the options
 - [ ] tui: bisect screen, threshold mode on an ordered scale
 - [ ] tui: draw_bar: NoMatches '#bar' at app teardown, flakes test_one_answer_per_question
+- [ ] tui: yes/no: [e] key edits the question in the editor and reloads the screen
 - [ ] skill: draft decide-together SKILL.md with one question per turn, no recommendation until asked, ends with an ADR
 - [ ] skill: try it on one real decision and record how it went in an ADR
-- [x] tui: set up pyproject.toml with Textual, entry points and a pilot test harness
-- [x] tui: yes/no screen with y, n and depends keys, JSON result file
-- [x] s.todo: sort: accept the options edited with [e] in f.sort_human
+- [x] tui: TodoNauta made some progress on answer form, is it relevant here?
 
 # Backlog
 
-- [ ] tui: yes/no: [e] key edits the question in the editor and reloads the screen
-- [ ] nvim: ,mtt: show the [e] edit report of s.todo sort (tasks removed or added there; only 'Backlog sorted' is notified)
-- [ ] nvim: ,mtt: unsaved buffer edits made while Backlog sorts overwrite the [e] edit (keep_edits puts the buffer back over the sorted file)
+- [ ] skill: opener: run each screen in a split, exit status through an rc file, caller's PATH passed on (ADR 0005)
+
+# Mon 07 Dec 2026
+
+- [x] tui: set up pyproject.toml with Textual, entry points and a pilot test harness
+- [x] tui: yes/no screen with y, n and depends keys, JSON result file
+- [x] s.todo: sort: accept the options edited with [e] in f.sort_human
 
 # Sun 06 Dec 2026
 
