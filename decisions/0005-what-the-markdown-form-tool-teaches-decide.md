@@ -1,8 +1,7 @@
 # 0005: what a sibling form tool teaches Decide: the split is solved there, the screens stay here
 
-Date: 2026-12-07. Status: findings recorded, the opener proposed (not built); whether the choose screen is still built is the
-author's open question.
-TODO task: `tui: TodoNauta made some progress on answer form, is it relevant here?`.
+Date: 2026-12-07. Status: findings recorded, the opener proposed (not built). Amended 2026-12-08: the author chose to
+build the choose screen as planned (ADR 0006). TODO task: `tui: TodoNauta made some progress on answer form, is it relevant here?`.
 
 ## Context
 
@@ -56,8 +55,9 @@ Two things in it touch Decide:
   file, the status ending the wait, the caller's `PATH` passed on, no split while the user is away. A task of its own
   (`skill: opener: ...`), built when the skill needs to block on a screen.
 - Nothing is shared with TodoNauta yet: no dependency (it is not published) and no copied module.
-- Whether the choose screen is built, deferred until the skill has been tried, or dropped for the form, is the author's
-  call and stays open here.
+- Whether the choose screen is built, deferred until the skill has been tried, or dropped for the form, was left to the
+  author. **Amended 2026-12-08:** built as planned (the author: "build the choose screen as planned"); its design is
+  ADR 0006.
 
 ## Consequences
 

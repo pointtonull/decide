@@ -1,0 +1,318 @@
+"""The choose screen: keys (Textual's pilot, headless), reading the options, input and output, and the real command on
+a pty."""
+
+import json
+import os
+import sys
+
+import pexpect
+import pytest
+
+from decide import choose
+from decide.choose import LETTERS, ChooseApp, parse_options, run
+from decide.common import EXIT_ANSWERED, EXIT_CANCELLED, EXIT_INPUT, EXIT_OUTPUT, Unusable
+
+QUESTION = "Where do we meet?"
+OPTIONS = ["the office", "the park", "online"]
+TEXT = f"{QUESTION}\n- the office\n- the park\n- online\n"
+
+
+def app(options=OPTIONS, context="", arm=0):
+    return ChooseApp(QUESTION, context, options, arm=arm)
+
+
+async def press(app, *keys):
+    """Run the screen, press the keys, and return what it exited with (None: cancelled, or still open)."""
+    async with app.run_test(size=(80, 24)) as pilot:
+        await pilot.press(*keys)
+        await pilot.pause()
+    return app.return_value
+
+
+# ---- keys ----
+
+
+@pytest.mark.parametrize("key, answer", [("a", "the office"), ("b", "the park"), ("c", "online"), ("B", "the park")])
+async def test_one_letter_picks_its_option(key, answer):
+    assert await press(app(), key) == {"screen": "choose", "question": QUESTION, "answer": answer}
+
+
+def test_the_letters_skip_q_and_e():
+    assert len(LETTERS) == 24
+    assert "q" not in LETTERS and "e" not in LETTERS
+    assert LETTERS[:5] == ("a", "b", "c", "d", "f")
+    assert LETTERS[-1] == "z"
+
+
+async def test_e_is_no_option_and_f_is_the_fifth():
+    options = [f"option {n}" for n in range(1, 7)]
+    screen = app(options)
+    async with screen.run_test(size=(80, 24)) as pilot:
+        await pilot.press("e")
+        await pilot.pause()
+        assert screen.is_running  # e picks nothing and does not cancel
+        await pilot.press("f")
+        await pilot.pause()
+    assert screen.return_value["answer"] == "option 5"
+
+
+async def test_a_letter_past_the_options_does_nothing():
+    screen = app()
+    async with screen.run_test(size=(80, 24)) as pilot:
+        await pilot.press("d", "z", "D")
+        await pilot.pause()
+        assert screen.is_running
+        assert screen.return_value is None
+        await pilot.press("c")
+        await pilot.pause()
+    assert screen.return_value["answer"] == "online"
+
+
+@pytest.mark.parametrize("keys", [("q",), ("Q",), ("escape",), ("ctrl+c",)])
+async def test_cancel_returns_nothing(keys):
+    assert await press(app(), *keys) is None
+
+
+async def test_the_first_pick_is_the_only_one():
+    """Two picks before the screen has closed (keys typed ahead, a double tap): the first one stands."""
+    screen = app()
+    async with screen.run_test(size=(80, 24)) as pilot:
+        screen.action_pick("b")
+        screen.action_pick("a")
+        screen.action_back()
+        await pilot.pause()
+    assert screen.return_value["answer"] == "the park"
+
+
+async def test_keys_are_ignored_until_armed():
+    """A stray key from the pane before must not answer: nothing counts before `ready_at`, everything after."""
+    screen = app(arm=3600)
+    async with screen.run_test(size=(80, 24)) as pilot:
+        await pilot.press("a", "b", "c", "q", "escape")
+        await pilot.pause()
+        assert screen.return_value is None
+        assert screen.is_running  # not even q or esc cancelled it
+        screen.ready_at = 0  # time passes
+        await pilot.press("c")
+        await pilot.pause()
+    assert screen.return_value["answer"] == "online"
+
+
+async def test_ctrl_c_cancels_even_before_it_is_armed():
+    """Leaving is always allowed: only answers need the guard."""
+    screen = app(arm=3600)
+    async with screen.run_test(size=(80, 24)) as pilot:
+        await pilot.press("ctrl+c")
+        await pilot.pause()
+    assert not screen.is_running
+    assert screen.return_value is None
+
+
+# ---- what the screen shows ----
+
+
+async def test_the_options_are_shown_with_their_letters():
+    screen = app(context="We are four.")
+    async with screen.run_test(size=(80, 24)) as pilot:
+        await pilot.pause()
+        assert str(screen.query_one("#question").render()) == QUESTION
+        assert str(screen.query_one("#context").render()) == "We are four."
+        assert str(screen.query_one("#options").render()) == "a  the office\nb  the park\nc  online"
+        assert str(screen.query_one("#keys").render()).split() == ["a-c", "pick", "q", "cancel"]
+
+
+async def test_no_context_box_without_context():
+    screen = app()
+    async with screen.run_test(size=(80, 24)):
+        assert not screen.query("#context")
+
+
+async def test_brackets_are_shown_as_written():
+    """`[b]`, `[d]` and `[i]` are Textual markup: a question about keys or types must not lose them."""
+    screen = ChooseApp("Is [b] better than [e]?", "keys [d] and list[int]", ["[i] first", "[u] second"], arm=0)
+    async with screen.run_test(size=(80, 24)) as pilot:
+        await pilot.pause()
+        assert str(screen.query_one("#question").render()) == "Is [b] better than [e]?"
+        assert str(screen.query_one("#context").render()) == "keys [d] and list[int]"
+        assert str(screen.query_one("#options").render()) == "a  [i] first\nb  [u] second"
+
+
+async def test_24_options_fit_80x24_by_scrolling():
+    """The most options there are letters for: the keys stay on screen, say the list scrolls, and z picks the last."""
+    options = [f"option {n}" for n in range(1, 25)]
+    screen = app(options, context="Some context.\nOn two lines.")
+    async with screen.run_test(size=(80, 24)) as pilot:
+        await pilot.pause()
+        card, keys = screen.query_one("#card"), screen.query_one("#keys")
+        assert card.max_scroll_y > 0
+        assert keys.region.bottom <= 24
+        assert "scroll" in str(keys.render())
+        await pilot.press("end")
+        await pilot.pause()
+        assert card.scroll_y == card.max_scroll_y
+        await pilot.press("z")
+        await pilot.pause()
+    assert screen.return_value["answer"] == "option 24"
+
+
+async def test_a_short_list_does_not_say_scroll():
+    screen = app()
+    async with screen.run_test(size=(80, 24)) as pilot:
+        await pilot.pause()
+        assert "scroll" not in str(screen.query_one("#keys").render())
+
+
+# ---- reading the options ----
+
+
+def test_parse_options():
+    text = "Where do we meet?\nWe are four.\n- the office\n* the park\n+   online,  at  noon \n\nIt is cold.\n---"
+    assert parse_options(text) == (
+        "Where do we meet?",
+        "We are four.\n\nIt is cold.\n---",
+        ["the office", "the park", "online, at noon"],
+    )
+
+
+@pytest.mark.parametrize(
+    "text, why",
+    [
+        ("Where?\n- only one", "1 option"),
+        ("Where?\nno bullets at all", "0 options"),
+        ("Where?\n- here\n-\n- there", "option 2 is empty"),
+        ("Where?\n- here\n-   \n- there", "option 2 is empty"),
+        ("Where?\n- here\n- there\n-  here ", "'here' is there twice"),
+        ("- here\n- there\n- elsewhere", "the first line is the question"),
+        ("Where?\n" + "\n".join(f"- place {n}" for n in range(25)), "25 options: at most 24"),
+    ],
+)
+def test_parse_options_refuses_what_is_no_choice(text, why):
+    with pytest.raises(Unusable) as refused:
+        parse_options(text)
+    assert refused.value.code == EXIT_INPUT
+    assert why in str(refused.value)
+
+
+def test_24_options_are_accepted():
+    _, _, options = parse_options("Where?\n" + "\n".join(f"- place {n}" for n in range(24)))
+    assert len(options) == 24
+
+
+# ---- input and output ----
+
+
+def write(tmp_path, text=TEXT):
+    path = tmp_path / "q.txt"
+    path.write_text(text, encoding="utf-8")
+    return path
+
+
+def test_a_text_that_is_no_choice_is_refused_before_any_screen(tmp_path, capsys):
+    question = write(tmp_path, "Where?\n- only here\n")
+    assert run([str(question), "-o", str(tmp_path / "out.json")]) == EXIT_INPUT
+    assert "a choice needs two or more" in capsys.readouterr().err
+
+
+def test_an_empty_text_is_refused(tmp_path, capsys):
+    question = write(tmp_path, " \n\n")
+    assert run([str(question), "-o", str(tmp_path / "out.json")]) == EXIT_INPUT
+    assert "empty" in capsys.readouterr().err
+
+
+def test_a_missing_file_is_refused(tmp_path, capsys):
+    assert run([str(tmp_path / "nope.txt"), "-o", str(tmp_path / "out.json")]) == EXIT_INPUT
+    assert "cannot read" in capsys.readouterr().err
+
+
+def test_an_unwritable_output_is_refused_before_asking(tmp_path, capsys):
+    question = write(tmp_path)
+    assert run([str(question), "-o", str(tmp_path / "missing-folder" / "out.json")]) == EXIT_OUTPUT
+    assert "not a writable folder" in capsys.readouterr().err
+
+
+def test_the_output_option_is_required(tmp_path):
+    with pytest.raises(SystemExit) as stop:
+        run([str(write(tmp_path))])
+    assert stop.value.code == 2
+
+
+def test_run_writes_the_choice_and_exits_0(tmp_path, monkeypatch):
+    """`run` end to end with the terminal part stubbed: what the app returns is what lands in the file."""
+    out = tmp_path / "out.json"
+    monkeypatch.setattr(choose, "reattach_terminal", lambda: None)
+    monkeypatch.setattr(ChooseApp, "run", lambda self, **kw: {"screen": "choose", "answer": self.options[1]})
+    assert run([str(write(tmp_path)), "-o", str(out)]) == EXIT_ANSWERED
+    assert json.loads(out.read_text()) == {"screen": "choose", "answer": "the park"}
+
+
+def test_run_cancelled_writes_nothing(tmp_path, monkeypatch):
+    out = tmp_path / "out.json"
+    monkeypatch.setattr(choose, "reattach_terminal", lambda: None)
+    monkeypatch.setattr(ChooseApp, "run", lambda self, **kw: None)
+    assert run([str(write(tmp_path)), "-o", str(out)]) == EXIT_CANCELLED
+    assert not out.exists()
+
+
+# ---- the real command, on a terminal of its own ----
+
+
+def spawn(tmp_path, command):
+    env = {**os.environ, "DECIDE_ARM": "0.2", "TERM": "xterm-256color"}
+    return pexpect.spawn("/bin/sh", ["-c", command], cwd=tmp_path, env=env, dimensions=(24, 80), timeout=20)
+
+
+def finish(child):
+    child.expect(pexpect.EOF)
+    child.close()
+    return child.exitstatus
+
+
+def test_real_terminal_with_a_question_file(tmp_path):
+    write(tmp_path, f"{QUESTION}\nWe are four.\n- the office\n- the park\n- online\n")
+    child = spawn(tmp_path, f"{sys.executable} -m decide.choose q.txt -o out.json")
+    child.expect("Where do we meet")
+    child.expect("We are four")
+    child.expect("online")
+    child.expect(pexpect.TIMEOUT, timeout=0.5)  # past the arm delay (0.2 s; the delay itself is tested with the pilot)
+    child.send("b")
+    assert finish(child) == EXIT_ANSWERED
+    assert json.loads((tmp_path / "out.json").read_text()) == {
+        "screen": "choose",
+        "question": QUESTION,
+        "answer": "the park",
+    }
+
+
+def test_real_terminal_with_the_options_piped_in(tmp_path):
+    """stdin is the text, not the keyboard: the screen must take its keys from the terminal."""
+    child = spawn(
+        tmp_path,
+        f"printf '{QUESTION}\\n- the office\\n- the park\\n- online\\n' | "
+        f"{sys.executable} -m decide.choose -o out.json",
+    )
+    child.expect("Where do we meet")
+    child.expect(pexpect.TIMEOUT, timeout=0.5)
+    child.send("c")
+    assert finish(child) == EXIT_ANSWERED
+    assert json.loads((tmp_path / "out.json").read_text())["answer"] == "online"
+
+
+def test_real_terminal_with_24_options_picks_the_last(tmp_path):
+    write(tmp_path, "Which one?\n" + "\n".join(f"- place {n}" for n in range(1, 25)) + "\n")
+    child = spawn(tmp_path, f"{sys.executable} -m decide.choose q.txt -o out.json")
+    child.expect("Which one")
+    child.expect("scroll")
+    child.expect(pexpect.TIMEOUT, timeout=0.5)
+    child.send("z")
+    assert finish(child) == EXIT_ANSWERED
+    assert json.loads((tmp_path / "out.json").read_text())["answer"] == "place 24"
+
+
+def test_real_terminal_cancel_writes_nothing_and_exits_1(tmp_path):
+    write(tmp_path)
+    child = spawn(tmp_path, f"{sys.executable} -m decide.choose q.txt -o out.json")
+    child.expect("Where do we meet")
+    child.expect(pexpect.TIMEOUT, timeout=0.5)
+    child.send("q")
+    assert finish(child) == EXIT_CANCELLED
+    assert not (tmp_path / "out.json").exists()

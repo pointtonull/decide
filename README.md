@@ -3,8 +3,8 @@
 A Claude Code skill and a few terminal tools for making a decision *together* with an AI: it asks one question at a
 time, you answer in a small TUI, and it does not know the answer in advance.
 
-Status: early. The yes/no screen runs; the others and the skill are still to come. Design in `decisions/`, starting
-with `0001-decide-together-skill-and-tuis.md`.
+Status: early. The yes/no and choose screens run; the others and the skill are still to come. Design in `decisions/`,
+starting with `0001-decide-together-skill-and-tuis.md`.
 
 ## Try it
 
@@ -12,9 +12,12 @@ with `0001-decide-together-skill-and-tuis.md`.
 uv sync
 echo "Is a week enough to try it?" | uv run decide-yesno --output answer.json   # press y, n or d
 cat answer.json
+printf 'Where do we meet?\n- the office\n- the park\n- online\n' | uv run decide-choose --output choice.json   # a, b or c
+cat choice.json
 ```
 
-The result is a JSON file; exit code 0 means answered, 1 cancelled (nothing written). See `decisions/0003-*.md`.
+The result is a JSON file; exit code 0 means answered, 1 cancelled (nothing written). See `decisions/0003-*.md` and
+`decisions/0006-*.md`.
 
 ## Why
 
@@ -36,7 +39,7 @@ nothing down. The built-in multiple-choice prompt has no ranking, no bisection a
 |---|---|---|
 | rank | compare two options at a time | an ordered list |
 | yes/no | answer y, n or "depends" (and say on what) | one answer (`decide-yesno`, built) |
-| choose | pick one of N options | one option |
+| choose | pick one of up to 24 options with one letter | one option (`decide-choose`, built) |
 | bisect | narrow an ordered scale ("acceptable at X?"), or halve the options ("keep this half?") | a threshold, or a shortlist |
 
 Every screen has an `[e]` key that opens the options in `$EDITOR` and reloads them.

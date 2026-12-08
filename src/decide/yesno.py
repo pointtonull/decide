@@ -24,7 +24,6 @@ pane before cannot answer.
 import argparse
 import sys
 
-from rich.text import Text
 from textual.app import ComposeResult
 from textual.binding import Binding
 from textual.containers import Vertical
@@ -36,6 +35,7 @@ from decide.common import (
     ArmedApp,
     Unusable,
     check_output,
+    hint,
     read_text,
     reattach_terminal,
     run_app,
@@ -49,14 +49,6 @@ def split_question(text):
     """The text as `(question, context)`: the first line, and what follows it."""
     question, _, context = text.strip().partition("\n")
     return question.strip(), context.strip()
-
-
-def hint(keys):
-    out = Text()
-    for key, what in keys:
-        out.append(key, style="bold #cccccc")
-        out.append(f" {what}   ")
-    return out
 
 
 class YesNoApp(ArmedApp):

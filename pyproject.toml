@@ -12,6 +12,7 @@ dependencies = [
 
 [project.scripts]
 decide-yesno = "decide.yesno:main"
+decide-choose = "decide.choose:main"
 
 [dependency-groups]
 dev = [

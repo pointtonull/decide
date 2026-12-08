@@ -19,6 +19,7 @@ import tempfile
 import time
 from pathlib import Path
 
+from rich.text import Text
 from textual.app import App
 
 EXIT_ANSWERED = 0
@@ -35,6 +36,15 @@ Screen { background: #0c0c0c; color: #eeeeee; align: center middle; }
 #card { width: 80%; max-width: 100; height: auto; padding: 1 2; background: #141414; border: round #444444; }
 #keys { width: 80%; max-width: 100; height: auto; padding: 1 1 0 1; color: #888888; }
 """
+
+
+def hint(keys):
+    """The line of keys under a screen: `(key, what it does)` pairs, the key in bold."""
+    out = Text()
+    for key, what in keys:
+        out.append(key, style="bold #cccccc")
+        out.append(f" {what}   ")
+    return out
 
 
 class Unusable(Exception):
