@@ -1,5 +1,7 @@
 # decide
 
+![decide-yesno answering "Is a week enough to try it?", then decide-choose picking where to meet, each followed by its JSON answer](docs/demo.gif)
+
 A Claude Code skill and a few terminal tools for making a decision *together* with an AI: it asks one question at a
 time, you answer in a small TUI, and it does not know the answer in advance.
 
