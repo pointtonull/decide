@@ -5,8 +5,8 @@
 A Claude Code skill and a few terminal tools for making a decision *together* with an AI: it asks one question at a
 time, you answer in a small TUI, and it does not know the answer in advance.
 
-Status: early. The yes/no and choose screens run, and the skill is a draft (`skills/decide-together/SKILL.md`, not yet
-tried on a real decision); the other screens are still to come. Design in `decisions/`,
+Status: early. The yes/no, choose and bisect (halving) screens run, and the skill is a draft
+(`skills/decide-together/SKILL.md`, not yet tried on a real decision); the other screens are still to come. Design in `decisions/`,
 starting with `0001-decide-together-skill-and-tuis.md`.
 
 ## Try it
@@ -17,10 +17,12 @@ echo "Is a week enough to try it?" | uv run decide-yesno --output answer.json   
 cat answer.json
 printf 'Where do we meet?\n- the office\n- the park\n- online\n' | uv run decide-choose --output choice.json   # a, b or c
 cat choice.json
+printf 'Which name?\n- Aurora\n- Borealis\n- Cirrus\n- Drift\n' | uv run decide-bisect --output narrowed.json   # a, b, u or s
+cat narrowed.json
 ```
 
-The result is a JSON file; exit code 0 means answered, 1 cancelled (nothing written). See `decisions/0003-*.md` and
-`decisions/0006-*.md`.
+The result is a JSON file; exit code 0 means answered, 1 cancelled (nothing written). See `decisions/0003-*.md`,
+`decisions/0006-*.md` and `decisions/0008-*.md`.
 
 ## Why
 
@@ -43,7 +45,7 @@ nothing down. The built-in multiple-choice prompt has no ranking, no bisection a
 | rank | compare two options at a time | an ordered list |
 | yes/no | answer y, n or "depends" (and say on what) | one answer (`decide-yesno`, built) |
 | choose | pick one of up to 24 options with one letter | one option (`decide-choose`, built) |
-| bisect | narrow an ordered scale ("acceptable at X?"), or halve the options ("keep this half?") | a threshold, or a shortlist |
+| bisect | halve the options (keep the first or the second half, any number of options), or narrow an ordered scale ("acceptable at X?", not built) | a shortlist or one option (`decide-bisect`, halving built), or a threshold |
 
 Every screen has an `[e]` key that opens the options in `$EDITOR` and reloads them.
 

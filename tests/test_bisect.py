@@ -180,17 +180,44 @@ async def test_cancel_returns_nothing(keys):
     assert await press(app(), *keys) is None
 
 
+def count_exits(screen):
+    """The results the screen exits with, in order: `exit` is replaced by a recorder that still exits."""
+    exits, real_exit = [], screen.exit
+    screen.exit = lambda result=None, **kwargs: (exits.append(result), real_exit(result))[0]
+    return exits
+
+
 async def test_the_first_ending_is_the_only_one():
     """Keys typed ahead, a double tap: once the answer is given nothing else counts before the screen has closed."""
     screen = app(["Aurora", "Borealis"])
+    exits = count_exits(screen)
     async with screen.run_test(size=(80, 24)) as pilot:
+        screen.action_keep("first")
         screen.action_keep("first")
         screen.action_keep("second")
         screen.action_stop()
         screen.action_undo()
         screen.action_back()
         await pilot.pause()
-    assert screen.return_value == result(["Aurora"], step("first", ["Borealis"]))
+    assert exits == [result(["Aurora"], step("first", ["Borealis"]))]
+    assert screen.return_value == exits[0]
+    assert screen.remaining == ["Aurora"]
+
+
+async def test_a_stop_is_the_only_ending_too():
+    screen = app()
+    exits = count_exits(screen)
+    async with screen.run_test(size=(80, 24)) as pilot:
+        screen.action_keep("first")
+        screen.action_stop()
+        screen.action_stop()
+        screen.action_keep("second")
+        screen.action_undo()
+        screen.action_back()
+        await pilot.pause()
+    assert exits == [result(NAMES[:4], step("first", NAMES[4:]))]
+    assert screen.remaining == NAMES[:4]
+    assert len(screen.history) == 1
 
 
 async def test_keys_are_ignored_until_armed():
@@ -226,10 +253,12 @@ async def test_the_keys_are_guarded_again_after_every_step():
         await pilot.press("a")
         await pilot.pause()
         assert screen.remaining == NAMES[:4]
-        await pilot.press("b", "u", "s")  # too soon: the clock was started again
-        await pilot.pause()
-        assert screen.remaining == NAMES[:4]
-        assert screen.is_running
+        for key in "buBs":  # each one too soon: the clock was started again by the step
+            await pilot.press(key)
+            await pilot.pause()
+            assert screen.remaining == NAMES[:4], key
+            assert len(screen.history) == 1, key
+            assert screen.is_running, key
         screen.ready_at = 0
         await pilot.press("b")
         await pilot.pause()

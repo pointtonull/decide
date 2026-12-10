@@ -180,6 +180,7 @@ class HalvingApp(ArmedApp):
         if not self.armed or self.done or not self.history:
             return
         _, _, self.remaining = self.history.pop()
+        self.arm()
         self.show_step()
 
     def action_stop(self):

@@ -4,7 +4,6 @@ Project: Decide
 
 # Current
 
-- [-] tui: bisect screen, halving mode over the options
 - [-] tui: bisect screen, threshold mode on an ordered scale
 - [-] tui: draw_bar: NoMatches '#bar' at app teardown, flakes test_one_answer_per_question
 - [-] tui: yes/no: [e] key edits the question in the editor and reloads the screen
@@ -12,6 +11,7 @@ Project: Decide
 - [x] tui: TodoNauta made some progress on answer form, is it relevant here?
 - [x] tui: choose screen with keys a-z, JSON result file
 - [x] skill: draft decide-together SKILL.md with one question per turn, no recommendation until asked, ends with an ADR
+- [x] tui: bisect screen, halving mode over the options
 
 # Backlog
 
@@ -19,6 +19,8 @@ Project: Decide
 - [ ] tui: choose: [e] key edits the options in the editor and reloads the screen
 - [ ] tui: yes/no: the question and context are read as Textual markup, so [b] or [e] in them vanishes (ADR 0006)
 - [ ] skill: install: make skills/decide-together discoverable by Claude Code
+- [ ] skill: SKILL.md and ADR 0007: name decide-bisect (halving, ADR 0008) among the screens the skill can drive
+- [ ] tui: bisect: add the [e] key that edits the options in the editor and reloads the screen
 
 # Mon 07 Dec 2026
 

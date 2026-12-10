@@ -12,7 +12,7 @@ person answers in a TUI, and neither side knows the answer up front. Started 202
 - `TODO.md`: the task list, managed with `s.todo`.
 - `pyproject.toml`, `uv.lock`: the package (Textual; one `decide-<screen>` entry point per screen).
 - `src/decide/`: `common.py` (the contract every screen shares: ADR 0003) and one module per screen (`yesno.py`,
-  `choose.py`).
+  `choose.py`, `bisect.py`).
 - `tests/`: one test file per screen, Textual pilot plus a few runs on a pty. `uv run pytest`.
 - `skills/decide-together/SKILL.md`: the skill (a draft, ADR 0007).
 
