@@ -5,7 +5,8 @@
 A Claude Code skill and a few terminal tools for making a decision *together* with an AI: it asks one question at a
 time, you answer in a small TUI, and it does not know the answer in advance.
 
-Status: early. The yes/no and choose screens run; the others and the skill are still to come. Design in `decisions/`,
+Status: early. The yes/no and choose screens run, and the skill is a draft (`skills/decide-together/SKILL.md`, not yet
+tried on a real decision); the other screens are still to come. Design in `decisions/`,
 starting with `0001-decide-together-skill-and-tuis.md`.
 
 ## Try it

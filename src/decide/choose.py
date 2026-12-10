@@ -25,7 +25,6 @@ pane before cannot answer.
 """
 
 import argparse
-import re
 import string
 import sys
 
@@ -35,6 +34,7 @@ from textual.binding import Binding
 from textual.containers import VerticalScroll
 from textual.widgets import Static
 
+from decide import common
 from decide.common import (
     DARK,
     EXIT_INPUT,
@@ -48,31 +48,15 @@ from decide.common import (
 )
 
 LETTERS = tuple(letter for letter in string.ascii_lowercase if letter not in "qe")
-BULLET = re.compile(r"^\s*[-*+](?:\s+(.*?))?\s*$")  # `- x`, and a bare `-` (an empty option, refused); not `---`
 
 
 def parse_options(text):
-    """The text as `(question, context, options)`; `Unusable` (exit 2) when it is not a choice."""
-    first, *rest = text.strip().splitlines()
-    if BULLET.match(first):
-        raise Unusable(EXIT_INPUT, "the first line is the question, not an option")
-    context, options = [], []
-    for line in rest:
-        bullet = BULLET.match(line)
-        if bullet is None:
-            context.append(line)
-            continue
-        option = " ".join((bullet.group(1) or "").split())
-        if not option:
-            raise Unusable(EXIT_INPUT, f"option {len(options) + 1} is empty")
-        if option in options:
-            raise Unusable(EXIT_INPUT, f"the option {option!r} is there twice")
-        options.append(option)
-    if len(options) < 2:
-        raise Unusable(EXIT_INPUT, f"{len(options)} option{'s' * (len(options) != 1)}: a choice needs two or more")
+    """The text as `(question, context, options)`; `Unusable` (exit 2) when it is not a choice, or has more options
+    than there are letters."""
+    question, context, options = common.parse_options(text)
     if len(options) > len(LETTERS):
         raise Unusable(EXIT_INPUT, f"{len(options)} options: at most {len(LETTERS)} fit the letters a to z")
-    return first.strip(), "\n".join(context).strip(), options
+    return question, context, options
 
 
 def option_lines(options):

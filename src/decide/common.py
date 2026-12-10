@@ -14,6 +14,7 @@ The screen never opens a pane itself; whoever runs it (the skill) does, and bloc
 
 import json
 import os
+import re
 import sys
 import tempfile
 import time
@@ -89,6 +90,34 @@ def read_text(source):
     if not text.strip():
         raise Unusable(EXIT_INPUT, f"{'stdin' if source == '-' else source} is empty: nothing to ask")
     return text.strip()
+
+
+BULLET = re.compile(r"^\s*[-*+](?:\s+(.*?))?\s*$")  # `- x`, and a bare `-` (an empty option, refused); not `---`
+
+
+def parse_options(text):
+    """The text as `(question, context, options)` for the screens that take a list: the first line is the question,
+    every bullet line (`- `, `* `, `+ `) an option in order, any other line context. `Unusable` (exit 2) when it is
+    not a choice: fewer than two options, an empty or repeated one, or a bullet where the question should be. Whether
+    there are too many is the screen's to say."""
+    first, *rest = text.strip().splitlines()
+    if BULLET.match(first):
+        raise Unusable(EXIT_INPUT, "the first line is the question, not an option")
+    context, options = [], []
+    for line in rest:
+        bullet = BULLET.match(line)
+        if bullet is None:
+            context.append(line)
+            continue
+        option = " ".join((bullet.group(1) or "").split())
+        if not option:
+            raise Unusable(EXIT_INPUT, f"option {len(options) + 1} is empty")
+        if option in options:
+            raise Unusable(EXIT_INPUT, f"the option {option!r} is there twice")
+        options.append(option)
+    if len(options) < 2:
+        raise Unusable(EXIT_INPUT, f"{len(options)} option{'s' * (len(options) != 1)}: a choice needs two or more")
+    return first.strip(), "\n".join(context).strip(), options
 
 
 def reattach_terminal():
