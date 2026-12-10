@@ -173,14 +173,13 @@ class HalvingApp(ArmedApp):
         if len(kept) == 1:
             self.finish()
             return
-        pass
+        self.arm()  # the keys typed while the new halves are being read are not for them
         self.show_step()
 
     def action_undo(self):
         if not self.armed or self.done or not self.history:
             return
         _, _, self.remaining = self.history.pop()
-        self.arm()
         self.show_step()
 
     def action_stop(self):
