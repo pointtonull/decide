@@ -77,6 +77,27 @@ follows meant settling what the slogans left open:
     - **The record**: `steps[].dropped` is what the Options section of the written ADR needs, "which were ruled out and
       by which answer", and the skill points there.
     - **The exit-2 line** says "more than 24" is choose's refusal; bisect has no cap.
+11. **`decide-bisect --mode threshold` is named beside it** (2026-12-13), with ADR 0009's contract: a row in the table
+    of screens (where "acceptable?" turns from yes to no along a scale; choose's input text, each bullet a point, yes
+    end first and no end last; `answer` an object with `last_yes`, `first_no` and `undecided`) and a paragraph. What the
+    paragraph and the lines around it say:
+    - **Yes end first is the main instruction.** The screen has no `--reverse`, and a list ordered the other way is
+      read with every answer inverted, with only the screen's line "yes at the top of the list" to catch it. So Claude
+      words the question so that a yes at one point means yes at every point before it ("Is a wait of up to ...
+      acceptable?"), writes the points in that order, and gets a made-up example (a wait, shortest first).
+    - **A scale is the one list Claude orders itself.** Rule 2's order (the person's, new ones after, else
+      alphabetical) would break it, so rule 2 carries the exception and the paragraph says the scale's own order holds.
+      The points are values the person gave or Claude looked up; any made up to fill the range go in the Evidence of
+      the written record, since where the points sit decides which questions get asked.
+    - **One run is one question for rule 1.** Inside it the person answers up to ceil(log2(n+1)) yes/no at points, all
+      of one question: where the answer turns. In chat the same search is one turn per point, at the middle of the
+      points still undecided, narrowed by each answer.
+    - **Where it fits**: under "eliminate before comparing", an "acceptable at X?" over a scale of values is one
+      threshold screen, not a yes/no screen per value.
+    - **Reading the result**: a null `last_yes` or `first_no` means the scale never turns; a non-empty `undecided` is a
+      range the person left with `s`, reported as a range, not as settled (rule 4). The search takes the answers as
+      consistent and cannot see a yes below a no (ADR 0009, consequences), so Claude looks through `steps` for one and
+      asks at that point again.
 
 ## Consequences
 
@@ -84,8 +105,16 @@ follows meant settling what the slogans left open:
   the pane. The trial on a real decision (its own task) runs in that state.
 - A line between questions about what an answer settled is allowed, and it is a place where a lean can get in.
 - No cap on the number of questions: the stopping test is the only brake.
-- `decide-yesno` and `decide-choose` are not on `PATH` on the author's machine (`command -v` finds nothing); the skill
-  says they run through `uv run` in a checkout or installed.
+- `decide-yesno`, `decide-choose` and `decide-bisect` are not on `PATH` on the author's machine (`command -v` finds
+  nothing); the skill says they run through `uv run` in a checkout or installed.
+- A halving drops half the list on a key. When both halves hold an option the person would take, they lose one (ADR
+  0008); the skill names `u` and `s` and says nothing more about it, since a warning could lean.
+- In chat a halving repeats the whole list each turn: at most 3 turns for 8 options, 5 for 30. Not tried on a real
+  decision beyond the smoke run below.
+- A threshold asked in chat is the same search done by hand: the person sees no scale, and Claude has to keep the
+  undecided points straight across turns. The skill gives the rule and no more.
+- The yes-end rule needs a question whose answer turns once along the scale. One where yes sits in the middle (not too
+  short, not too long) fits no threshold screen, and the skill does not say what to do then.
 
 ## Revisit when
 
@@ -93,7 +122,14 @@ follows meant settling what the slogans left open:
   independent filters) and the reading of "round" in decision 5.
 - A recap line, a framing sentence or the order of options is seen to lean: tighten the rule or drop the line.
 - The opener exists: replace the "no opener ships with this skill" paragraph with its use.
-- Rank or bisect is built and published: a row each in the table of screens.
+- Rank is built and published: a row in the table of screens. (Bisect's rows are in: decisions 10 and 11.)
+- A halving is run on a real decision: whether "by the person's own criterion" is enough, or Claude has to ask for the
+  criterion first, in chat, and not offer examples (the smoke run offered "sound, feel, fit with the project", which
+  leans a little); whether the order of the halves is seen to lean.
+- A halving in chat with 30 options is too slow, or too long to read each turn: show only the ends of the halves, or
+  open the pane.
+- A threshold is run on a real decision: whether Claude gets the yes end right without being told, whether the rule on
+  made-up points holds, and whether one run counting as one question is too many yes/no for the person.
 - Claude Code's `AskUserQuestion` stops marking options as recommended: the override in decision 3 can go.
 
 ## Evidence
@@ -111,3 +147,23 @@ follows meant settling what the slogans left open:
 - The contract the skill states (exit codes, input shapes, the 24-option limit, the refusals) matches `src/decide/` and
   ADRs 0003 and 0006. This work touches no code; the suite, run at its start on 2026-12-10, passed (67).
 - A search of the skill for names of the author's tools, paths and people found none.
+- Checked on 2026-12-13, when the halving mode was named: the skill's claims about `decide-bisect` against
+  `src/decide/bisect.py`, `src/decide/common.py` and ADR 0008: no cap on the options (a long list is what bisecting is
+  for), choose's input shape through `common.parse_options`, the refusals (fewer than two options, an empty or repeated
+  one, a bullet where the question should be) as exit 2 and the 24 cap only in `choose.parse_options`, `a` and `b`
+  keeping the first and second half, `u` undo, `s` stop, `answer` a list of the options left in the order given, and
+  `steps` with `kept` and `dropped`. The suite passed (176 tests, 66 s). This work touched no code.
+- One smoke run on 2026-12-13: `claude -p --tools "" --append-system-prompt-file <SKILL.md>`, with 30 made-up project
+  names. It asked in chat, as the skill says: the list restated in the order given, then two halves of 15 lettered a
+  and b with "stop here", no recommendation and no "(Recommended)". It said the cut was to a shortlist compared
+  afterwards. One lean: it offered example criteria ("sound, feel, fit with the project"), the revisit point above.
+  One run without tools: not a trial, and it checks nothing past the first step (undo, the stop, the shortlist going
+  to a choose screen, the ADR with `dropped`).
+- Decision 11, checked on 2026-12-13: the table row against `decide-bisect --help` and ADR 0009 decisions 2, 5 and 8
+  (the input, the yes end, the null bounds, `undecided`). A smoke run as on 2026-12-10, without tools, with a made-up
+  decision (how long a wait for a new sofa is acceptable, "anywhere from a day to three months"): one chat question
+  ending the reply, "Is a wait of up to 1 month acceptable ...", worded so that a yes carries to the shorter waits, with
+  no recommendation and no "(Recommended)". It also offered "depends", which the threshold screen has no key for, took
+  1 month as the middle without listing the points, and said `decide-bisect` was "not found" though it had no tool to
+  run it. One run, one turn: nothing is checked of the later turns (narrowing by the answers, the written list with
+  the yes end first, reading a result with a null bound or a non-empty `undecided`).

@@ -99,11 +99,19 @@ class ArmedApp(App[dict]):
         with tempfile.TemporaryDirectory(prefix="decide.") as tmp:
             path = os.path.join(tmp, name)
             Path(path).write_text(text, encoding="utf-8")
+            run = failure = None
             try:
                 with self.suspend():
-                    run = subprocess.run([*editor_command(), path])
-            except (OSError, ValueError, SuspendNotSupported) as error:
-                self.notify(f"cannot run the editor ({error})", severity="error", markup=False)
+                    # Caught inside the block: `suspend` has no `finally`, so an exception leaving it would skip the
+                    # resume and leave the screen dead.
+                    try:
+                        run = subprocess.run([*editor_command(), path])
+                    except (OSError, ValueError) as error:
+                        failure = error
+            except SuspendNotSupported as error:
+                failure = error
+            if run is None:
+                self.notify(f"cannot run the editor ({failure})", severity="error", markup=False)
                 return None
             if run.returncode:
                 self.notify("edit cancelled")

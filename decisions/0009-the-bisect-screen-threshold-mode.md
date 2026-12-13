@@ -67,7 +67,8 @@ ADR 0001 described the threshold mode in one line. What the line left open:
 - Which end is yes is the caller's to get right. A list ordered the other way is read with the meaning inverted, and
   the line "yes at the top" is the person's only chance to notice it.
 - Halving did not change: its 58 tests passed before and after the move to a base class, with no edit.
-- `SKILL.md` does not name either mode yet; the backlog tasks for it are separate.
+- `SKILL.md` did not name either mode when this was written; it names both since 2026-12-13 (ADR 0007, decisions 10
+  and 11).
 
 ## Revisit when
 
