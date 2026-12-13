@@ -4,7 +4,6 @@ Project: Decide
 
 # Current
 
-- [-] tui: draw_bar: NoMatches '#bar' at app teardown, flakes test_one_answer_per_question
 - [ ] skill: try it on one real decision and record how it went in an ADR
 - [ ] skill: opener: run each screen in a split, exit status through an rc file, caller's PATH passed on (ADR 0005)
 - [ ] tui: choose: [e] key edits the options in the editor and reloads the screen
@@ -16,6 +15,7 @@ Project: Decide
 - [x] skill: SKILL.md and ADR 0007: name decide-bisect --mode threshold (ADR 0009) for 'acceptable at X?' on a scale ordered from yes to no
 - [x] tui: yes/no: [e] key edits the question in the editor and reloads the screen
 - [x] tui: bisect screen, threshold mode on an ordered scale
+- [x] tui: draw_bar: NoMatches '#bar' at app teardown, flakes test_one_answer_per_question
 
 # Backlog
 
