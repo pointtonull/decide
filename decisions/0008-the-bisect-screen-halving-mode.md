@@ -32,8 +32,8 @@ ADR 0001 described halving in one line: "successive elimination, 'keep this half
    options are left and how many steps at most (ceil(log2 n)).
 4. **It ends by itself at one option**, or earlier when the person presses `s`: what is left is the shortlist.
 5. **Keys**: `a`, `b`, `u` undoes the last step (and again, back to the whole list), `s` stops, `q`, esc and ctrl+c
-   cancel. Capitals work. `u undo` is on the keys line only when there is a step to undo. `e` is left unbound for the
-   `[e]` key every screen is to get, so adding it moves nothing.
+   cancel. Capitals work. `u undo` is on the keys line only when there is a step to undo. `e` was left unbound for the
+   `[e]` key every screen is to get, so adding it moved nothing: it edits the options now (ADR 0012).
 6. **The guards**: keys are ignored for `DECIDE_ARM` seconds after the screen opens (ADR 0003), and again after every
    step and every undo, so a double tap, or a key typed while the new halves are being read, cannot drop two halves.
    Once the answer is given nothing else counts before the screen closes, and it exits once.
@@ -64,7 +64,7 @@ ADR 0001 described halving in one line: "successive elimination, 'keep this half
   ranker.
 - The lull after a step feels like a dead key: make it shorter than the first arm delay.
 - The threshold mode is built: add `--mode`, and decide whether the two share a module or an input.
-- The `[e]` key is built for this screen: its own task.
+- The `[e]` key was built for this screen in its own task: ADR 0012.
 - A list whose options are long enough that two halves of 8 do not fit a pane: show fewer lines per half.
 
 ## Evidence

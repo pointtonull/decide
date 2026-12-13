@@ -41,7 +41,7 @@ shape could feed both. What the choose screen had to settle:
 - The skill gets a pick-one screen with no recommendation on it: the options are shown as given, in the order given.
 - There is no "none of these" and no note: the only way out is a cancel, which says nothing about why.
 - An option reached by scrolling costs a key or two more; 24 options at 80x24 is the case tested.
-- The `[e]` key is its own task, as it is for yes/no.
+- The `[e]` key was its own task, as it was for yes/no: built in ADR 0012.
 
 ## Revisit when
 
@@ -62,7 +62,7 @@ shape could feed both. What the choose screen had to settle:
   tests fail) and the one-pick guard. Focusing the card by hand turned out to be unneeded, since Textual focuses the only
   focusable widget, so that line was dropped.
 - The brackets test failed before the fix: `Is [b] better than [e]?` showed as `Is  better than ?`. The yes/no screen
-  shows its question the same way and has the same fault: a task of its own.
+  shows its question the same way and has the same fault: a task of its own, done in ADR 0012.
 - The whole suite, yes/no included after `hint` moved: 67 passed. The headless choose tests ran 20 times in a row with
   no failure (a teardown race like the ranker's `#bar` flake was the worry).
 - Screenshots at 80x24 with 4 and 24 options, set beside the yes/no screen's: the same card, the letters bold, the

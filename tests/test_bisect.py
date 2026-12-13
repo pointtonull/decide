@@ -673,8 +673,8 @@ def test_run_cancelled_writes_nothing(tmp_path, monkeypatch):
 # ---- the real command, on a terminal of its own ----
 
 
-def spawn(tmp_path, command):
-    env = {**os.environ, "DECIDE_ARM": "0.2", "TERM": "xterm-256color"}
+def spawn(tmp_path, command, **extra):
+    env = {**os.environ, "DECIDE_ARM": "0.2", "TERM": "xterm-256color", **extra}
     return pexpect.spawn("/bin/sh", ["-c", command], cwd=tmp_path, env=env, dimensions=(24, 80), timeout=20)
 
 
@@ -761,6 +761,55 @@ def test_real_terminal_cancel_writes_nothing_and_exits_1(tmp_path):
     child.send("q")
     assert finish(child) == EXIT_CANCELLED
     assert not (tmp_path / "out.json").exists()
+
+
+FAKE_EDITOR = """#!/bin/sh
+cp "$1" seen.txt
+basename "$1" > name.txt
+if [ -t 0 ]; then touch has-a-terminal; fi
+printf '%s\\n- Eclipse\\n' "$(cat "$1")" > "$1"
+sleep 0.5
+"""
+
+
+def fake_editor(tmp_path):
+    """An editor that adds one more option at the end of the text, takes half a second, and notes what it was given:
+    the text, the file's name, and whether it had a terminal."""
+    editor = tmp_path / "editor.sh"
+    editor.write_text(FAKE_EDITOR)
+    editor.chmod(0o755)
+    return str(editor)
+
+
+def test_real_terminal_e_edits_the_options_and_the_editor_keys_do_not_keep_a_half(tmp_path):
+    """The editor gets the pane (with a keyboard: the options came in on a pipe), and a key typed while it runs or right
+    after it closes drops nothing: only one after the arm delay does, on the edited list."""
+    child = spawn(
+        tmp_path,
+        f"printf '{QUESTION}\\n- Aurora\\n- Borealis\\n- Cirrus\\n- Drift\\n' | {sys.executable} -m decide.bisect -o out.json",
+        DECIDE_ARM="0.5",
+        VISUAL=fake_editor(tmp_path),
+    )
+    child.expect("4 options left")
+    child.expect(pexpect.TIMEOUT, timeout=0.8)  # past the arm delay
+    child.send("e")
+    child.expect(pexpect.TIMEOUT, timeout=0.2)  # the editor is running now (it takes half a second)
+    child.send("b")  # typed into the editor's last moments
+    child.expect("5 options left")  # the screen is back with the edited list
+    child.send("b")  # typed right after it closed
+    child.expect(pexpect.TIMEOUT, timeout=1.0)
+    assert child.isalive()  # nothing dropped
+    child.send("a")  # the first three of five
+    child.expect("3 options left")
+    child.expect(pexpect.TIMEOUT, timeout=0.8)
+    child.send("s")
+    assert finish(child) == EXIT_ANSWERED
+    assert json.loads((tmp_path / "out.json").read_text()) == result(
+        ["Aurora", "Borealis", "Cirrus"], step("first", ["Drift", "Eclipse"])
+    )
+    assert (tmp_path / "seen.txt").read_text() == f"{QUESTION}\n\n- Aurora\n- Borealis\n- Cirrus\n- Drift"
+    assert (tmp_path / "name.txt").read_text().strip() == "options.md"
+    assert (tmp_path / "has-a-terminal").exists()
 
 
 # ---- the threshold mode: the search ----
@@ -1257,7 +1306,19 @@ async def test_the_scale_is_shown_with_what_is_settled_and_the_point_asked():
             "  ?    6 months",
             "  ?    1 year",
         ]
-        assert shown(screen, "#keys").split() == ["y", "yes", "n", "no", "e", "edit", "s", "stop", "here", "q", "cancel"]
+        assert shown(screen, "#keys").split() == [
+            "y",
+            "yes",
+            "n",
+            "no",
+            "e",
+            "edit",
+            "s",
+            "stop",
+            "here",
+            "q",
+            "cancel",
+        ]
         await pilot.press("y")
         await pilot.pause()
         assert shown(screen, "#status") == "4 points undecided, 3 questions at most"
@@ -1460,3 +1521,44 @@ def test_real_terminal_threshold_cancel_writes_nothing_and_exits_1(tmp_path):
     child.send("q")
     assert finish(child) == EXIT_CANCELLED
     assert not (tmp_path / "out.json").exists()
+
+
+def test_real_terminal_e_edits_the_scale_and_keeps_the_answers_given(tmp_path):
+    """The scale comes in on a pipe and the editor still gets the terminal; the answer given before the edit stands.
+    The point asked is bold, so the screen is followed by its count of points undecided."""
+    child = spawn(
+        tmp_path,
+        f"printf '{WAIT}\\n- 1 day\\n- 1 week\\n- 1 month\\n- 1 year\\n' | "
+        f"{sys.executable} -m decide.bisect --mode threshold -o out.json",
+        DECIDE_ARM="0.5",
+        VISUAL=fake_editor(tmp_path),
+    )
+    child.expect("4 points undecided")
+    child.expect(pexpect.TIMEOUT, timeout=0.8)  # past the arm delay
+    child.send("y")  # yes at 1 week (the earlier of the two middles): 1 month and 1 year are left
+    child.expect("2 points undecided")
+    child.expect(pexpect.TIMEOUT, timeout=0.8)  # past the delay that follows a step
+    child.send("e")
+    child.expect(pexpect.TIMEOUT, timeout=0.2)  # the editor is running now
+    child.send("n")  # typed into the editor's last moments
+    # Back with Eclipse added at the end and the yes at 1 week kept: 1 month, 1 year and Eclipse are in doubt, and the
+    # middle of them is 1 year.
+    child.expect("3 points undecided")
+    child.send("n")  # typed right after the editor closed
+    child.expect(pexpect.TIMEOUT, timeout=1.0)
+    assert child.isalive()  # nothing was answered
+    child.send("n")  # no at 1 year: 1 month is the only point left in doubt
+    child.expect("1 point undecided")
+    child.expect(pexpect.TIMEOUT, timeout=0.8)
+    child.send("n")
+    assert finish(child) == EXIT_ANSWERED
+    assert json.loads((tmp_path / "out.json").read_text()) == tresult(
+        "1 week",
+        "1 month",
+        [],
+        asked("1 week", "yes"),
+        asked("1 year", "no"),
+        asked("1 month", "no"),
+    )
+    assert (tmp_path / "seen.txt").read_text() == f"{WAIT}\n\n- 1 day\n- 1 week\n- 1 month\n- 1 year"
+    assert (tmp_path / "name.txt").read_text().strip() == "options.md"

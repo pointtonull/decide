@@ -35,8 +35,8 @@ ADR 0001 described the threshold mode in one line. What the line left open:
 5. **A scale that never turns is a result, with a bound that is null.** Yes all the way: `first_no` is null. No all the
    way: `last_yes` is null. The ends are asked only when the search reaches them; it does not probe both ends first.
 6. **Keys**: `y`, `n`, `u` undoes the last answer (and again, back to the first question), `s` stops, `q`, esc and ctrl+c
-   cancel. Capitals work. `u undo` is on the keys line only when there is an answer to undo. `e` is unbound, for the
-   `[e]` key every screen is to get. `a` and `b` do nothing here, as `y` and `n` do nothing in halving. There is no
+   cancel. Capitals work. `u undo` is on the keys line only when there is an answer to undo. `e` was unbound, for the
+   `[e]` key every screen is to get: it edits the scale now (ADR 0012). `a` and `b` do nothing here, as `y` and `n` do nothing in halving. There is no
    "depends" key.
 7. **The guards are halving's** (ADR 0003 and 0008): keys are ignored for `DECIDE_ARM` seconds after the screen opens
    and again after every answer and every undo, so a double tap cannot settle two points; once the answer is given
@@ -77,7 +77,7 @@ ADR 0001 described the threshold mode in one line. What the line left open:
 - A long scale hides the arrow often enough to matter: scroll the point asked into view.
 - The caller knows where the turn is likely to be: let it name the first point to ask.
 - A contradiction costs a decision: check the answers (a yes below a no) when the search ends, or ask the point again.
-- The `[e]` key is built for this screen: its own task, for both modes.
+- The `[e]` key was built for this screen, both modes, in its own task: ADR 0012.
 
 ## Evidence
 

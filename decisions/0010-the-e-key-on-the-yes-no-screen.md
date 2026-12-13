@@ -39,10 +39,10 @@ clock) because the engine owns the list and the terminal client only polls it. A
 
 ## Consequences
 
-- Choose and bisect get the key by calling `edit_text` with their options as text and reloading what comes back; their
-  tasks stay open. Which text and which reload is theirs to decide, as it was here.
-- The question is still shown as Textual markup (its own task), so a `[b]` in an edited question vanishes as it does in
-  the original.
+- Choose and bisect get the key by calling `edit_text` with their options as text and reloading what comes back. Which
+  text and which reload is theirs to decide, as it was here: ADR 0012.
+- The question and the context were shown as Textual markup, so a `[b]` in them vanished, in an edited question as in
+  the original. Fixed afterwards (ADR 0012): they are plain text now.
 - `f.sort_human_tui` (in `~/bin`) wraps `with self.suspend()` in a `try` the same way as decision 7 warns against: its
   own task to check.
 - The toast is the only feedback. It times out by itself, so a person who looked away misses it; nothing depends on it.

@@ -16,6 +16,8 @@ Project: Decide
 
 # Backlog
 
+- [ ] skill: decide-together: say the person can edit the question and options with [e], so an answer may be one the skill never sent
+
 # Sun 13 Dec 2026
 
 - [-] tui: bisect screen, threshold mode on an ordered scale
