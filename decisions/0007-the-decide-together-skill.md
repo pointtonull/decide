@@ -27,7 +27,7 @@ follows meant settling what the slogans left open:
 ## Decision
 
 1. **The skill is `skills/decide-together/SKILL.md`**, about 100 lines and 6.6 KB (ADR 0001 faulted a 75 KB prompt);
-   120 lines and 7.7 KB after the halving mode of bisect was added, 139 lines and 9.9 KB after its threshold mode
+   120 lines and 7.7 KB after the halving mode of bisect was added, 141 lines and 10.3 KB after its threshold mode
    (both 2026-12-13). How it gets installed is not decided here.
 2. **Four rules hold always**: one question per turn, with the question last in the reply; no recommendation until
    asked; facts are looked up and only judgments are asked; never answer for the person. When asked what Claude would
@@ -94,10 +94,14 @@ follows meant settling what the slogans left open:
       points still undecided, narrowed by each answer.
     - **Where it fits**: under "eliminate before comparing", an "acceptable at X?" over a scale of values is one
       threshold screen, not a yes/no screen per value.
-    - **Reading the result**: a null `last_yes` or `first_no` means the scale never turns; a non-empty `undecided` is a
-      range the person left with `s`, reported as a range, not as settled (rule 4). The search takes the answers as
-      consistent and cannot see a yes below a no (ADR 0009, consequences), so Claude looks through `steps` for one and
-      asks at that point again.
+    - **Reading the result**: `undecided` first. When it holds points, the person left that range with `s`: it is
+      reported as a range, not as settled (rule 4), and a null bound may only mean the search did not get there (an
+      `n` at the middle and then `s` gives a null `last_yes` with half the scale open). With it empty, a null
+      `last_yes` means no at every point and a null `first_no` yes at every point. The screen cannot tell an answer
+      that turns more than once from one that turns once, and `steps` does not show it, since every point asked lies
+      between the bounds: the question's wording ("up to") is the only guard, and `u` the person's only way back.
+    - **In chat a threshold is yes or no only**, with the points shown in the first turn. A "depends" ends the search as
+      `s` does, with the range left open, and the next question asks what it depends on ("depends is an answer").
 
 ## Consequences
 
@@ -163,7 +167,16 @@ follows meant settling what the slogans left open:
   (the input, the yes end, the null bounds, `undecided`). A smoke run as on 2026-12-10, without tools, with a made-up
   decision (how long a wait for a new sofa is acceptable, "anywhere from a day to three months"): one chat question
   ending the reply, "Is a wait of up to 1 month acceptable ...", worded so that a yes carries to the shorter waits, with
-  no recommendation and no "(Recommended)". It also offered "depends", which the threshold screen has no key for, took
-  1 month as the middle without listing the points, and said `decide-bisect` was "not found" though it had no tool to
-  run it. One run, one turn: nothing is checked of the later turns (narrowing by the answers, the written list with
-  the yes end first, reading a result with a null bound or a non-empty `undecided`).
+  no recommendation and no "(Recommended)". That first run offered "depends", which the threshold screen has no key
+  for, took 1 month as the middle without listing the points, and said `decide-bisect` was "not found" though it had no
+  tool to run it. The first two led to the chat line in decision 11 (yes or no only; the points shown in the first
+  turn). The same prompt again on the fixed text: the points listed from the shortest wait up (yes end first), a line
+  saying the shop gave the two ends and it filled in the rest, then "Is a wait of up to 1 month ... acceptable? Please
+  answer yes or no. If it depends, say on what." One run each, one turn: nothing is checked of the later turns
+  (narrowing by the answers, the "depends" ending the search, reading a result with a null bound or a non-empty
+  `undecided`).
+- The wrong first draft of "reading the result", found in review: it told Claude to look through `steps` for a yes
+  below a no. In `ThresholdApp.action_answer` the point asked is always `probe(low, high)`, strictly between the bounds,
+  so every yes in `steps` sits above every no in the list and the pattern cannot occur. It was removed. ADR 0009's
+  consequence and its "check the answers" revisit line have the same flaw; that ADR is task 3's, so it is a task of its
+  own.

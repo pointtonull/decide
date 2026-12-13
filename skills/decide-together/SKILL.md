@@ -63,7 +63,7 @@ from the keys the person presses:
 | `decide-yesno` | one filter or fact | first line the question, the rest context | `yes`, `no` or `depends`, with a `note` |
 | `decide-choose` | one of 2 to 24 options | first line the question, each `- ` line an option, other lines context | the option's text |
 | `decide-bisect` (halving, its default mode) | a list too long for `decide-choose`, cut to a shortlist | as `decide-choose`, with no cap on the options | a list: the options left, in the order given (one if it ran to the end) |
-| `decide-bisect --mode threshold` | where "acceptable?" turns from yes to no along a scale | first line the question, each `- ` line a point of the scale, yes end first and no end last, other lines context | an object: `last_yes`, `first_no` (null when the scale never turns) and `undecided` |
+| `decide-bisect --mode threshold` | where "acceptable?" turns from yes to no along a scale | first line the question, each `- ` line a point of the scale, yes end first and no end last, other lines context | an object: `last_yes`, `first_no` (null at an end the answers did not pass) and `undecided`, the points left open |
 
 Context is for facts the person needs to answer, never for arguments.
 
@@ -84,10 +84,11 @@ your one question for the turn. What goes wrong is in the input and the result:
   `- 1 week`, `- 1 month`.
 - **The scale's own order**, not rule 2's. The points are values the person gave or you looked up; any you made up to
   fill the range go in the Evidence.
-- **Reading the result.** The answer turns after `last_yes` and before `first_no`. A null `last_yes` means no at every
-  point asked, a null `first_no` yes at every point. A non-empty `undecided` means the person stopped and left a range:
-  report a range, not a settled point (rule 4). The search takes the answers as consistent, so look through `steps`
-  (every answer, oldest first) for a yes below a no, and if there is one, ask at that point again.
+- **Reading the result.** The answer turns after `last_yes` and before `first_no`. Look at `undecided` first: when it
+  holds points, the person stopped and left that range, so report a range, not a settled point (rule 4), and a null
+  bound may only mean the search did not get there. With `undecided` empty, a null `last_yes` means no at every point
+  and a null `first_no` yes at every point. The screen cannot tell an answer that turns more than once from one that
+  turns once, and `steps` (every answer, oldest first) does not show it: the wording above is the guard.
 
 Use a fresh folder per question:
 
@@ -109,7 +110,8 @@ notice rather than polling or asking again.
 **Without a pane** (no opener, exit 3, the command is not found, the person is away), ask the same thing in chat, with the same rules: yes/no as
 "yes / no / depends (on what?)", a pick as lettered options, a halving as one turn per step: the two halves lettered
 a and b, and "stop here" as a third, a threshold as one turn per point ("At <the middle of the points still
-undecided>: yes or no?"), narrowing by each answer. If you use a question tool such as AskUserQuestion, do not
+undecided>: yes or no?"), narrowing by each answer, with the points shown in the first turn. Yes or no only there:
+a "depends" ends the search as `s` does, with the range left open, and the next question asks what it depends on. If you use a question tool such as AskUserQuestion, do not
 mark an option "(Recommended)" and do not move one first. Things only the person can say in words (a new option, a
 constraint) are asked in chat, plainly.
 

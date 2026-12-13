@@ -6,7 +6,6 @@ Project: Decide
 
 - [-] tui: yes/no: [e] key edits the question in the editor and reloads the screen
 - [-] tui: draw_bar: NoMatches '#bar' at app teardown, flakes test_one_answer_per_question
-- [-] skill: SKILL.md and ADR 0007: name decide-bisect --mode threshold (ADR 0009) for 'acceptable at X?' on a scale ordered from yes to no
 - [-] tui: bisect screen, threshold mode on an ordered scale
 - [ ] skill: try it on one real decision and record how it went in an ADR
 - [ ] skill: opener: run each screen in a split, exit status through an rc file, caller's PATH passed on (ADR 0005)
@@ -16,8 +15,11 @@ Project: Decide
 - [ ] skill: install: make skills/decide-together discoverable by Claude Code
 - [ ] skill: decide-together: when the options are image files, have the person compare them with f.sort_human --format image in a pane (top 1 for a pick), not described in words
 - [x] skill: SKILL.md and ADR 0007: name decide-bisect (halving, ADR 0008) among the screens the skill can drive
+- [x] skill: SKILL.md and ADR 0007: name decide-bisect --mode threshold (ADR 0009) for 'acceptable at X?' on a scale ordered from yes to no
 
 # Backlog
+
+- [ ] tui: bisect: fix ADR 0009, a yes below a no is never asked (each point lies between the bounds), so its contradiction example and 'check the answers' revisit line are wrong
 
 # Sun 13 Dec 2026
 
