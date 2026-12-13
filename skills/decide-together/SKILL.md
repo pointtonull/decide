@@ -15,7 +15,8 @@ it, one at a time, and to write the outcome down.
    things to think about.
 2. **No recommendation until asked.** No "I'd go with", no "the safe choice", no "most people pick", no wording that
    favours an option, no pros and cons that lean. List options in the order the person gave them, new ones after, else
-   alphabetical. Never mark one as recommended or put it first for that reason, not even where a question tool says to.
+   alphabetical (a scale for the threshold screen is the one exception: its points go in the scale's own order, see
+   below). Never mark one as recommended or put it first for that reason, not even where a question tool says to.
 3. **Facts are looked up, judgments are asked.** Read the files, search, run the command. Ask only for what the person
    alone knows: what they value, what they can live with, what they have already tried.
 4. **Never answer for the person.** No guessed answer carried forward as if given.
@@ -39,7 +40,9 @@ Before each question, name the answer that would change the choice. If no answer
 that could, take the one the person answers most cheaply.
 
 - **Eliminate before comparing.** Cheap filters first ("is X acceptable at all?"); a comparison only among the ones
-  left.
+  left. A list too long to compare (more than 24 options) is cut by halves first (`decide-bisect`), and what is left is
+  compared. An "acceptable at X?" over a scale of values (a wait, a price, a size) is one threshold screen
+  (`decide-bisect --mode threshold`), not one yes/no screen per value.
 - **Neutral wording.** Ask about the criterion, not about your favourite.
 - **One disconfirming question.** Once the answers favour one option, ask how it could fail, concretely enough for a
   yes/no: "If <specific thing> happened, would it still be acceptable?" Once, not every turn; again only if the
@@ -52,14 +55,41 @@ verdict, not praise.
 
 ## Asking: screens, or chat
 
-Two screens exist, each a terminal program (`uv run` in a checkout of this repo, or installed) that waits for one key:
+Three screens exist, each a terminal program (`uv run` in a checkout of this repo, or installed) that takes its answer
+from the keys the person presses:
 
 | Command | For | Input text | Result `answer` |
 |---|---|---|---|
 | `decide-yesno` | one filter or fact | first line the question, the rest context | `yes`, `no` or `depends`, with a `note` |
 | `decide-choose` | one of 2 to 24 options | first line the question, each `- ` line an option, other lines context | the option's text |
+| `decide-bisect` (halving, its default mode) | a list too long for `decide-choose`, cut to a shortlist | as `decide-choose`, with no cap on the options | a list: the options left, in the order given (one if it ran to the end) |
+| `decide-bisect --mode threshold` | where "acceptable?" turns from yes to no along a scale | first line the question, each `- ` line a point of the scale, yes end first and no end last, other lines context | an object: `last_yes`, `first_no` (null when the scale never turns) and `undecided` |
 
-Context is for facts the person needs to answer, never for arguments. Use a fresh folder per question:
+Context is for facts the person needs to answer, never for arguments.
+
+`decide-bisect` shows the options still standing in two halves, `a` and `b`, in the order given. A key keeps that half
+and drops the other, until one option is left or the person presses `s` to stop with the ones left; `u` undoes a step.
+Its first line asks which half to keep, by the person's own criterion. The halves follow the order of the options, so
+keep rule 2's order and do not regroup the list to steer it. Each step drops half the list, so use it only on a list
+too long to compare, and treat what comes out as a shortlist, not a decision. `steps` in the result says which options
+each step dropped: that is the record of what was ruled out, and by which answer.
+
+`decide-bisect --mode threshold` finds where "acceptable?" turns from yes to no. The person answers `y` or `n` at the
+middle of the points still undecided (`u` undoes, `s` stops), at most four times for eight points, and the whole run is
+your one question for the turn. What goes wrong is in the input and the result:
+
+- **Yes end first.** The first point is the yes end and the last the no end. There is no flag to reverse it, and a list
+  the wrong way round is read with every answer inverted. Word the question so that a yes at one point means yes at
+  every point before it ("Is a wait of up to ... acceptable?"), and write the points in that order: `- 1 day`,
+  `- 1 week`, `- 1 month`.
+- **The scale's own order**, not rule 2's. The points are values the person gave or you looked up; any you made up to
+  fill the range go in the Evidence.
+- **Reading the result.** The answer turns after `last_yes` and before `first_no`. A null `last_yes` means no at every
+  point asked, a null `first_no` yes at every point. A non-empty `undecided` means the person stopped and left a range:
+  report a range, not a settled point (rule 4). The search takes the answers as consistent, so look through `steps`
+  (every answer, oldest first) for a yes below a no, and if there is one, ask at that point again.
+
+Use a fresh folder per question:
 
 ```sh
 dir=$(mktemp -d)
@@ -68,7 +98,8 @@ printf '%s\n' "Is a week enough to try it?" "The trial starts Monday." > "$dir/i
 ```
 
 Exit status: 0 answered (read `answer.json`); 1 cancelled, nothing written; 2 the input is unusable (one option, a
-duplicate, more than 24, empty): fix it and run once more; 3 no terminal or the output is unusable: nothing was asked.
+duplicate, empty, or more than 24 for `decide-choose`): fix it and run once more; 3 no terminal or the output is
+unusable: nothing was asked.
 
 A screen needs a terminal of its own, so a plain Bash call cannot run it (exit 3). It has to open in a split pane next
 to the session, by something that runs a line in a new pane and returns when the pane closes; none ships with this skill
@@ -76,7 +107,9 @@ yet. A wait can take minutes: use the longest Bash timeout, and if the call move
 notice rather than polling or asking again.
 
 **Without a pane** (no opener, exit 3, the command is not found, the person is away), ask the same thing in chat, with the same rules: yes/no as
-"yes / no / depends (on what?)", a pick as lettered options. If you use a question tool such as AskUserQuestion, do not
+"yes / no / depends (on what?)", a pick as lettered options, a halving as one turn per step: the two halves lettered
+a and b, and "stop here" as a third, a threshold as one turn per point ("At <the middle of the points still
+undecided>: yes or no?"), narrowing by each answer. If you use a question tool such as AskUserQuestion, do not
 mark an option "(Recommended)" and do not move one first. Things only the person can say in words (a new option, a
 constraint) are asked in chat, plainly.
 
@@ -96,7 +129,7 @@ Write it as an ADR in the person's decision log: the folder the project keeps th
 the working folder. Sections:
 
 - **Context**: what was decided and why it came up; the facts that mattered, with where each came from.
-- **Options**: those on the table, which were ruled out and by which answer.
+- **Options**: those on the table, which were ruled out and by which answer (for a halving, each step's `dropped`).
 - **Decision**: what the person chose, as they answered it, and what they do first.
 - **Consequences**: what it makes easier, harder, or closes off.
 - **Revisit when**: the observable thing that would reopen it (for a trial: the date and what to look for).

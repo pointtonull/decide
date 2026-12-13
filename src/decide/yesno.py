@@ -14,11 +14,13 @@ Keys:
   y         yes
   n         no
   d         depends: a line asks "depends on what?"; enter confirms (empty is fine), esc goes back to the question
+  e         edit the question and its context in $VISUAL, else $EDITOR, else nvim; the screen shows the edited text,
+            and the answer's `question` is its first line. Nothing changes when the editor fails or the text is empty
   q, esc    cancel: nothing is written
   ctrl+c    cancel as well
 
-The first moments after the screen opens ignore keys (DECIDE_ARM sets how long, in seconds), so a stray key from the
-pane before cannot answer.
+The first moments after the screen opens, and after the editor closes, ignore keys (DECIDE_ARM sets how long, in
+seconds), so a stray key from the pane before, or from the editor's last moments, cannot answer.
 """
 
 import argparse
@@ -41,7 +43,7 @@ from decide.common import (
     run_app,
 )
 
-ANSWER_KEYS = (("y", "yes"), ("n", "no"), ("d", "depends"), ("q", "cancel"))
+ANSWER_KEYS = (("y", "yes"), ("n", "no"), ("d", "depends"), ("e", "edit"), ("q", "cancel"))
 NOTE_KEYS = (("enter", "confirm"), ("esc", "back"))
 
 
@@ -49,6 +51,11 @@ def split_question(text):
     """The text as `(question, context)`: the first line, and what follows it."""
     question, _, context = text.strip().partition("\n")
     return question.strip(), context.strip()
+
+
+def join_question(question, context):
+    """What `split_question` takes apart, as the text the person edits: the question, a blank line, the context."""
+    return f"{question}\n\n{context}" if context else question
 
 
 class YesNoApp(ArmedApp):
@@ -64,6 +71,7 @@ class YesNoApp(ArmedApp):
         Binding("y,Y", "answer('yes')", "yes"),
         Binding("n,N", "answer('no')", "no"),
         Binding("d,D", "depends", "depends"),
+        Binding("e,E", "edit", "edit"),
         Binding("q,Q,escape", "back", "cancel"),
         Binding("ctrl+c,ctrl+q", "cancel", "cancel", priority=True),
     ]
@@ -97,6 +105,23 @@ class YesNoApp(ArmedApp):
         await self.query_one("#card").mount(note)
         note.focus()
         self.query_one("#keys", Static).update(hint(NOTE_KEYS))
+
+    async def action_edit(self):
+        """e: the question and its context open in the editor; the screen then shows what came back. An edit that
+        changes nothing, fails or empties the text leaves the question as it was."""
+        if not self.armed or self.done or self.noting:
+            return
+        edited = self.edit_text(join_question(self.question, self.context), "question.md")
+        self.arm()  # what was typed in the editor's last moments (`:wq` and its enter) must not answer
+        if edited is None:
+            return
+        if not edited.strip():
+            self.notify("the edited question is empty: kept the old one")
+            return
+        question, context = split_question(edited)
+        if (question, context) != (self.question, self.context):
+            self.question, self.context = question, context
+            await self.recompose()
 
     async def action_back(self):
         """esc: close the "depends on what?" line, or cancel when it is not open. (`q` and esc reach here only when

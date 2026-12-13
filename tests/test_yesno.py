@@ -9,7 +9,7 @@ import pytest
 from textual.widgets import Input
 
 from decide import yesno
-from decide.common import EXIT_ANSWERED, EXIT_CANCELLED, EXIT_INPUT, EXIT_OUTPUT, write_result
+from decide.common import EXIT_ANSWERED, EXIT_CANCELLED, EXIT_INPUT, EXIT_OUTPUT, editor_command, write_result
 from decide.yesno import YesNoApp, run, split_question
 
 QUESTION = "Is a week enough to try it?"
@@ -84,7 +84,7 @@ async def test_keys_are_ignored_until_armed():
     """A stray key from the pane before must not answer: nothing counts before `ready_at`, everything after."""
     screen = app(arm=3600)
     async with screen.run_test(size=(80, 24)) as pilot:
-        await pilot.press("y", "n", "d", "q", "escape")
+        await pilot.press("y", "n", "d", "e", "q", "escape")
         await pilot.pause()
         assert screen.return_value is None
         assert screen.is_running  # not even q or esc cancelled it
@@ -126,6 +126,147 @@ async def test_a_one_line_question_has_no_context_box():
     screen = app()
     async with screen.run_test(size=(80, 24)):
         assert not screen.query("#context")
+
+
+# ---- the e key ----
+
+
+def editing(screen, *replies):
+    """Make the editor answer with `replies` in turn (None: it failed); returns the texts it was given."""
+    given, left = [], list(replies)
+
+    def edit_text(text, name="text.md"):
+        given.append((text, name))
+        return left.pop(0)
+
+    screen.edit_text = edit_text
+    return given
+
+
+def shown(screen, selector):
+    return str(screen.query_one(selector).render())
+
+
+async def test_e_edits_the_question_and_the_context_and_the_screen_shows_them():
+    screen = app("Ship it?\nThe tests pass.")
+    given = editing(screen, "Ship it on friday?\n\nThe tests pass.\nThe boss is away.")
+    async with screen.run_test(size=(80, 24)) as pilot:
+        await pilot.press("e")
+        await pilot.pause()
+        assert shown(screen, "#question") == "Ship it on friday?"
+        assert shown(screen, "#context") == "The tests pass.\nThe boss is away."
+        await pilot.press("y")
+        await pilot.pause()
+    assert given == [("Ship it?\n\nThe tests pass.", "question.md")]  # question, blank line, context: it round-trips
+    assert screen.return_value == {
+        "screen": "yesno",
+        "question": "Ship it on friday?",  # the answer is to the edited question
+        "answer": "yes",
+        "note": None,
+    }
+
+
+async def test_e_can_give_a_one_line_question_a_context_and_take_it_away_again():
+    screen = app("Ship it?")
+    given = editing(screen, "Ship it?\nIt is late.", "Ship it tomorrow?")
+    async with screen.run_test(size=(80, 24)) as pilot:
+        await pilot.press("e")
+        await pilot.pause()
+        assert shown(screen, "#context") == "It is late."
+        await pilot.press("e")  # armed at once: the test screen has no delay
+        await pilot.pause()
+        assert not screen.query("#context")
+        assert shown(screen, "#question") == "Ship it tomorrow?"
+    assert [text for text, _ in given] == ["Ship it?", "Ship it?\n\nIt is late."]
+
+
+@pytest.mark.parametrize(
+    "reply, said",
+    [
+        (None, None),  # the editor failed or was left with :cq: it says so itself
+        ("   \n\n", "empty"),
+        ("Is a week enough to try it?\n\n", None),  # nothing changed but white space
+    ],
+)
+async def test_e_keeps_the_question_when_nothing_usable_came_back(reply, said):
+    screen = app()
+    editing(screen, reply)
+    async with screen.run_test(size=(80, 24)) as pilot:
+        await pilot.press("e")
+        await pilot.pause()
+        assert shown(screen, "#question") == QUESTION
+        notices = [note.message for note in screen._notifications]
+        assert bool(notices) == bool(said) and (said is None or said in notices[0])
+        await pilot.press("n")
+        await pilot.pause()
+    assert screen.return_value == {"screen": "yesno", "question": QUESTION, "answer": "no", "note": None}
+
+
+async def test_e_is_text_while_the_depends_line_is_open():
+    screen = app()
+    given = editing(screen, "never used")
+    async with screen.run_test(size=(80, 24)) as pilot:
+        await pilot.press("d", "e", "E", "enter")
+        await pilot.pause()
+    assert given == []
+    assert screen.return_value["note"] == "eE"
+
+
+async def test_e_does_nothing_before_the_screen_is_armed_or_after_an_answer():
+    screen = app(arm=3600)
+    given = editing(screen, "never used")
+    async with screen.run_test(size=(80, 24)) as pilot:
+        await pilot.press("e")
+        await pilot.pause()
+        assert given == []
+        screen.ready_at = 0
+        screen.action_answer("yes")
+        await screen.action_edit()  # an answer is given: the screen is closing
+    assert given == []
+    assert screen.return_value["answer"] == "yes"
+
+
+async def test_the_keys_are_ignored_again_after_the_editor_closes():
+    """The editor's last keys (`:wq` and its enter, a double tap) must not answer for the person."""
+    screen = app(arm=3600)
+    editing(screen, "Ship it on friday?")
+    async with screen.run_test(size=(80, 24)) as pilot:
+        screen.ready_at = 0  # the opening delay is over
+        await pilot.press("e")
+        await pilot.pause()
+        assert not screen.armed
+        assert shown(screen, "#question") == "Ship it on friday?"
+        await pilot.press("y", "n", "q", "escape")
+        await pilot.pause()
+        assert screen.is_running and screen.return_value is None
+        screen.ready_at = 0  # time passes
+        await pilot.press("n")
+        await pilot.pause()
+    assert screen.return_value["answer"] == "no"
+
+
+async def test_the_keys_are_ignored_again_after_an_editor_that_failed_too():
+    screen = app(arm=3600)
+    editing(screen, None)
+    async with screen.run_test(size=(80, 24)) as pilot:
+        screen.ready_at = 0
+        await pilot.press("e")
+        await pilot.pause()
+        assert not screen.armed
+        await pilot.press("y")
+        await pilot.pause()
+        assert screen.is_running
+    assert screen.return_value is None
+
+
+def test_the_editor_is_visual_then_editor_then_nvim(monkeypatch):
+    monkeypatch.setenv("VISUAL", "code --wait")
+    monkeypatch.setenv("EDITOR", "vi")
+    assert editor_command() == ["code", "--wait"]
+    monkeypatch.setenv("VISUAL", "")
+    assert editor_command() == ["vi"]
+    monkeypatch.delenv("EDITOR")
+    assert editor_command() == ["nvim"]
 
 
 # ---- input and output ----

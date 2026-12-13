@@ -15,13 +15,15 @@ The screen never opens a pane itself; whoever runs it (the skill) does, and bloc
 import json
 import os
 import re
+import shlex
+import subprocess
 import sys
 import tempfile
 import time
 from pathlib import Path
 
 from rich.text import Text
-from textual.app import App
+from textual.app import App, SuspendNotSupported
 
 EXIT_ANSWERED = 0
 EXIT_CANCELLED = 1
@@ -46,6 +48,12 @@ def hint(keys):
         out.append(key, style="bold #cccccc")
         out.append(f" {what}   ")
     return out
+
+
+def editor_command():
+    """The editor, as argv: $VISUAL, else $EDITOR, else nvim. A pane may have started without the shell's environment,
+    so a missing variable is not an error. Same order as `f.sort_human_tui` (ADR 0002)."""
+    return shlex.split(os.environ.get("VISUAL") or os.environ.get("EDITOR") or "") or ["nvim"]
 
 
 class Unusable(Exception):
@@ -79,6 +87,32 @@ class ArmedApp(App[dict]):
 
     def action_cancel(self):
         self.exit(None)
+
+    def edit_text(self, text, name="text.md"):
+        """`text` after the person has edited it in the editor, or None when nothing came of it: the editor could not
+        run, or it failed (`:cq`). The app is suspended meanwhile: the editor has this pane's terminal until it exits,
+        and the screen is drawn again after. This is the only place the `[e]` key touches the terminal, so a test
+        replaces it. The reason for a None goes to `self.notify`.
+
+        Keys typed in the editor's last moments (`:wq` and its enter) must not answer: the caller calls `arm()` once
+        this returns, whatever it returned."""
+        with tempfile.TemporaryDirectory(prefix="decide.") as tmp:
+            path = os.path.join(tmp, name)
+            Path(path).write_text(text, encoding="utf-8")
+            try:
+                with self.suspend():
+                    run = subprocess.run([*editor_command(), path])
+            except (OSError, ValueError, SuspendNotSupported) as error:
+                self.notify(f"cannot run the editor ({error})", severity="error", markup=False)
+                return None
+            if run.returncode:
+                self.notify("edit cancelled")
+                return None
+            try:
+                return Path(path).read_text(encoding="utf-8")
+            except (OSError, UnicodeDecodeError) as error:
+                self.notify(f"cannot read the edited text ({error})", severity="error", markup=False)
+                return None
 
 
 def read_text(source):

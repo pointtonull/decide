@@ -2,7 +2,9 @@
 
 Date: 2026-12-10. Status: first draft written and smoke-tested once; not yet tried on a real decision. Follows ADR 0001
 (decision 4, the skill's rules) and ADR 0005 (the opener). TODO task: `skill: draft decide-together SKILL.md with one
-question per turn, no recommendation until asked, ends with an ADR`.
+question per turn, no recommendation until asked, ends with an ADR`. Amended 2026-12-13: `decide-bisect`, halving mode
+(ADR 0008), is among the screens the skill names (decisions 8 and 10); TODO task: `skill: SKILL.md and ADR 0007: name
+decide-bisect (halving, ADR 0008) among the screens the skill can drive`.
 
 ## Context
 
@@ -22,8 +24,9 @@ follows meant settling what the slogans left open:
 
 ## Decision
 
-1. **The skill is `skills/decide-together/SKILL.md`**, about 100 lines and 6.6 KB (ADR 0001 faulted a 75 KB prompt).
-   How it gets installed is not decided here.
+1. **The skill is `skills/decide-together/SKILL.md`**, about 100 lines and 6.6 KB (ADR 0001 faulted a 75 KB prompt);
+   120 lines and 7.7 KB after the halving mode of bisect was added (2026-12-13). How it gets installed is not decided
+   here.
 2. **Four rules hold always**: one question per turn, with the question last in the reply; no recommendation until
    asked; facts are looked up and only judgments are asked; never answer for the person. When asked what Claude would
    pick (or told "you decide"), it says so plainly, as its own, with reasons from the person's answers and what would
@@ -47,12 +50,31 @@ follows meant settling what the slogans left open:
    decision, consequences, revisit when, evidence. Evidence holds the questions and answers verbatim, the facts looked
    up and whether a recommendation was asked for and given. The reply shows the path and the Decision line; nothing is
    committed unless asked.
-8. **Screens or chat.** The skill names the two screens that exist (`decide-yesno`, `decide-choose`) with the contract
-   of ADR 0003 (text in, `--output`, exit 0 to 3, a fresh folder per question) and says they need a pane of their own.
-   It does not say how to open one: that is the opener task. Without a pane, or on exit 3, Claude asks the same
-   question in chat under the same rules. A cancel (exit 1) is followed by one chat question: skip, reword or stop. Rank and bisect
-   are not mentioned, since neither is a published tool.
+8. **Screens or chat.** The skill names the screens that exist (`decide-yesno`, `decide-choose`; `decide-bisect` since
+   2026-12-13, decision 10) with the contract of ADR 0003 (text in, `--output`, exit 0 to 3, a fresh folder per
+   question) and says they need a pane of their own. It does not say how to open one: that is the opener task. Without
+   a pane, or on exit 3, Claude asks the same question in chat under the same rules. A cancel (exit 1) is followed by
+   one chat question: skip, reword or stop. Rank is not mentioned, since it is not a published tool. (Bisect was left
+   out at first for the same reason; its threshold mode, ADR 0009, is a task of its own.)
 9. **Nothing personal in it**: the skill is published with the repo, so no tool or path of the author's is named.
+10. **`decide-bisect` is named by its halving mode, the default** (2026-12-13), with ADR 0008's contract: a row in the
+    table of screens (a list too long for `decide-choose`, choose's input text with no cap on the options, `answer` a
+    list of the options left in the order given) and a paragraph on how it is read. The wording is about halving, not
+    about the command, so the threshold mode can be added beside it without rewording this. What the paragraph and
+    the lines around it say:
+    - **Where it fits**: the list is too long to compare, which in practice means more than choose's 24; it is cut by
+      halves first and the shortlist is compared afterwards, under "eliminate before comparing". A short list goes to
+      `decide-choose`, since each step of a halving drops half of it.
+    - **The order is the screen's only structure**, so rule 2's order holds (the person's, new ones after, else
+      alphabetical) and Claude does not regroup the list: grouping would steer which options share a half.
+    - **What comes out is a shortlist, not a decision**, even when it ran to one option: the Stopping rule still ends
+      on the person's own last question.
+    - **Its first line asks which half to keep, by the person's own criterion**, since the screen shows "keep these N"
+      under each half. The keys `u` (undo) and `s` (stop with the options left) are named too.
+    - **In chat** one halving step is one turn: the two halves lettered a and b, and "stop here" as a third.
+    - **The record**: `steps[].dropped` is what the Options section of the written ADR needs, "which were ruled out and
+      by which answer", and the skill points there.
+    - **The exit-2 line** says "more than 24" is choose's refusal; bisect has no cap.
 
 ## Consequences
 
