@@ -277,7 +277,7 @@ async def test_e_shows_brackets_as_written():
         assert shown(screen, "#question") == "Is [b] better than [e]?"
         assert shown(screen, "#context") == "keys [d] and list[int]"
         assert shown(screen, "#first") == "a  keep these 2\n      [i] first\n      [u] second"
-        await pilot.press("a")
+        await pilot.press("a", "s")
         await pilot.pause()
     assert screen.return_value["answer"] == ["[i] first", "[u] second"]
 
@@ -1008,25 +1008,14 @@ async def test_an_answer_at_a_point_that_is_gone_is_dropped():
 
 
 async def test_an_answer_at_a_reworded_point_is_dropped_too():
-    """A typo mended in a point that was answered: that one point is asked again, the others stand."""
-    screen = tapp(["1 day", "3 days", "1 wek", "2 weeks", "1 month", "3 months", "6 months", "1 year"])
-    editing(screen, listing(WAIT, "", SCALE))
+    """The point a no was given at is reworded: that point is asked again, and the yes before it stands."""
+    screen = tapp()
+    editing(screen, listing(WAIT, "", [*SCALE[:5], "three months", *SCALE[6:]]))
     async with screen.run_test(size=(80, 24)) as pilot:
-        await pilot.press("y", "n", "y")  # 2 weeks yes, 3 months no, 1 month yes
+        await pilot.press("y", "n", "e")  # yes at 2 weeks, no at 3 months
         await pilot.pause()
-        assert screen.is_running is False  # that settled them all
-    screen = tapp(["1 day", "3 days", "1 wek", "2 weeks", "1 month", "3 months", "6 months", "1 year"])
-    editing(screen, listing(WAIT, "", SCALE))
-    async with screen.run_test(size=(80, 24)) as pilot:
-        await pilot.press("n")  # no at 2 weeks: the point asked
-        await pilot.pause()
-        assert (screen.low, screen.high, screen.point) == (0, 3, "3 days")
-        await pilot.press("n")  # no at 3 days
-        await pilot.pause()
-        assert (screen.low, screen.high, screen.point) == (0, 1, "1 day")
-        await pilot.press("e")
-        await pilot.pause()
-        assert (screen.low, screen.high) == (0, 1)
+        assert (screen.low, screen.high, len(screen.history)) == (4, 8, 1)
+        assert screen.point == "three months"
 
 
 async def test_an_edit_that_settles_every_point_ends_the_screen():
