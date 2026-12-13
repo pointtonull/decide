@@ -6,7 +6,9 @@ question per turn, no recommendation until asked, ends with an ADR`. Amended 202
 (ADR 0008), is among the screens the skill names (decisions 8 and 10); TODO task: `skill: SKILL.md and ADR 0007: name
 decide-bisect (halving, ADR 0008) among the screens the skill can drive`. Amended again 2026-12-13: its threshold mode
 (ADR 0009) is named too (decision 11); TODO task: `skill: SKILL.md and ADR 0007: name decide-bisect --mode threshold
-(ADR 0009) for 'acceptable at X?' on a scale ordered from yes to no`.
+(ADR 0009) for 'acceptable at X?' on a scale ordered from yes to no`. Amended a third time 2026-12-13: the opener,
+`decide-open` (ADR 0011), replaces the "none ships" paragraph (decision 12); TODO task: `skill: opener: run each screen
+in a split, exit status through an rc file, caller's PATH passed on (ADR 0005)`.
 
 ## Context
 
@@ -28,7 +30,7 @@ follows meant settling what the slogans left open:
 
 1. **The skill is `skills/decide-together/SKILL.md`**, about 100 lines and 6.6 KB (ADR 0001 faulted a 75 KB prompt);
    120 lines and 7.7 KB after the halving mode of bisect was added, 141 lines and 10.3 KB after its threshold mode
-   (both 2026-12-13). How it gets installed is not decided here.
+   (both 2026-12-13), 148 lines and 11.0 KB after the opener (decision 12). How it gets installed is not decided here.
 2. **Four rules hold always**: one question per turn, with the question last in the reply; no recommendation until
    asked; facts are looked up and only judgments are asked; never answer for the person. When asked what Claude would
    pick (or told "you decide"), it says so plainly, as its own, with reasons from the person's answers and what would
@@ -54,7 +56,7 @@ follows meant settling what the slogans left open:
    committed unless asked.
 8. **Screens or chat.** The skill names the screens that exist (`decide-yesno`, `decide-choose`; `decide-bisect` since
    2026-12-13, decision 10) with the contract of ADR 0003 (text in, `--output`, exit 0 to 3, a fresh folder per
-   question) and says they need a pane of their own. It does not say how to open one: that is the opener task. Without
+   question) and says they need a pane of their own. It did not say how to open one at first: that was the opener task (decision 12 says it now). Without
    a pane, or on exit 3, Claude asks the same question in chat under the same rules. A cancel (exit 1) is followed by
    one chat question: skip, reword or stop. Rank is not mentioned, since it is not a published tool. (Bisect was left
    out at first for the same reason; its halving mode is decision 10 and its threshold mode, ADR 0009, decision 11.)
@@ -103,10 +105,22 @@ follows meant settling what the slogans left open:
     - **In chat a threshold is yes or no only**, with the points shown in the first turn. A "depends" ends the search as
       `s` does, with the range left open, and the next question asks what it depends on ("depends is an answer").
 
+12. **`decide-open` is named as the way to run a screen** (2026-12-13), with ADR 0011's contract. What the skill says:
+    - **The example goes through it**: `decide-open -- decide-yesno "$dir/in.txt" --output "$dir/answer.json"`, and the
+      paragraph "none ships with this skill yet" is replaced by what it does: runs the screen in a split pane next to the
+      session, waits, exits with the screen's own status.
+    - **The exit status line gains the cases the pane adds**: 1 is also a pane closed before an answer, 3 is also no way to
+      open a pane or a person away, and any other status (127) means the screen did not run, so ask in chat.
+    - **`PATH` and the folder**: the pane sees `decide-open`'s `PATH` and starts in its folder, so where the commands are not
+      installed, `uv run --project <checkout> decide-open -- ...` finds the screen in the pane too.
+    - **`DECIDE_SPLIT` is the person's**: the opener is their terminal setup, none ships, and the skill is told never to
+      guess one. With it unset the skill says so once and asks in chat (the no-pane paragraph lists it first).
+    - **Nothing of the author's is named**: no helper, path or tool (decision 9).
+
 ## Consequences
 
-- The skill cannot drive a screen on its own until the opener exists. Until then it asks in chat, or the person opens
-  the pane. The trial on a real decision (its own task) runs in that state.
+- The skill could not drive a screen on its own until the opener existed (it does since 2026-12-13, decision 12, once
+  `DECIDE_SPLIT` is set). Without it, it asks in chat, or the person opens the pane. The trial on a real decision (its own task) runs in that state.
 - A line between questions about what an answer settled is allowed, and it is a place where a lean can get in.
 - No cap on the number of questions: the stopping test is the only brake.
 - `decide-yesno`, `decide-choose` and `decide-bisect` are not on `PATH` on the author's machine (`command -v` finds
@@ -125,7 +139,9 @@ follows meant settling what the slogans left open:
 - The first real decision is made with it: ADR 0001's point (one question per turn too slow: allow a short batch for
   independent filters) and the reading of "round" in decision 5.
 - A recap line, a framing sentence or the order of options is seen to lean: tighten the rule or drop the line.
-- The opener exists: replace the "no opener ships with this skill" paragraph with its use.
+- ~~The opener exists: replace the "no opener ships with this skill" paragraph with its use.~~ Done 2026-12-13 (decision 12).
+- The first real decision is run through `decide-open`: whether Claude reaches for it unprompted, uses `uv run --project`
+  right, and falls back to chat on exit 3 as the text says. Not checked yet: no smoke run drove the new paragraph.
 - Rank is built and published: a row in the table of screens. (Bisect's rows are in: decisions 10 and 11.)
 - A halving is run on a real decision: whether "by the person's own criterion" is enough, or Claude has to ask for the
   criterion first, in chat, and not offer examples (the smoke run offered "sound, feel, fit with the project", which

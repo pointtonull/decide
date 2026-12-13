@@ -95,19 +95,26 @@ Use a fresh folder per question:
 ```sh
 dir=$(mktemp -d)
 printf '%s\n' "Is a week enough to try it?" "The trial starts Monday." > "$dir/in.txt"
-<open in a pane> decide-yesno "$dir/in.txt" --output "$dir/answer.json"
+decide-open -- decide-yesno "$dir/in.txt" --output "$dir/answer.json"
 ```
 
-Exit status: 0 answered (read `answer.json`); 1 cancelled, nothing written; 2 the input is unusable (one option, a
-duplicate, empty, or more than 24 for `decide-choose`): fix it and run once more; 3 no terminal or the output is
-unusable: nothing was asked.
+Exit status: 0 answered (read `answer.json`); 1 cancelled, nothing written (or the pane was closed before an answer);
+2 the input is unusable (one option, a duplicate, empty, or more than 24 for `decide-choose`): fix it and run once more;
+3 nothing was asked (no terminal, no way to open a pane, the person away, or the output is unusable). Any other status
+means the screen did not run (127: a command not found): ask in chat.
 
-A screen needs a terminal of its own, so a plain Bash call cannot run it (exit 3). It has to open in a split pane next
-to the session, by something that runs a line in a new pane and returns when the pane closes; none ships with this skill
-yet. A wait can take minutes: use the longest Bash timeout, and if the call moves to the background, wait for its
-notice rather than polling or asking again.
+A screen needs a terminal of its own, so a plain Bash call cannot run it (exit 3). `decide-open` runs it in a split pane
+next to the session, waits for the pane, and exits with the screen's own status, as above. The pane sees `decide-open`'s
+`PATH` and starts in its folder, so where the commands are not installed, run it as
+`uv run --project <checkout of this repo> decide-open -- decide-yesno ...` and the screen is found in the pane too.
 
-**Without a pane** (no opener, exit 3, the command is not found, the person is away), ask the same thing in chat, with the same rules: yes/no as
+It needs `DECIDE_SPLIT` (or `--split`): a command that takes a shell line as its last argument, runs it in a second pane
+and returns when the pane closes. That is the person's terminal setup and none ships here: never guess one. It opens
+nothing, and exits 3 with the reason on stderr, when `DECIDE_SPLIT` is unset or the person has been away from the
+keyboard for five minutes. A wait can take minutes: use the longest Bash timeout, and if the call moves to the
+background, wait for its notice rather than polling or asking again.
+
+**Without a pane** (`DECIDE_SPLIT` unset (say so once), exit 3, the command is not found, the person is away), ask the same thing in chat, with the same rules: yes/no as
 "yes / no / depends (on what?)", a pick as lettered options, a halving as one turn per step: the two halves lettered
 a and b, and "stop here" as a third, a threshold as one turn per point ("At <the middle of the points still
 undecided>: yes or no?"), narrowing by each answer, with the points shown in the first turn. Yes or no only there:

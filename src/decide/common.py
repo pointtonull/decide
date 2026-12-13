@@ -88,6 +88,26 @@ class ArmedApp(App[dict]):
     def action_cancel(self):
         self.exit(None)
 
+    def edit_options(self, question, context, options, parse=None):
+        """The `(question, context, options)` after the person has edited them in the editor, or None when nothing is
+        to change: the editor failed (`:cq`), the text is no choice (`parse` refuses it: the reason is in a toast) or
+        nothing differs. `parse` is what reads the text back (default `parse_options`; choose adds its cap of 24).
+
+        Arms again, whatever it returns: the keys typed in the editor's last moments must not answer."""
+        edited = self.edit_text(join_options(question, context, options), "options.md")
+        self.arm()
+        if edited is None:
+            return None
+        if not edited.strip():
+            self.notify("the edited text is empty: kept the old options")
+            return None
+        try:
+            new = (parse or parse_options)(edited)
+        except Unusable as error:
+            self.notify(f"kept the old options: {error}", severity="warning", markup=False)
+            return None
+        return None if new == (question, context, list(options)) else new
+
     def edit_text(self, text, name="text.md"):
         """`text` after the person has edited it in the editor, or None when nothing came of it: the editor could not
         run, or it failed (`:cq`). The app is suspended meanwhile: the editor has this pane's terminal until it exits,
@@ -160,6 +180,13 @@ def parse_options(text):
     if len(options) < 2:
         raise Unusable(EXIT_INPUT, f"{len(options)} option{'s' * (len(options) != 1)}: a choice needs two or more")
     return first.strip(), "\n".join(context).strip(), options
+
+
+def join_options(question, context, options):
+    """What `parse_options` takes apart, as the text the person edits: the question, the context (when there is any) and
+    the options as bullets, a blank line between the parts."""
+    parts = [question, context, "\n".join(f"- {option}" for option in options)]
+    return "\n\n".join(part for part in parts if part)
 
 
 def reattach_terminal():

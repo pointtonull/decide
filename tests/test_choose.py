@@ -7,10 +7,11 @@ import sys
 
 import pexpect
 import pytest
+from textual.widgets._toast import Toast
 
 from decide import choose
 from decide.choose import LETTERS, ChooseApp, parse_options, run
-from decide.common import EXIT_ANSWERED, EXIT_CANCELLED, EXIT_INPUT, EXIT_OUTPUT, Unusable
+from decide.common import EXIT_ANSWERED, EXIT_CANCELLED, EXIT_INPUT, EXIT_OUTPUT, Unusable, join_options
 
 QUESTION = "Where do we meet?"
 OPTIONS = ["the office", "the park", "online"]
@@ -27,6 +28,22 @@ async def press(app, *keys):
         await pilot.press(*keys)
         await pilot.pause()
     return app.return_value
+
+
+def shown(screen, selector):
+    return str(screen.query_one(selector).render())
+
+
+def editing(screen, *replies):
+    """Make the editor answer with `replies` in turn (None: it failed); returns the texts it was given."""
+    given, left = [], list(replies)
+
+    def edit_text(text, name="text.md"):
+        given.append((text, name))
+        return left.pop(0)
+
+    screen.edit_text = edit_text
+    return given
 
 
 # ---- keys ----
@@ -47,6 +64,7 @@ def test_the_letters_skip_q_and_e():
 async def test_e_is_no_option_and_f_is_the_fifth():
     options = [f"option {n}" for n in range(1, 7)]
     screen = app(options)
+    editing(screen, None)  # e opens the editor, which fails: nothing changes
     async with screen.run_test(size=(80, 24)) as pilot:
         await pilot.press("e")
         await pilot.pause()
@@ -118,7 +136,7 @@ async def test_the_options_are_shown_with_their_letters():
         assert str(screen.query_one("#question").render()) == QUESTION
         assert str(screen.query_one("#context").render()) == "We are four."
         assert str(screen.query_one("#options").render()) == "a  the office\nb  the park\nc  online"
-        assert str(screen.query_one("#keys").render()).split() == ["a-c", "pick", "q", "cancel"]
+        assert str(screen.query_one("#keys").render()).split() == ["a-c", "pick", "e", "edit", "q", "cancel"]
 
 
 async def test_no_context_box_without_context():
@@ -162,6 +180,155 @@ async def test_a_short_list_does_not_say_scroll():
         assert "scroll" not in str(screen.query_one("#keys").render())
 
 
+# ---- the e key ----
+
+
+async def test_e_edits_the_text_and_the_screen_shows_it_and_picks_from_it():
+    screen = app(context="We are four.")
+    given = editing(screen, "Where do we eat?\n\nWe are five.\n\n- the cafe\n- the park\n- online\n- home")
+    async with screen.run_test(size=(80, 24)) as pilot:
+        await pilot.press("e")
+        await pilot.pause()
+        assert shown(screen, "#question") == "Where do we eat?"
+        assert shown(screen, "#context") == "We are five."
+        assert shown(screen, "#options") == "a  the cafe\nb  the park\nc  online\nd  home"
+        assert shown(screen, "#keys").split()[:2] == ["a-d", "pick"]
+        await pilot.press("d")
+        await pilot.pause()
+    # the editor was given the text as the input has it: question, context, bullets, a blank line between the parts
+    assert given == [("Where do we meet?\n\nWe are four.\n\n- the office\n- the park\n- online", "options.md")]
+    # the answer is to the edited question, and an option the caller never sent
+    assert screen.return_value == {"screen": "choose", "question": "Where do we eat?", "answer": "home"}
+
+
+async def test_e_can_give_a_context_and_take_it_away_again():
+    screen = app()
+    given = editing(screen, "Where?\nIt is late.\n- here\n- there", "Where?\n* here\n* there")
+    async with screen.run_test(size=(80, 24)) as pilot:
+        await pilot.press("e")
+        await pilot.pause()
+        assert shown(screen, "#context") == "It is late."
+        await pilot.press("e")  # armed at once: the test screen has no delay
+        await pilot.pause()
+        assert not screen.query("#context")
+        assert shown(screen, "#options") == "a  here\nb  there"
+    assert [text for text, _ in given] == [
+        "Where do we meet?\n\n- the office\n- the park\n- online",
+        "Where?\n\nIt is late.\n\n- here\n- there",
+    ]
+
+
+async def test_e_shows_brackets_as_written_and_keeps_them_in_the_answer():
+    screen = app()
+    editing(screen, "Is [b] better than [e]?\n\nkeys [d] and list[int]\n\n- [i] first\n- [u] second")
+    async with screen.run_test(size=(80, 24)) as pilot:
+        await pilot.press("e")
+        await pilot.pause()
+        assert shown(screen, "#question") == "Is [b] better than [e]?"
+        assert shown(screen, "#context") == "keys [d] and list[int]"
+        assert shown(screen, "#options") == "a  [i] first\nb  [u] second"
+        await pilot.press("b")
+        await pilot.pause()
+    assert screen.return_value["answer"] == "[u] second"
+
+
+@pytest.mark.parametrize(
+    "reply, said",
+    [
+        (None, None),  # the editor failed or was left with :cq: it says so itself
+        ("Where do we meet?\n- only one", "1 option"),
+        ("Where do we meet?\n- the park\n- the park", "there twice"),
+        ("Where do we meet?\n- the park\n-\n- online", "option 2 is empty"),
+        ("- the park\n- online", "first line is the question"),
+        ("Where?\n" + "\n".join(f"- option {n}" for n in range(1, 26)), "at most 24"),
+        ("   \n\n", "empty"),
+        ("Where do we meet?\n\n*  the office \n+ the park\n- online\n\n", None),  # nothing changed but white space
+    ],
+)
+async def test_e_keeps_the_screen_when_nothing_usable_came_back(reply, said):
+    screen = app()
+    editing(screen, reply)
+    async with screen.run_test(size=(80, 24)) as pilot:
+        await pilot.press("e")
+        await pilot.pause()
+        assert shown(screen, "#question") == QUESTION
+        assert shown(screen, "#options") == "a  the office\nb  the park\nc  online"
+        notices = [note.message for note in screen._notifications]
+        assert bool(notices) == bool(said) and (said is None or said in notices[0])
+        await pilot.press("b")
+        await pilot.pause()
+    assert screen.return_value == {"screen": "choose", "question": QUESTION, "answer": "the park"}
+
+
+async def test_a_refusal_with_brackets_in_it_is_said_as_written():
+    """The toast quotes the option: `[b]` must not be read as markup (it vanished, and `[/` could raise)."""
+    screen = app()
+    editing(screen, "Where?\n- [b]\n- [b]")
+    async with screen.run_test(size=(80, 24)) as pilot:
+        await pilot.press("e")
+        await pilot.pause()
+        (notice,) = screen._notifications
+        assert not notice.markup
+        assert "[b]" in notice.message
+        assert "[b]" in Toast(notice).render().plain
+        assert screen.is_running
+
+
+async def test_e_on_a_long_list_keeps_scrolling_and_the_keys_line_true():
+    """The card is built again: it needs the focus for up and down, and the keys line must say `scroll` again."""
+    many = "Which one?\n\n" + "\n".join(f"- option {n}" for n in range(1, 25))
+    screen = app()
+    editing(screen, many, "Which one?\n- one\n- two")
+    async with screen.run_test(size=(80, 24)) as pilot:
+        await pilot.press("e")
+        await pilot.pause()
+        card = screen.query_one("#card")
+        assert card.max_scroll_y > 0
+        assert "scroll" in shown(screen, "#keys")
+        await pilot.press("end")
+        await pilot.pause()
+        assert card.scroll_y == card.max_scroll_y
+        await pilot.press("e")  # and back to a list that fits
+        await pilot.pause()
+        assert "scroll" not in shown(screen, "#keys")
+        await pilot.press("b")
+        await pilot.pause()
+    assert screen.return_value["answer"] == "two"
+
+
+async def test_e_does_nothing_before_the_screen_is_armed_or_after_a_pick():
+    screen = app(arm=3600)
+    given = editing(screen, "never used")
+    async with screen.run_test(size=(80, 24)) as pilot:
+        await pilot.press("e")
+        await pilot.pause()
+        assert given == []
+        screen.ready_at = 0
+        screen.action_pick("a")
+        await screen.action_edit()  # a pick is made: the screen is closing
+    assert given == []
+    assert screen.return_value["answer"] == "the office"
+
+
+@pytest.mark.parametrize("reply", [None, "Where?\n- here\n- there"])
+async def test_the_keys_are_ignored_again_after_the_editor_closes(reply):
+    """The editor's last keys (`:wq` and its enter, a letter typed ahead) must not pick for the person."""
+    screen = app(arm=3600)
+    editing(screen, reply)
+    async with screen.run_test(size=(80, 24)) as pilot:
+        screen.ready_at = 0  # the opening delay is over
+        await pilot.press("e")
+        await pilot.pause()
+        assert not screen.armed
+        await pilot.press("a", "b", "q", "escape")
+        await pilot.pause()
+        assert screen.is_running and screen.return_value is None
+        screen.ready_at = 0  # time passes
+        await pilot.press("b")
+        await pilot.pause()
+    assert screen.return_value["answer"] == ("there" if reply else "the park")
+
+
 # ---- reading the options ----
 
 
@@ -191,6 +358,27 @@ def test_parse_options_refuses_what_is_no_choice(text, why):
         parse_options(text)
     assert refused.value.code == EXIT_INPUT
     assert why in str(refused.value)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Where do we meet?\n- the office\n- the park",
+        "Where?\nWe are four.\n- the office\n* the park\n+   online,  at  noon \n\nIt is cold.\n---",  # context all around
+        "Where?\n\nOne.\n\n\nTwo.\n- here\n- there",  # a blank line inside the context
+        "Where?\n- ---\n- - a dash\n- [b] and [/]\n- * star",  # options that look like something else
+        "Where?\n  - a\n\t* b",
+    ],
+)
+def test_join_options_is_the_inverse_of_parse_options(text):
+    """What the editor is given must read back as the same choice, or an edit that changes nothing would change it."""
+    parsed = parse_options(text)
+    assert parse_options(join_options(*parsed)) == parsed
+
+
+def test_join_options_puts_a_blank_line_between_the_parts():
+    assert join_options("Q?", "", ["a", "b"]) == "Q?\n\n- a\n- b"
+    assert join_options("Q?", "Some.\nContext.", ["a", "b"]) == "Q?\n\nSome.\nContext.\n\n- a\n- b"
 
 
 def test_24_options_are_accepted():
@@ -256,8 +444,8 @@ def test_run_cancelled_writes_nothing(tmp_path, monkeypatch):
 # ---- the real command, on a terminal of its own ----
 
 
-def spawn(tmp_path, command):
-    env = {**os.environ, "DECIDE_ARM": "0.2", "TERM": "xterm-256color"}
+def spawn(tmp_path, command, **extra):
+    env = {**os.environ, "DECIDE_ARM": "0.2", "TERM": "xterm-256color", **extra}
     return pexpect.spawn("/bin/sh", ["-c", command], cwd=tmp_path, env=env, dimensions=(24, 80), timeout=20)
 
 
@@ -316,3 +504,47 @@ def test_real_terminal_cancel_writes_nothing_and_exits_1(tmp_path):
     child.send("q")
     assert finish(child) == EXIT_CANCELLED
     assert not (tmp_path / "out.json").exists()
+
+
+FAKE_EDITOR = """#!/bin/sh
+cp "$1" seen.txt
+basename "$1" > name.txt
+if [ -t 0 ]; then touch has-a-terminal; fi
+printf 'Where do we eat?\\n\\nWe are five.\\n\\n- the cafe\\n- the park\\n- online\\n- home\\n' > "$1"
+sleep 0.5
+"""
+
+
+def test_real_terminal_e_edits_the_options_and_the_editor_keys_do_not_pick(tmp_path):
+    """The editor gets the pane (with a keyboard: the options came in on a pipe), and a letter typed while it runs or
+    right after it closes picks nothing: only one after the arm delay does, from the edited list."""
+    editor = tmp_path / "editor.sh"
+    editor.write_text(FAKE_EDITOR)
+    editor.chmod(0o755)
+    child = spawn(
+        tmp_path,
+        f"printf '{QUESTION}\\n- the office\\n- the park\\n- online\\n' | {sys.executable} -m decide.choose -o out.json",
+        DECIDE_ARM="0.5",
+        VISUAL=str(editor),
+    )
+    child.expect("Where do we meet")
+    child.expect(pexpect.TIMEOUT, timeout=0.8)  # past the arm delay
+    child.send("e")
+    child.expect(pexpect.TIMEOUT, timeout=0.2)  # the editor is running now (it takes half a second)
+    child.send("a")  # typed into the editor's last moments
+    child.expect("Where do we eat")  # the screen is back with the edited text
+    child.expect("We are five")
+    child.expect("the cafe")
+    child.send("a")  # typed right after it closed
+    child.expect(pexpect.TIMEOUT, timeout=1.0)
+    assert child.isalive()  # nothing picked
+    child.send("d")
+    assert finish(child) == EXIT_ANSWERED
+    assert json.loads((tmp_path / "out.json").read_text()) == {
+        "screen": "choose",
+        "question": "Where do we eat?",
+        "answer": "home",
+    }
+    assert (tmp_path / "seen.txt").read_text() == f"{QUESTION}\n\n- the office\n- the park\n- online"
+    assert (tmp_path / "name.txt").read_text().strip() == "options.md"
+    assert (tmp_path / "has-a-terminal").exists()

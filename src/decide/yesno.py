@@ -84,9 +84,9 @@ class YesNoApp(ArmedApp):
 
     def compose(self) -> ComposeResult:
         with Vertical(id="card"):
-            yield Static(self.question, id="question")
+            yield Static(self.question, id="question", markup=False)  # `[b]` in a question is text, not bold
             if self.context:
-                yield Static(self.context, id="context")
+                yield Static(self.context, id="context", markup=False)
         yield Static(hint(ANSWER_KEYS), id="keys")
 
     def conclude(self, answer, note=None):

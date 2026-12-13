@@ -36,14 +36,24 @@ tell an answer that contradicts an earlier one (a yes after a no further up the 
 
 Keys, in both modes:
   u         undo the last step (shown only when there is one)
+  e         edit the question, its context and the options in $VISUAL, else $EDITOR, else nvim, as the same text; the
+            screen shows what comes back, and the answer is made of those options, so it can hold one the caller never
+            sent. Nothing changes when the editor fails, the text is no list (the reason is said in a toast) or it
+            differs only in white space. What the editor holds and what is kept of the steps differ by mode, below
   s         stop here: what is not settled is left as it is
   up, down  scroll, when the options do not fit
   q, esc    cancel: nothing is written
   ctrl+c    cancel as well
 Halving: `a` keeps the first half, `b` the second. Threshold: `y` says yes at the point asked, `n` says no.
 
-The first moments after the screen opens ignore keys (DECIDE_ARM sets how long, in seconds), and so do the moments after
-every step, so a stray key from the pane before, or a double tap, cannot settle two steps.
+An edit in halving shows the options still standing, not the ones already dropped. When they change, `u` can no longer
+go back before the edit, and the earlier steps stay in `steps`. An edit in threshold shows the whole scale: the answers
+given at points that are still there stay (and can still be undone); one at a point that is gone, or no longer in doubt
+(the scale was reordered), is dropped from `steps`. When what stays settles every point, the screen ends at once.
+
+The first moments after the screen opens, and after the editor closes, ignore keys (DECIDE_ARM sets how long, in
+seconds), and so do the moments after every step, so a stray key from the pane before, or a double tap, cannot settle
+two steps.
 """
 
 import argparse
@@ -112,11 +122,13 @@ class BisectApp(ArmedApp):
     """What the two modes share: the card, the keys line, the guards and the one ending.
 
     A mode keeps its own state, with one entry in `history` per step that stands (oldest first), and says how to draw
-    it (`status`, `body`, `keys`, `show_step`), how to take a step back (`restore`) and what it answers (`result`)."""
+    it (`status`, `body`, `keys`, `show_step`), how to take a step back (`restore`), what it answers (`result`), which
+    options the editor opens (`editable`) and what an edit does to its state (`reload`)."""
 
     CSS = CARD
     BINDINGS = [
         Binding("u,U", "undo", show=False),
+        Binding("e,E", "edit", show=False),
         Binding("s,S", "stop", show=False),
         Binding("q,Q,escape", "back", "cancel"),
         Binding("ctrl+c,ctrl+q", "cancel", "cancel", priority=True),
@@ -145,10 +157,10 @@ class BisectApp(ArmedApp):
         self.call_after_refresh(self.show_keys)
 
     def show_keys(self):
-        cards = self.query("#card")
-        if not cards:  # a refresh queued before the screen closed can run after its widgets are gone
+        cards, keys = self.query("#card"), self.query("#keys")
+        if not cards or not keys:  # a refresh queued before the screen closed can run after its widgets are gone
             return
-        self.query_one("#keys", Static).update(self.keys(scrolls=cards.first(VerticalScroll).max_scroll_y > 0))
+        keys.first(Static).update(self.keys(scrolls=cards.first(VerticalScroll).max_scroll_y > 0))
 
     def finish(self):
         self.done = True
@@ -160,6 +172,22 @@ class BisectApp(ArmedApp):
         self.restore(self.history.pop())
         self.arm()
         self.show_step()
+
+    async def action_edit(self):
+        """e: the question, the context and the options open in the editor; the screen then shows what came back. An
+        edit that changes nothing, fails or is no list leaves the screen as it was."""
+        if not self.armed or self.done:
+            return
+        edited = self.edit_options(self.question, self.context, self.editable(), common.parse_options)
+        if edited is None:
+            return
+        self.question, self.context, options = edited
+        self.reload(options)
+        if self.done:  # what the edit left settled was every point
+            return
+        await self.recompose()
+        self.query_one("#card", VerticalScroll).focus()  # the new card is not focused by itself: up and down scroll it
+        self.call_after_refresh(self.show_keys)
 
     def action_stop(self):
         if self.armed and not self.done:
@@ -193,6 +221,7 @@ class HalvingApp(BisectApp):
         super().__init__(question, context, **kwargs)
         self.remaining = list(options)
         # `history` holds one `(side, dropped, before)` per step that stands
+        self.past = []  # the steps (as in the result) from before an edit: they stand, but undo cannot reach them
 
     def status(self):
         count = len(self.remaining)
@@ -209,6 +238,7 @@ class HalvingApp(BisectApp):
                 ("a", "keep first"),
                 ("b", "keep second"),
                 *((("u", "undo"),) if self.history else ()),
+                ("e", "edit"),
                 ("s", "stop here"),
                 *((("↑↓", "scroll"),) if scrolls else ()),
                 ("q", "cancel"),
@@ -227,13 +257,28 @@ class HalvingApp(BisectApp):
     def restore(self, step):
         _, _, self.remaining = step
 
+    def editable(self):
+        return self.remaining
+
+    def reload(self, options):
+        """After an edit the options still standing are the edited ones. The steps taken so far stay in the result, but
+        the lists they would go back to are not these ones: undo starts from here. (Only when the options changed:
+        a reworded question keeps its steps.)"""
+        if options != self.remaining:
+            self.past += self.steps()
+            self.history = []
+            self.remaining = list(options)
+
+    def steps(self):
+        return [{"kept": side, "dropped": dropped} for side, dropped, _ in self.history]
+
     def result(self):
         return {
             "screen": "bisect",
             "mode": "halving",
             "question": self.question,
             "answer": list(self.remaining),
-            "steps": [{"kept": side, "dropped": dropped} for side, dropped, _ in self.history],
+            "steps": [*self.past, *self.steps()],
         }
 
     def action_keep(self, side):
@@ -314,6 +359,7 @@ class ThresholdApp(BisectApp):
                 ("y", "yes"),
                 ("n", "no"),
                 *((("u", "undo"),) if self.history else ()),
+                ("e", "edit"),
                 ("s", "stop here"),
                 *((("↑↓", "scroll"),) if scrolls else ()),
                 ("q", "cancel"),
@@ -331,6 +377,30 @@ class ThresholdApp(BisectApp):
     def restore(self, step):
         _, _, (self.low, self.high) = step
 
+    def editable(self):
+        return self.options
+
+    def reload(self, options):
+        """After an edit the scale is the edited one, and the answers given are given again, in order, at the points
+        that are still there and still in doubt: so what the person said is not asked twice, and undo still works. A
+        point that is gone (or reworded), or that the earlier answers have settled in a reordered scale, is dropped. The
+        edit may settle every point; then the screen ends, as after the last answer."""
+        asked = [(self.options[index], answer) for index, answer, _ in self.history]
+        self.options = list(options)
+        self.low, self.high, self.history = 0, len(self.options), []
+        for point, answer in asked:
+            if point in self.options and self.low <= self.options.index(point) < self.high:
+                self.settle(self.options.index(point), answer)
+        if self.low == self.high:
+            self.finish()
+
+    def settle(self, index, answer):
+        self.history.append((index, answer, (self.low, self.high)))
+        if answer == "yes":
+            self.low = index + 1
+        else:
+            self.high = index
+
     def result(self):
         return {
             "screen": "bisect",
@@ -347,12 +417,7 @@ class ThresholdApp(BisectApp):
     def action_answer(self, answer):
         if not self.armed or self.done:
             return
-        index = probe(self.low, self.high)
-        self.history.append((index, answer, (self.low, self.high)))
-        if answer == "yes":
-            self.low = index + 1
-        else:
-            self.high = index
+        self.settle(probe(self.low, self.high), answer)
         if self.low == self.high:
             self.finish()
             return

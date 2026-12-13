@@ -27,6 +27,17 @@ The scale for `--mode threshold` runs from where the answer is yes (the first li
 result is a JSON file; exit code 0 means answered, 1 cancelled (nothing written). See `decisions/0003-*.md`,
 `decisions/0006-*.md`, `decisions/0008-*.md` and `decisions/0009-*.md`.
 
+The skill runs each screen in a split pane next to the session with `decide-open`, which waits for the pane and exits
+with the screen's own status:
+
+```sh
+export DECIDE_SPLIT='my-split-helper --wait'   # runs its last argument in a second pane, returns when the pane closes
+uv run decide-open -- decide-yesno question.txt --output answer.json
+```
+
+No split helper ships with it (`decisions/0011-*.md`); without `DECIDE_SPLIT`, or when you have been away from the
+keyboard for five minutes, it opens nothing and exits 3.
+
 ## Why
 
 Existing options each miss a piece. A batch interviewer asks many questions per round and brings its own recommended

@@ -1,7 +1,8 @@
 # 0005: what a sibling form tool teaches Decide: the split is solved there, the screens stay here
 
-Date: 2026-12-07. Status: findings recorded, the opener proposed (not built). Amended 2026-12-08: the author chose to
-build the choose screen as planned (ADR 0006). TODO task: `tui: TodoNauta made some progress on answer form, is it relevant here?`.
+Date: 2026-12-07. Status: findings recorded, the opener proposed (built since: ADR 0011). Amended 2026-12-08: the author
+chose to build the choose screen as planned (ADR 0006). Amended 2026-12-13: the opener is built as `decide-open`, with
+no built-in opener for tmux or iTerm2 (ADR 0011). TODO task: `tui: TodoNauta made some progress on answer form, is it relevant here?`.
 
 ## Context
 

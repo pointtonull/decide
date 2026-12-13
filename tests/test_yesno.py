@@ -128,6 +128,16 @@ async def test_a_one_line_question_has_no_context_box():
         assert not screen.query("#context")
 
 
+async def test_brackets_in_the_question_and_the_context_are_shown_as_written():
+    """`[b]`, `[d]` and `[i]` are Textual markup: a question about keys or types must not lose them."""
+    screen = app("Is [b] better than [e]?\nkeys [d] and list[int], [/] and [")
+    async with screen.run_test(size=(80, 24)):
+        assert shown(screen, "#question") == "Is [b] better than [e]?"
+        assert shown(screen, "#context") == "keys [d] and list[int], [/] and ["
+        await screen.run_action("answer('yes')")
+    assert screen.return_value["question"] == "Is [b] better than [e]?"
+
+
 # ---- the e key ----
 
 
@@ -178,6 +188,16 @@ async def test_e_can_give_a_one_line_question_a_context_and_take_it_away_again()
         assert not screen.query("#context")
         assert shown(screen, "#question") == "Ship it tomorrow?"
     assert [text for text, _ in given] == ["Ship it?", "Ship it?\n\nIt is late."]
+
+
+async def test_brackets_in_an_edited_question_are_shown_as_written_too():
+    screen = app()
+    editing(screen, "Is [b] better than [e]?\n\nkeys [d] and list[int]")
+    async with screen.run_test(size=(80, 24)) as pilot:
+        await pilot.press("e")
+        await pilot.pause()
+        assert shown(screen, "#question") == "Is [b] better than [e]?"
+        assert shown(screen, "#context") == "keys [d] and list[int]"
 
 
 @pytest.mark.parametrize(

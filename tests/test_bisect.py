@@ -301,6 +301,8 @@ async def test_the_halves_are_shown():
             "b",
             "keep",
             "second",
+            "e",
+            "edit",
             "s",
             "stop",
             "here",
@@ -874,7 +876,7 @@ async def test_the_scale_is_shown_with_what_is_settled_and_the_point_asked():
             "  ?    6 months",
             "  ?    1 year",
         ]
-        assert shown(screen, "#keys").split() == ["y", "yes", "n", "no", "s", "stop", "here", "q", "cancel"]
+        assert shown(screen, "#keys").split() == ["y", "yes", "n", "no", "e", "edit", "s", "stop", "here", "q", "cancel"]
         await pilot.press("y")
         await pilot.pause()
         assert shown(screen, "#status") == "4 points undecided, 3 questions at most"

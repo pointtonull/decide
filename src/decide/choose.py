@@ -5,7 +5,7 @@
 
 The text holds the question and its options. The first line is the question, shown in bold; every line that is a
 bullet (`- `, `* ` or `+ `) is an option, in order; any other line is context, shown dimmed under the question. Each
-option gets a letter, a to z without q and e (q cancels, e is kept for editing the options), so at most 24 options.
+option gets a letter, a to z without q and e (q cancels, e edits the options), so at most 24 options.
 The answer is a file:
 
     {"screen": "choose", "question": "Where do we meet?", "answer": "the park"}
@@ -16,12 +16,16 @@ input, 3 bad output or no terminal.
 
 Keys:
   a, b, c, ...  pick the option with that letter (capitals too)
+  e             edit the question, its context and the options as this same text, in $VISUAL, else $EDITOR, else nvim;
+                the screen shows what comes back, and the answer is one of those options, so it can be one the caller
+                never sent. Nothing changes when the editor fails, the text is no choice (the reason is said in a
+                toast) or it differs only in white space
   up, down      scroll, when the options do not fit
   q, esc        cancel: nothing is written
   ctrl+c        cancel as well
 
-The first moments after the screen opens ignore keys (DECIDE_ARM sets how long, in seconds), so a stray key from the
-pane before cannot answer.
+The first moments after the screen opens, and after the editor closes, ignore keys (DECIDE_ARM sets how long, in
+seconds), so a stray key from the pane before, or from the editor's last moments, cannot pick.
 """
 
 import argparse
@@ -81,6 +85,7 @@ class ChooseApp(ArmedApp):
     )
     BINDINGS = [
         *(Binding(f"{letter},{letter.upper()}", f"pick('{letter}')", show=False) for letter in LETTERS),
+        Binding("e,E", "edit", show=False),
         Binding("q,Q,escape", "back", "cancel"),
         Binding("ctrl+c,ctrl+q", "cancel", "cancel", priority=True),
     ]
@@ -108,17 +113,33 @@ class ChooseApp(ArmedApp):
 
     def keys(self, scrolls):
         letters = f"{LETTERS[0]}-{LETTERS[len(self.options) - 1]}"
-        return hint(((letters, "pick"), *((("↑↓", "scroll"),) if scrolls else ()), ("q", "cancel")))
+        return hint(((letters, "pick"), ("e", "edit"), *((("↑↓", "scroll"),) if scrolls else ()), ("q", "cancel")))
 
     def show_keys(self):
-        card = self.query_one("#card", VerticalScroll)
-        self.query_one("#keys", Static).update(self.keys(scrolls=card.max_scroll_y > 0))
+        cards, keys = self.query("#card"), self.query("#keys")
+        if not cards or not keys:  # a refresh queued before the screen closed can run after its widgets are gone
+            return
+        keys.first(Static).update(self.keys(scrolls=cards.first(VerticalScroll).max_scroll_y > 0))
 
     def action_pick(self, letter):
         index = LETTERS.index(letter)
         if self.armed and not self.done and index < len(self.options):
             self.done = True
             self.exit({"screen": "choose", "question": self.question, "answer": self.options[index]})
+
+    async def action_edit(self):
+        """e: the question, the context and the options open in the editor; the screen then shows what came back. An
+        edit that changes nothing, fails or is no choice leaves the screen as it was."""
+        if not self.armed or self.done:
+            return
+        edited = self.edit_options(self.question, self.context, self.options, parse_options)
+        if edited is None:
+            return
+        self.question, self.context, options = edited
+        self.options = list(options)
+        await self.recompose()
+        self.query_one("#card", VerticalScroll).focus()  # the new card is not focused by itself: up and down scroll it
+        self.call_after_refresh(self.show_keys)
 
     def action_back(self):
         if self.armed and not self.done:
