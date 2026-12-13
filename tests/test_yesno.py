@@ -335,8 +335,8 @@ def test_run_cancelled_writes_nothing(tmp_path, monkeypatch):
 # ---- the real command, on a terminal of its own ----
 
 
-def spawn(tmp_path, command):
-    env = {**os.environ, "DECIDE_ARM": "0.2", "TERM": "xterm-256color"}
+def spawn(tmp_path, command, **extra):
+    env = {**os.environ, "DECIDE_ARM": "0.2", "TERM": "xterm-256color", **extra}
     return pexpect.spawn("/bin/sh", ["-c", command], cwd=tmp_path, env=env, dimensions=(24, 80), timeout=20)
 
 
@@ -386,3 +386,63 @@ def test_real_terminal_cancel_writes_nothing_and_exits_1(tmp_path):
     child.send("q")
     assert finish(child) == EXIT_CANCELLED
     assert not (tmp_path / "out.json").exists()
+
+
+FAKE_EDITOR = """#!/bin/sh
+cp "$1" seen.txt
+basename "$1" > name.txt
+if [ -t 0 ]; then touch has-a-terminal; fi
+printf 'Is two weeks enough?\\n\\nIt costs two weeks.\\n' > "$1"
+sleep 0.5
+"""
+
+
+def test_real_terminal_e_edits_the_question_and_the_editor_keys_do_not_answer(tmp_path):
+    """The editor gets the pane (with a keyboard: the question came in on a pipe), and what is typed while it runs and
+    right after it closes answers nothing: only a key after the arm delay does."""
+    editor = tmp_path / "editor.sh"
+    editor.write_text(FAKE_EDITOR)
+    editor.chmod(0o755)
+    child = spawn(
+        tmp_path,
+        f"printf '%s' '{QUESTION}' | {sys.executable} -m decide.yesno -o out.json",
+        DECIDE_ARM="0.5",
+        VISUAL=str(editor),
+    )
+    child.expect("Is a week enough")
+    child.expect(pexpect.TIMEOUT, timeout=0.8)  # past the arm delay
+    child.send("e")
+    child.expect(pexpect.TIMEOUT, timeout=0.2)  # the editor is running now (it takes half a second)
+    child.send("y")  # typed into the editor's last moments
+    child.expect("Is two weeks enough")  # the screen is back with the edited question
+    child.expect("It costs two weeks")
+    child.send("y")  # typed right after it closed
+    child.expect(pexpect.TIMEOUT, timeout=1.0)
+    assert child.isalive()  # nothing answered
+    child.send("n")
+    assert finish(child) == EXIT_ANSWERED
+    assert json.loads((tmp_path / "out.json").read_text()) == {
+        "screen": "yesno",
+        "question": "Is two weeks enough?",
+        "answer": "no",
+        "note": None,
+    }
+    assert (tmp_path / "seen.txt").read_text() == QUESTION  # the editor was given the question as it was
+    assert (tmp_path / "name.txt").read_text().strip() == "question.md"
+    assert (tmp_path / "has-a-terminal").exists()
+
+
+def test_real_terminal_e_with_an_editor_that_cannot_start_keeps_the_question(tmp_path):
+    child = spawn(
+        tmp_path,
+        f"printf '%s' '{QUESTION}' | {sys.executable} -m decide.yesno -o out.json",
+        VISUAL=str(tmp_path / "no-such-editor"),
+    )
+    child.expect("Is a week enough")
+    child.expect(pexpect.TIMEOUT, timeout=0.5)
+    child.send("e")
+    child.expect("cannot run the editor")
+    child.expect(pexpect.TIMEOUT, timeout=0.5)
+    child.send("y")
+    assert finish(child) == EXIT_ANSWERED
+    assert json.loads((tmp_path / "out.json").read_text())["question"] == QUESTION

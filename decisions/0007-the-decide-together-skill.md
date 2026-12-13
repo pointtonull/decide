@@ -4,7 +4,9 @@ Date: 2026-12-10. Status: first draft written and smoke-tested once; not yet tri
 (decision 4, the skill's rules) and ADR 0005 (the opener). TODO task: `skill: draft decide-together SKILL.md with one
 question per turn, no recommendation until asked, ends with an ADR`. Amended 2026-12-13: `decide-bisect`, halving mode
 (ADR 0008), is among the screens the skill names (decisions 8 and 10); TODO task: `skill: SKILL.md and ADR 0007: name
-decide-bisect (halving, ADR 0008) among the screens the skill can drive`.
+decide-bisect (halving, ADR 0008) among the screens the skill can drive`. Amended again 2026-12-13: its threshold mode
+(ADR 0009) is named too (decision 11); TODO task: `skill: SKILL.md and ADR 0007: name decide-bisect --mode threshold
+(ADR 0009) for 'acceptable at X?' on a scale ordered from yes to no`.
 
 ## Context
 
@@ -25,8 +27,8 @@ follows meant settling what the slogans left open:
 ## Decision
 
 1. **The skill is `skills/decide-together/SKILL.md`**, about 100 lines and 6.6 KB (ADR 0001 faulted a 75 KB prompt);
-   120 lines and 7.7 KB after the halving mode of bisect was added (2026-12-13). How it gets installed is not decided
-   here.
+   120 lines and 7.7 KB after the halving mode of bisect was added, 139 lines and 9.9 KB after its threshold mode
+   (both 2026-12-13). How it gets installed is not decided here.
 2. **Four rules hold always**: one question per turn, with the question last in the reply; no recommendation until
    asked; facts are looked up and only judgments are asked; never answer for the person. When asked what Claude would
    pick (or told "you decide"), it says so plainly, as its own, with reasons from the person's answers and what would
@@ -55,7 +57,7 @@ follows meant settling what the slogans left open:
    question) and says they need a pane of their own. It does not say how to open one: that is the opener task. Without
    a pane, or on exit 3, Claude asks the same question in chat under the same rules. A cancel (exit 1) is followed by
    one chat question: skip, reword or stop. Rank is not mentioned, since it is not a published tool. (Bisect was left
-   out at first for the same reason; its threshold mode, ADR 0009, is a task of its own.)
+   out at first for the same reason; its halving mode is decision 10 and its threshold mode, ADR 0009, decision 11.)
 9. **Nothing personal in it**: the skill is published with the repo, so no tool or path of the author's is named.
 10. **`decide-bisect` is named by its halving mode, the default** (2026-12-13), with ADR 0008's contract: a row in the
     table of screens (a list too long for `decide-choose`, choose's input text with no cap on the options, `answer` a
