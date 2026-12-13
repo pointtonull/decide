@@ -97,10 +97,14 @@ ADR 0001 described the threshold mode in one line. What the line left open:
   middles, the count off by one, the count taken from halving, `e` bound, no scroll back to the top, yes and no swapped,
   `last_yes`, `first_no` and `undecided` wrong, the last answer not ending it, the order line gone, the question read
   as markup, `--mode` ignored, no arrow, the scale and the point asked not redrawn). All 24 were caught on the first
-  run. A pty test that waited for "At 2 weeks" first failed, because the point is bold and the terminal splits the text
-  with escape codes: it now waits for the status line, and the points asked are checked in the JSON.
-- The headless bisect tests (everything but the pty runs) ran 10 times in a row: RESULT.
+  run, which ran only the 51 new tests. Run again after the examples were reworded, once the work was committed, the
+  script found no new tests and ran the whole suite (176 then): again none of the 24 survived, but that run does not
+  show the new tests alone. A pty test that waited for "At 2 weeks" first failed, because the point is bold and the
+  terminal splits the text with escape codes: it now waits for the status line, and the points asked are checked in
+  the JSON.
+- The headless bisect tests (everything but the pty runs) ran 10 times in a row on the final code: 100 passed each time.
 - The installed command on a pty at 80x24, driven with a terminal emulator (pyte): 8 points and a line of context, `y`
-  to 4 undecided, `n` to 1, `y` to exit 0 and the JSON above, with `last_yes` "1 month" and `first_no` "3 months". The
-  keys line ends at row 23 of 24 and nothing scrolls.
-- The whole suite: SUITE.
+  to 4 undecided, `n` to 1, `y` to exit 0 and a file with `last_yes` "1 month", `first_no` "3 months", no undecided
+  point and the three points asked. The keys line ends at row 23 of 24 and nothing scrolls.
+- The whole suite: 176 passed after this work (125 before it); 188 on 2026-12-13 once the yes/no `[e]` tests of another
+  task were in the tree. Lint and format clean (`ruff`).
