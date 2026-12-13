@@ -1,5 +1,6 @@
-"""The bisect screen, halving mode: keys (Textual's pilot, headless), the halves, reading the options, input and output,
-and the real command on a pty."""
+"""The bisect screen: keys (Textual's pilot, headless), the halves, reading the options, input and output, and the real
+command on a pty. The halving mode comes first; the threshold mode (`--mode threshold`) is from "the threshold mode"
+on."""
 
 import json
 import os
@@ -9,7 +10,7 @@ import pexpect
 import pytest
 
 from decide import bisect, common
-from decide.bisect import HalvingApp, halves, run, steps_to_go
+from decide.bisect import ORDER, HalvingApp, ThresholdApp, asks_to_go, halves, parse_args, probe, run, steps_to_go
 from decide.common import EXIT_ANSWERED, EXIT_CANCELLED, EXIT_INPUT, EXIT_OUTPUT
 
 QUESTION = "Which name?"
@@ -566,6 +567,512 @@ def test_real_terminal_cancel_writes_nothing_and_exits_1(tmp_path):
     write(tmp_path)
     child = spawn(tmp_path, f"{sys.executable} -m decide.bisect q.txt -o out.json")
     child.expect("Which name")
+    wait_past_the_arm_delay(child)
+    child.send("q")
+    assert finish(child) == EXIT_CANCELLED
+    assert not (tmp_path / "out.json").exists()
+
+
+# ---- the threshold mode: the search ----
+
+WAIT = "Is the wait acceptable?"
+# Yes at the top, no at the bottom. With 8 points the first question is at index 3, "2 weeks".
+SCALE = ["1 day", "3 days", "1 week", "2 weeks", "1 month", "3 months", "6 months", "1 year"]
+SCALE_TEXT = WAIT + "\n" + "".join(f"- {point}\n" for point in SCALE)
+
+
+def tapp(options=SCALE, context="", arm=0):
+    return ThresholdApp(WAIT, context, options, arm=arm)
+
+
+def tresult(last_yes, first_no, undecided, *steps):
+    answer = {"last_yes": last_yes, "first_no": first_no, "undecided": undecided}
+    return {"screen": "bisect", "mode": "threshold", "question": WAIT, "answer": answer, "steps": list(steps)}
+
+
+def asked(point, answer):
+    return {"point": point, "answer": answer}
+
+
+def search(count, turn):
+    """The search against a person whose answer turns at `turn` (yes before it, no from it), as `(where it found the
+    turn, questions asked)`: the same moves the screen makes, with the person replaced by the rule."""
+    low, high, asks = 0, count, 0
+    while low < high:
+        index = probe(low, high)
+        asks += 1
+        if index < turn:
+            low = index + 1
+        else:
+            high = index
+    return low, asks
+
+
+def test_the_point_asked_is_the_middle_of_those_left_the_earlier_of_two():
+    assert [probe(0, count) for count in (1, 2, 3, 4, 5, 8)] == [0, 0, 1, 1, 2, 3]
+    assert probe(4, 8) == 5  # 4 left: the second
+    assert probe(4, 5) == 4  # 1 left: that one
+
+
+@pytest.mark.parametrize("undecided, asks", [(1, 1), (2, 2), (3, 2), (4, 3), (7, 3), (8, 4), (1000, 10)])
+def test_asks_to_go(undecided, asks):
+    assert asks_to_go(undecided) == asks
+
+
+def test_the_search_finds_every_turn_in_the_most_asks_to_go_says():
+    """The answer can turn at `count + 1` places (before the first point, between two, after the last), so the most
+    questions is ceil(log2(count + 1)), not halving's ceil(log2(count)): worked out here by brute force, over every
+    place, and the worst place needs exactly that many."""
+    for count in range(1, 131):
+        found = [search(count, turn) for turn in range(count + 1)]
+        assert [turn for turn, _ in found] == list(range(count + 1)), count
+        assert max(asks for _, asks in found) == asks_to_go(count), count
+
+
+# ---- the threshold mode: keys ----
+
+
+async def test_asking_down_to_the_turn():
+    """8 points: yes at 2 weeks, no at 3 months, yes at 1 month: the answer turns between 1 month and 3 months."""
+    screen = tapp()
+    async with screen.run_test(size=(80, 24)) as pilot:
+        assert screen.point == "2 weeks"
+        await pilot.press("y")
+        await pilot.pause()
+        assert (screen.low, screen.high, screen.point) == (4, 8, "3 months")
+        await pilot.press("n")
+        await pilot.pause()
+        assert (screen.low, screen.high, screen.point) == (4, 5, "1 month")
+        assert screen.is_running
+        await pilot.press("y")
+        await pilot.pause()
+    assert screen.return_value == tresult(
+        "1 month", "3 months", [], asked("2 weeks", "yes"), asked("3 months", "no"), asked("1 month", "yes")
+    )
+
+
+@pytest.mark.parametrize("yes, no", [("y", "n"), ("Y", "N")])
+async def test_both_keys_and_capitals(yes, no):
+    assert await press(tapp(["low", "high"]), yes, yes) == tresult(
+        "high", None, [], asked("low", "yes"), asked("high", "yes")
+    )
+    assert await press(tapp(["low", "high"]), no) == tresult(None, "low", [], asked("low", "no"))
+
+
+async def test_an_answer_that_never_turns_is_yes_all_the_way_or_no_all_the_way():
+    """The turn may lie outside the scale: then the answer has a bound that is null, in each direction."""
+    assert await press(tapp(SCALE[:3]), "y", "y") == tresult(
+        "1 week", None, [], asked("3 days", "yes"), asked("1 week", "yes")
+    )
+    assert await press(tapp(SCALE[:3]), "n", "n") == tresult(
+        None, "1 day", [], asked("3 days", "no"), asked("1 day", "no")
+    )
+
+
+@pytest.mark.parametrize("count", [2, 3, 5, 8])
+async def test_the_screen_finds_every_turn_in_no_more_asks_than_it_said(count):
+    """The real screen against a person whose answer turns at each place in turn, including before the first point
+    and after the last (the answer never turns)."""
+    options = SCALE[:count]
+    for turn in range(count + 1):
+        screen = tapp(options)
+        async with screen.run_test(size=(80, 24)) as pilot:
+            said = int(shown(screen, "#status").split(", ")[1].split()[0])
+            for _ in range(said + 1):  # one more than it said, so that a screen asking too much fails, not hangs
+                if screen.done:
+                    break
+                await pilot.press("y" if options.index(screen.point) < turn else "n")
+                await pilot.pause()
+            assert screen.done, (count, turn)
+        answer, steps = screen.return_value["answer"], screen.return_value["steps"]
+        assert answer == {
+            "last_yes": options[turn - 1] if turn else None,
+            "first_no": options[turn] if turn < count else None,
+            "undecided": [],
+        }, (count, turn)
+        assert 1 <= len(steps) <= said == asks_to_go(count), (count, turn)
+
+
+async def test_stop_leaves_the_undecided_points_as_they_are():
+    assert await press(tapp(), "y", "s") == tresult("2 weeks", None, SCALE[4:], asked("2 weeks", "yes"))
+    assert await press(tapp(), "n", "S") == tresult(None, "2 weeks", SCALE[:3], asked("2 weeks", "no"))
+    assert await press(tapp(), "s") == tresult(None, None, SCALE)  # stopping at once settles nothing
+    assert await press(tapp(), "y", "n", "s") == tresult(
+        "2 weeks", "3 months", ["1 month"], asked("2 weeks", "yes"), asked("3 months", "no")
+    )
+
+
+async def test_undo_takes_the_last_answer_back():
+    screen = tapp()
+    async with screen.run_test(size=(80, 24)) as pilot:
+        await pilot.press("u")
+        await pilot.pause()
+        assert (screen.low, screen.high) == (0, 8)  # nothing to undo yet
+        await pilot.press("y", "n")
+        await pilot.pause()
+        assert (screen.low, screen.high, screen.point) == (4, 5, "1 month")
+        await pilot.press("U")
+        await pilot.pause()
+        assert (screen.low, screen.high, screen.point) == (4, 8, "3 months")
+        assert len(screen.history) == 1
+        await pilot.press("y")  # the point is asked again, and the answer can differ from the one taken back
+        await pilot.pause()
+        assert (screen.low, screen.high, screen.point) == (6, 8, "6 months")
+        await pilot.press("s")
+        await pilot.pause()
+    assert screen.return_value == tresult(
+        "3 months", None, SCALE[6:], asked("2 weeks", "yes"), asked("3 months", "yes")
+    )  # the taken-back "no" is not there
+
+
+async def test_undo_all_the_way_back_asks_the_first_question_again():
+    screen = tapp()
+    async with screen.run_test(size=(80, 24)) as pilot:
+        await pilot.press("y", "n", "u", "u")
+        await pilot.pause()
+        assert (screen.low, screen.high, screen.history) == (0, 8, [])
+        assert shown(screen, "#status") == "8 points undecided, 4 questions at most"
+        assert shown(screen, "#ask") == "At 2 weeks: yes or no?"
+
+
+async def test_e_is_left_free_here_too():
+    screen = tapp()
+    async with screen.run_test(size=(80, 24)) as pilot:
+        await pilot.press("e", "E", "a", "b", "c", "z", "1")
+        await pilot.pause()
+        assert screen.is_running
+        assert (screen.low, screen.high, screen.history) == (0, 8, [])
+
+
+@pytest.mark.parametrize("keys", [("q",), ("Q",), ("escape",), ("ctrl+c",), ("y", "q"), ("n", "escape")])
+async def test_the_threshold_cancel_returns_nothing(keys):
+    assert await press(tapp(), *keys) is None
+
+
+async def test_the_halving_keys_do_nothing_in_the_threshold_mode_and_the_reverse():
+    screen = tapp()
+    async with screen.run_test(size=(80, 24)) as pilot:
+        await pilot.press("a", "b", "A", "B")
+        await pilot.pause()
+        assert screen.history == []
+    screen = app()
+    async with screen.run_test(size=(80, 24)) as pilot:
+        await pilot.press("y", "n", "Y", "N")
+        await pilot.pause()
+        assert screen.history == []
+
+
+async def test_the_first_threshold_ending_is_the_only_one():
+    """A double tap, keys typed ahead: once the answer is given nothing else counts before the screen has closed."""
+    screen = tapp(["low", "high"])
+    exits = count_exits(screen)
+    async with screen.run_test(size=(80, 24)) as pilot:
+        screen.action_answer("no")
+        screen.action_answer("yes")
+        screen.action_answer("no")
+        screen.action_stop()
+        screen.action_undo()
+        screen.action_back()
+        await pilot.pause()
+    assert exits == [tresult(None, "low", [], asked("low", "no"))]
+    assert screen.return_value == exits[0]
+    assert len(screen.history) == 1
+
+
+async def test_a_threshold_stop_is_the_only_ending_too():
+    screen = tapp()
+    exits = count_exits(screen)
+    async with screen.run_test(size=(80, 24)) as pilot:
+        screen.action_answer("yes")
+        screen.action_stop()
+        screen.action_stop()
+        screen.action_answer("no")
+        screen.action_undo()
+        screen.action_back()
+        await pilot.pause()
+    assert exits == [tresult("2 weeks", None, SCALE[4:], asked("2 weeks", "yes"))]
+    assert len(screen.history) == 1
+
+
+async def test_the_threshold_keys_are_ignored_until_armed():
+    screen = tapp(arm=3600)
+    async with screen.run_test(size=(80, 24)) as pilot:
+        await pilot.press("y", "n", "u", "s", "q", "escape")
+        await pilot.pause()
+        assert screen.is_running  # not even q or esc cancelled it
+        assert screen.history == []
+        screen.ready_at = 0  # time passes
+        await pilot.press("s")
+        await pilot.pause()
+    assert screen.return_value == tresult(None, None, SCALE)
+
+
+async def test_ctrl_c_cancels_the_threshold_screen_before_it_is_armed():
+    screen = tapp(arm=3600)
+    async with screen.run_test(size=(80, 24)) as pilot:
+        await pilot.press("ctrl+c")
+        await pilot.pause()
+    assert not screen.is_running
+    assert screen.return_value is None
+
+
+async def test_the_threshold_keys_are_guarded_again_after_every_answer():
+    """A double tap, or a key typed while the new scale is being read, must not settle a second point."""
+    screen = tapp(arm=3600)
+    async with screen.run_test(size=(80, 24)) as pilot:
+        screen.ready_at = 0
+        await pilot.press("y")
+        await pilot.pause()
+        assert (screen.low, screen.high) == (4, 8)
+        for key in "ynYNus":  # each one too soon: the clock was started again by the answer
+            await pilot.press(key)
+            await pilot.pause()
+            assert (screen.low, screen.high) == (4, 8), key
+            assert len(screen.history) == 1, key
+            assert screen.is_running, key
+        screen.ready_at = 0
+        await pilot.press("n")
+        await pilot.pause()
+        assert (screen.low, screen.high) == (4, 5)
+
+
+async def test_the_threshold_undo_starts_the_clock_again():
+    screen = tapp(arm=3600)
+    async with screen.run_test(size=(80, 24)) as pilot:
+        screen.ready_at = 0
+        await pilot.press("y")
+        screen.ready_at = 0
+        await pilot.press("n")
+        screen.ready_at = 0
+        await pilot.press("u")
+        await pilot.pause()
+        assert (screen.low, screen.high) == (4, 8)
+        await pilot.press("u")  # too soon after the first undo
+        await pilot.pause()
+        assert (screen.low, screen.high) == (4, 8)
+
+
+# ---- the threshold mode: what the screen shows ----
+
+
+async def test_the_scale_is_shown_with_what_is_settled_and_the_point_asked():
+    screen = tapp(context="Two of us can wait.")
+    async with screen.run_test(size=(80, 24)) as pilot:
+        await pilot.pause()
+        assert shown(screen, "#question") == WAIT
+        assert shown(screen, "#context") == "Two of us can wait."
+        assert shown(screen, "#status") == "8 points undecided, 4 questions at most"
+        assert shown(screen, "#order") == ORDER == "yes at the top of the list, no at the bottom"
+        assert shown(screen, "#ask") == "At 2 weeks: yes or no?"
+        assert shown(screen, "#scale").splitlines() == [
+            "  ?    1 day",
+            "  ?    3 days",
+            "  ?    1 week",
+            "▶ ?    2 weeks",
+            "  ?    1 month",
+            "  ?    3 months",
+            "  ?    6 months",
+            "  ?    1 year",
+        ]
+        assert shown(screen, "#keys").split() == ["y", "yes", "n", "no", "s", "stop", "here", "q", "cancel"]
+        await pilot.press("y")
+        await pilot.pause()
+        assert shown(screen, "#status") == "4 points undecided, 3 questions at most"
+        assert shown(screen, "#ask") == "At 3 months: yes or no?"
+        assert shown(screen, "#scale").splitlines() == [
+            "  yes  1 day",
+            "  yes  3 days",
+            "  yes  1 week",
+            "  yes  2 weeks",
+            "  ?    1 month",
+            "▶ ?    3 months",
+            "  ?    6 months",
+            "  ?    1 year",
+        ]
+        assert "u undo" in " ".join(shown(screen, "#keys").split())
+        await pilot.press("n")
+        await pilot.pause()
+        assert shown(screen, "#status") == "1 point undecided, 1 question at most"
+        assert shown(screen, "#scale").splitlines()[4:] == [
+            "▶ ?    1 month",
+            "  no   3 months",
+            "  no   6 months",
+            "  no   1 year",
+        ]
+
+
+async def test_the_undo_key_shows_only_when_there_is_an_answer_to_undo():
+    screen = tapp()
+    async with screen.run_test(size=(80, 24)) as pilot:
+        await pilot.pause()
+        assert "undo" not in shown(screen, "#keys")
+        await pilot.press("y")
+        await pilot.pause()
+        assert "undo" in shown(screen, "#keys")
+        await pilot.press("u")
+        await pilot.pause()
+        assert "undo" not in shown(screen, "#keys")
+
+
+async def test_no_context_box_without_context_in_the_threshold_mode():
+    screen = tapp()
+    async with screen.run_test(size=(80, 24)):
+        assert not screen.query("#context")
+
+
+async def test_threshold_brackets_are_shown_as_written():
+    screen = ThresholdApp("Is [b] fine?", "keys [d] and list[int]", ["[i] small", "[u] large"], arm=0)
+    async with screen.run_test(size=(80, 24)) as pilot:
+        await pilot.pause()
+        assert shown(screen, "#question") == "Is [b] fine?"
+        assert shown(screen, "#context") == "keys [d] and list[int]"
+        assert shown(screen, "#ask") == "At [i] small: yes or no?"
+        assert shown(screen, "#scale").splitlines() == ["▶ ?    [i] small", "  ?    [u] large"]
+
+
+async def test_eight_points_and_a_line_of_context_fit_80x24():
+    screen = tapp(context="Two of us can wait.")
+    async with screen.run_test(size=(80, 24)) as pilot:
+        await pilot.pause()
+        assert screen.query_one("#card").max_scroll_y == 0
+        assert screen.query_one("#keys").region.bottom <= 24
+        assert "scroll" not in shown(screen, "#keys")
+
+
+async def test_a_long_scale_scrolls_and_each_answer_starts_at_the_top():
+    points = [f"point {n}" for n in range(1, 41)]
+    screen = tapp(points, context="Some context.\nOn two lines.")
+    async with screen.run_test(size=(80, 24)) as pilot:
+        await pilot.pause()
+        card, keys = screen.query_one("#card"), screen.query_one("#keys")
+        assert card.max_scroll_y > 0
+        assert keys.region.bottom <= 24
+        assert "scroll" in str(keys.render())
+        await pilot.press("end")
+        await pilot.pause()
+        assert card.scroll_y == card.max_scroll_y > 0
+        await pilot.press("n")
+        await pilot.pause()
+        assert screen.high == 19
+        assert card.scroll_y == 0
+        assert shown(screen, "#ask") == "At point 10: yes or no?"
+        assert "scroll" in str(keys.render())
+
+
+async def test_a_short_scale_does_not_say_scroll():
+    screen = tapp(SCALE[:3])
+    async with screen.run_test(size=(80, 24)) as pilot:
+        await pilot.pause()
+        assert "scroll" not in shown(screen, "#keys")
+
+
+# ---- the threshold mode: the command ----
+
+
+def test_the_mode_is_halving_unless_threshold_is_asked_for():
+    assert parse_args(["-o", "out.json"]).mode == "halving"
+    assert parse_args(["-o", "out.json", "--mode", "halving"]).mode == "halving"
+    assert parse_args(["-o", "out.json", "--mode", "threshold"]).mode == "threshold"
+
+
+def test_an_unknown_mode_is_refused():
+    with pytest.raises(SystemExit) as stop:
+        parse_args(["-o", "out.json", "--mode", "median"])
+    assert stop.value.code == 2
+
+
+def test_each_mode_runs_its_own_screen(tmp_path, monkeypatch):
+    seen = []
+    monkeypatch.setattr(bisect, "reattach_terminal", lambda: None)
+    monkeypatch.setattr(HalvingApp, "run", lambda self, **kw: seen.append(type(self)) or None)
+    monkeypatch.setattr(ThresholdApp, "run", lambda self, **kw: seen.append(type(self)) or None)
+    out = str(tmp_path / "out.json")
+    assert run([str(write(tmp_path)), "-o", out]) == EXIT_CANCELLED
+    assert run([str(write(tmp_path)), "-o", out, "--mode", "halving"]) == EXIT_CANCELLED
+    assert run([str(write(tmp_path)), "-o", out, "--mode", "threshold"]) == EXIT_CANCELLED
+    assert seen == [HalvingApp, HalvingApp, ThresholdApp]
+
+
+def test_the_threshold_mode_reads_the_options_as_halving_does(tmp_path, capsys):
+    """Same refusals, before any screen opens: a scale of one point is no scale."""
+    out = str(tmp_path / "out.json")
+    assert run([str(write(tmp_path, "Enough?\n- 1 day")), "-o", out, "--mode", "threshold"]) == EXIT_INPUT
+    assert "1 option: a choice needs two or more" in capsys.readouterr().err
+    assert run([str(write(tmp_path, "Enough?\n- 1 day\n- 1 day")), "-o", out, "--mode", "threshold"]) == EXIT_INPUT
+    assert "'1 day' is there twice" in capsys.readouterr().err
+
+
+def test_the_threshold_run_writes_the_answer_and_exits_0(tmp_path, monkeypatch):
+    out = tmp_path / "out.json"
+    monkeypatch.setattr(bisect, "reattach_terminal", lambda: None)
+    monkeypatch.setattr(ThresholdApp, "run", lambda self, **kw: tresult(None, self.options[0], []))
+    assert run([str(write(tmp_path, SCALE_TEXT)), "-o", str(out), "--mode", "threshold"]) == EXIT_ANSWERED
+    assert json.loads(out.read_text()) == tresult(None, "1 day", [])
+
+
+def test_the_threshold_run_cancelled_writes_nothing(tmp_path, monkeypatch):
+    out = tmp_path / "out.json"
+    monkeypatch.setattr(bisect, "reattach_terminal", lambda: None)
+    monkeypatch.setattr(ThresholdApp, "run", lambda self, **kw: None)
+    assert run([str(write(tmp_path, SCALE_TEXT)), "-o", str(out), "--mode", "threshold"]) == EXIT_CANCELLED
+    assert not out.exists()
+
+
+def test_real_terminal_asks_down_to_the_turn(tmp_path):
+    """Each key waits out the delay that follows an answer, or it would be dropped and the run would time out."""
+    write(tmp_path, SCALE_TEXT.replace(WAIT, WAIT + "\nTwo of us can wait."))
+    child = spawn(tmp_path, f"{sys.executable} -m decide.bisect --mode threshold q.txt -o out.json")
+    child.expect("Is the wait acceptable")
+    child.expect("Two of us can wait")
+    child.expect("8 points undecided")
+    wait_past_the_arm_delay(child)
+    child.send("y")
+    child.expect(
+        "4 points undecided"
+    )  # the point asked is bold, so split by escape codes: the steps in the file say it
+    wait_past_the_arm_delay(child)
+    child.send("n")
+    child.expect("1 point undecided")
+    wait_past_the_arm_delay(child)
+    child.send("y")
+    assert finish(child) == EXIT_ANSWERED
+    assert json.loads((tmp_path / "out.json").read_text()) == tresult(
+        "1 month", "3 months", [], asked("2 weeks", "yes"), asked("3 months", "no"), asked("1 month", "yes")
+    )
+
+
+def test_real_terminal_a_double_tap_settles_one_point_only(tmp_path):
+    write(tmp_path, SCALE_TEXT)
+    child = spawn(tmp_path, f"{sys.executable} -m decide.bisect --mode threshold q.txt -o out.json")
+    child.expect("8 points undecided")
+    wait_past_the_arm_delay(child)
+    child.send("yy")  # both keys arrive at once: the second falls inside the delay after the first
+    child.expect("4 points undecided")
+    wait_past_the_arm_delay(child)
+    child.send("s")
+    assert finish(child) == EXIT_ANSWERED
+    assert json.loads((tmp_path / "out.json").read_text()) == tresult(
+        "2 weeks", None, SCALE[4:], asked("2 weeks", "yes")
+    )
+
+
+def test_real_terminal_with_the_scale_piped_in(tmp_path):
+    """stdin is the text, not the keyboard: the screen must take its keys from the terminal."""
+    child = spawn(
+        tmp_path,
+        f"printf '{WAIT}\\n- 1 day\\n- 1 week\\n' | {sys.executable} -m decide.bisect --mode threshold -o out.json",
+    )
+    child.expect("Is the wait acceptable")
+    wait_past_the_arm_delay(child)
+    child.send("n")
+    assert finish(child) == EXIT_ANSWERED
+    assert json.loads((tmp_path / "out.json").read_text()) == tresult(None, "1 day", [], asked("1 day", "no"))
+
+
+def test_real_terminal_threshold_cancel_writes_nothing_and_exits_1(tmp_path):
+    write(tmp_path, SCALE_TEXT)
+    child = spawn(tmp_path, f"{sys.executable} -m decide.bisect --mode threshold q.txt -o out.json")
+    child.expect("Is the wait acceptable")
     wait_past_the_arm_delay(child)
     child.send("q")
     assert finish(child) == EXIT_CANCELLED

@@ -8,19 +8,27 @@ Project: Decide
 - [-] tui: draw_bar: NoMatches '#bar' at app teardown, flakes test_one_answer_per_question
 - [-] tui: yes/no: [e] key edits the question in the editor and reloads the screen
 - [ ] skill: try it on one real decision and record how it went in an ADR
+
+# Backlog
+
+- [ ] skill: SKILL.md and ADR 0007: name decide-bisect (halving, ADR 0008) among the screens the skill can drive
+- [ ] skill: opener: run each screen in a split, exit status through an rc file, caller's PATH passed on (ADR 0005)
+- [ ] tui: choose: [e] key edits the options in the editor and reloads the screen
+- [ ] tui: yes/no: the question and context are read as Textual markup, so [b] or [e] in them vanishes (ADR 0006)
+- [ ] tui: bisect: add the [e] key that edits the options in the editor and reloads the screen
+- [ ] skill: install: make skills/decide-together discoverable by Claude Code
+- [ ] skill: decide-together: when the options are image files, have the person compare them with f.sort_human --format image in a pane (top 1 for a pick), not described in words
+- [ ] skill: SKILL.md and ADR 0007: name decide-bisect --mode threshold (ADR 0009) for 'acceptable at X?' on a scale ordered from yes to no
+
+# Sun 13 Dec 2026
+
+- [-] tui: bisect screen, threshold mode on an ordered scale
+- [-] tui: draw_bar: NoMatches '#bar' at app teardown, flakes test_one_answer_per_question
+- [-] tui: yes/no: [e] key edits the question in the editor and reloads the screen
 - [x] tui: TodoNauta made some progress on answer form, is it relevant here?
 - [x] tui: choose screen with keys a-z, JSON result file
 - [x] skill: draft decide-together SKILL.md with one question per turn, no recommendation until asked, ends with an ADR
 - [x] tui: bisect screen, halving mode over the options
-
-# Backlog
-
-- [ ] skill: opener: run each screen in a split, exit status through an rc file, caller's PATH passed on (ADR 0005)
-- [ ] tui: choose: [e] key edits the options in the editor and reloads the screen
-- [ ] tui: yes/no: the question and context are read as Textual markup, so [b] or [e] in them vanishes (ADR 0006)
-- [ ] skill: install: make skills/decide-together discoverable by Claude Code
-- [ ] skill: SKILL.md and ADR 0007: name decide-bisect (halving, ADR 0008) among the screens the skill can drive
-- [ ] tui: bisect: add the [e] key that edits the options in the editor and reloads the screen
 
 # Mon 07 Dec 2026
 

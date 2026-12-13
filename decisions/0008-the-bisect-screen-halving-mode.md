@@ -2,7 +2,7 @@
 
 Date: 2026-12-10. Status: implemented and tested (`decide-bisect`). Follows ADR 0001 (decision 2: bisect, in two modes),
 ADR 0003 (the contract) and ADR 0006 (more than 24 options "belong to the bisect screen's halving mode"). TODO task:
-`tui: bisect screen, halving mode over the options`. The threshold mode is a task of its own and is not built.
+`tui: bisect screen, halving mode over the options`. The threshold mode is ADR 0009.
 
 ## Context
 
@@ -20,7 +20,8 @@ ADR 0001 described halving in one line: "successive elimination, 'keep this half
 ## Decision
 
 1. **One command, `decide-bisect`.** This is its halving mode and its only one for now. There is no `--mode` flag until
-   the threshold mode needs one (halving would stay the default); the result already says `"mode": "halving"`.
+   the threshold mode needs one (halving would stay the default); the result already says `"mode": "halving"`. (ADR 0009
+   added the flag.)
 2. **Input is choose's text**: first line the question, bullets the options in order, any other line context. The
    parser moved to `decide.common.parse_options` (as `hint` did when a second screen used it); `decide.choose` keeps
    `parse_options` as a wrapper that adds its cap of 24. Here there is no cap. The refusals are the same, exit 2:

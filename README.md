@@ -5,7 +5,7 @@
 A Claude Code skill and a few terminal tools for making a decision *together* with an AI: it asks one question at a
 time, you answer in a small TUI, and it does not know the answer in advance.
 
-Status: early. The yes/no, choose and bisect (halving) screens run, and the skill is a draft
+Status: early. The yes/no, choose and bisect (halving and threshold) screens run, and the skill is a draft
 (`skills/decide-together/SKILL.md`, not yet tried on a real decision); the other screens are still to come. Design in `decisions/`,
 starting with `0001-decide-together-skill-and-tuis.md`.
 
@@ -19,10 +19,13 @@ printf 'Where do we meet?\n- the office\n- the park\n- online\n' | uv run decide
 cat choice.json
 printf 'Which name?\n- Aurora\n- Borealis\n- Cirrus\n- Drift\n' | uv run decide-bisect --output narrowed.json   # a, b, u or s
 cat narrowed.json
+printf 'Is the wait acceptable?\n- 1 day\n- 3 days\n- 1 week\n- 2 weeks\n- 1 month\n' | uv run decide-bisect --mode threshold --output turn.json   # y, n, u or s
+cat turn.json
 ```
 
-The result is a JSON file; exit code 0 means answered, 1 cancelled (nothing written). See `decisions/0003-*.md`,
-`decisions/0006-*.md` and `decisions/0008-*.md`.
+The scale for `--mode threshold` runs from where the answer is yes (the first line) to where it is no (the last). The
+result is a JSON file; exit code 0 means answered, 1 cancelled (nothing written). See `decisions/0003-*.md`,
+`decisions/0006-*.md`, `decisions/0008-*.md` and `decisions/0009-*.md`.
 
 ## Why
 
@@ -45,7 +48,7 @@ nothing down. The built-in multiple-choice prompt has no ranking, no bisection a
 | rank | compare two options at a time | an ordered list |
 | yes/no | answer y, n or "depends" (and say on what) | one answer (`decide-yesno`, built) |
 | choose | pick one of up to 24 options with one letter | one option (`decide-choose`, built) |
-| bisect | halve the options (keep the first or the second half, any number of options), or narrow an ordered scale ("acceptable at X?", not built) | a shortlist or one option (`decide-bisect`, halving built), or a threshold |
+| bisect | halve the options (keep the first or the second half, any number of options), or narrow an ordered scale ("acceptable at X?": yes or no at the middle point, until it turns) | a shortlist or one option, or a threshold (`decide-bisect`, `--mode halving` or `--mode threshold`, built) |
 
 Every screen has an `[e]` key that opens the options in `$EDITOR` and reloads them.
 
