@@ -23,9 +23,9 @@ Yes/no has the key (ADR 0010); choose and bisect had `e` unbound on purpose (ADR
    least, none empty or repeated, and for choose at most 24 (its letters). `ArmedApp.edit_options` does what the screens
    share: write, run the editor (`edit_text`, ADR 0010), arm again, refuse what is no list, compare with what was.
 2. **An edit that gives nothing leaves the screen as it was**: the editor failed (`:cq`) or could not start, the text is
-   blank (its own check: `parse_options` raises `ValueError` on empty text, not `Unusable`), the text is no list (a toast
-   with the reason), or it parses to what was there (white space only: no toast). The toast for an unusable list is
-   plain text (`markup=False`), since the reason holds the person's own words and they may hold brackets.
+   blank (its own check: `parse_options` raises `ValueError` on empty text, not `Unusable`), the text is no list (a
+   toast with the reason), or it parses to what was there (white space only: no toast). The toast for an unusable list
+   is plain text (`markup=False`), since the reason holds the person's own words and they may hold brackets.
 3. **The keys are ignored again after the editor closes**, whatever it returned (ADR 0010, decision 5).
 4. **Choose shows what came back and answers from it**, so the answer can be an option the caller never sent. The screen
    is rebuilt (`recompose()`), which does not run `on_mount` again: the new card is focused by hand (up and down scroll
@@ -78,3 +78,30 @@ Yes/no has the key (ADR 0010); choose and bisect had `e` unbound on purpose (ADR
 - A halving person wants a dropped option back: show the original list with the dropped ones marked.
 
 ## Evidence
+
+- `tests/test_choose.py`: edit and pick from the edited list (the answer can be an option never sent); context gained
+  and lost; brackets shown as written, in the screen and in the refusal toast; no list (one option, a repeated one,
+  more than 24, blank, the editor failed, white space only) leaves the screen as it was; a 60-option list keeps
+  scrolling and the keys line says `scroll`; `e` does nothing before arming or after a pick; keys ignored again after
+  the editor; `join_options` round trip. On a pty, with the options piped in and a fake editor: the editor gets a
+  terminal and `options.md`, and a key typed during it and right after it picks nothing.
+- `tests/test_bisect.py`, halving: the editor is given the options still standing; the edited list is halved and the
+  steps before the edit stay in the result; undo goes back no further than the edit, and a step after it can be
+  undone; a reworded question keeps steps and undo; brackets as written; the no-list cases; a long list; not before
+  arming or after the end; keys ignored again after the editor. Threshold: the answers given stand in the edited scale
+  and the new point is asked; undo goes back through them; a point that is gone, reworded or put out of doubt by a
+  reordered scale is dropped; an edit that settles every point ends the screen; the reworded question alone changes
+  nothing else; brackets, the no-list cases, a long scale and the re-arm. One pty test per mode, with the same fake
+  editor (a scale piped in, the yes before the edit kept, the new point asked).
+- `tests/test_yesno.py`: `[b]`, `[e]` and `list[int]` in the question and the context, and in an edited question, shown
+  as written.
+- Checked on 2026-12-13 that the tests fail when the mechanism is removed, with 20 one-line mutations run each in a copy
+  of the project (the copy's `src` first on `PYTHONPATH`, so the pty children ran it too): 19 killed. Choose and
+  common: the re-arm, the empty-edit guard, the toast as markup, the 24 cap on an edit, `e` before arming, the card
+  focus, the keys line refresh, the `show_keys` guard. Bisect: the steps kept before the edit, the history cleared, a
+  reworded question clearing it, the result without the earlier steps, the focus, the keys line refresh, the guard,
+  `e` before arming, the replay without the bounds check, the replay that does not end the screen, the answers not
+  replayed. Yes/no: the question and the context as markup. One survives: returning an unchanged edit as a change
+  rebuilds the same screen, so nothing observable differs; the comparison only saves the rebuild.
+- The whole suite: 275 passed (188 before this work); the headless tests, 254, ran three times in a row with no
+  failure; ruff check and format clean.

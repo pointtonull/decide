@@ -4,15 +4,15 @@ Project: Decide
 
 # Current
 
-- [-] tui: choose: [e] key edits the options in the editor and reloads the screen
-- [-] tui: yes/no: the question and context are read as Textual markup, so [b] or [e] in them vanishes (ADR 0006)
-- [-] tui: bisect: add the [e] key that edits the options in the editor and reloads the screen
 - [ ] skill: try it on one real decision and record how it went in an ADR
 - [ ] skill: install: make skills/decide-together discoverable by Claude Code
 - [ ] skill: decide-together: when the options are image files, have the person compare them with f.sort_human --format image in a pane (top 1 for a pick), not described in words
 - [ ] tui: bisect: fix ADR 0009, a yes below a no is never asked (each point lies between the bounds), so its contradiction example and 'check the answers' revisit line are wrong
 - [ ] f.sort_human_tui: a missing editor or player raises inside self.suspend(), skipping its resume: check the pane survives (ADR 0010)
 - [x] skill: opener: run each screen in a split, exit status through an rc file, caller's PATH passed on (ADR 0005)
+- [x] tui: choose: [e] key edits the options in the editor and reloads the screen
+- [x] tui: yes/no: the question and context are read as Textual markup, so [b] or [e] in them vanishes (ADR 0006)
+- [x] tui: bisect: add the [e] key that edits the options in the editor and reloads the screen
 
 # Backlog
 
