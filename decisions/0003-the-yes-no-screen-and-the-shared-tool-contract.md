@@ -51,7 +51,7 @@ bisect will copy. The pieces that made it a design question and not a screen wit
   `run_app` does the rest.
 - "Depends" costs the person one extra line only when they choose it.
 - The question has no place for options, so the `[e]` key (decision 3 of ADR 0001) has nothing but the question text to
-  edit here. It is not built: it is its own task.
+  edit here. It is not built: it is its own task. (Built since: see ADR 0010.)
 - A screen started with its stdin at the end of a pipe works only where a terminal exists (a pane, a window). That is
   where the skill runs it.
 
