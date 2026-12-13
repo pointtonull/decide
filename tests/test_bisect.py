@@ -42,6 +42,23 @@ def shown(screen, selector):
     return str(screen.query_one(selector).render())
 
 
+def editing(screen, *replies):
+    """Make the editor answer with `replies` in turn (None: it failed); returns the texts it was given."""
+    given, left = [], list(replies)
+
+    def edit_text(text, name="text.md"):
+        given.append((text, name))
+        return left.pop(0)
+
+    screen.edit_text = edit_text
+    return given
+
+
+def listing(question, context, options):
+    """The text the editor holds, or answers with: the question, the context, the options as bullets."""
+    return common.join_options(question, context, options)
+
+
 # ---- the halves ----
 
 
@@ -166,14 +183,185 @@ async def test_undo_all_the_way_back_shows_the_whole_list_again():
         assert shown(screen, "#status") == "8 options left, 3 steps at most"
 
 
-async def test_e_is_left_free():
-    """`e` is for the editor key that every screen is to get: it must do nothing here, so adding it moves no key."""
+async def test_other_keys_do_nothing():
     screen = app()
     async with screen.run_test(size=(80, 24)) as pilot:
-        await pilot.press("e", "E", "c", "z", "1")
+        await pilot.press("c", "z", "1", "y", "n")
         await pilot.pause()
         assert screen.is_running
         assert screen.remaining == NAMES
+
+
+# ---- the e key, halving ----
+
+
+async def test_e_edits_what_is_left_and_the_screen_halves_the_edited_list():
+    screen = app(context="Four of us vote.")
+    given = editing(screen, listing("Which name now?", "Four of us vote.", ["Ember", "Flynt", "Grove", "Haze", "Iris"]))
+    async with screen.run_test(size=(80, 24)) as pilot:
+        await pilot.press("b")  # the first half is dropped
+        await pilot.pause()
+        await pilot.press("e")
+        await pilot.pause()
+        assert shown(screen, "#question") == "Which name now?"
+        assert shown(screen, "#context") == "Four of us vote."
+        assert shown(screen, "#status") == "5 options left, 3 steps at most"
+        assert shown(screen, "#first") == "a  keep these 3\n      Ember\n      Flynt\n      Grove"
+        assert shown(screen, "#second") == "b  keep these 2\n      Haze\n      Iris"
+        await pilot.press("a")
+        await pilot.pause()
+        await pilot.press("s")
+        await pilot.pause()
+    # the editor was given the options still standing: what was dropped is not there to be edited
+    assert given == [(listing(QUESTION, "Four of us vote.", NAMES[4:]), "options.md")]
+    assert screen.return_value == {
+        "screen": "bisect",
+        "mode": "halving",
+        "question": "Which name now?",
+        "answer": ["Ember", "Flynt", "Grove"],
+        # the step before the edit stays in the record; the one after it is added
+        "steps": [step("second", NAMES[:4]), step("first", ["Haze", "Iris"])],
+    }
+
+
+async def test_after_an_edit_of_the_options_undo_goes_back_no_further_than_the_edit():
+    screen = app()
+    editing(screen, listing(QUESTION, "", ["Ember", "Flynt", "Grove", "Haze"]))
+    async with screen.run_test(size=(80, 24)) as pilot:
+        await pilot.press("b")
+        await pilot.pause()
+        await pilot.press("e")
+        await pilot.pause()
+        assert screen.history == []
+        assert "undo" not in shown(screen, "#keys")
+        await pilot.press("u")
+        await pilot.pause()
+        assert screen.remaining == ["Ember", "Flynt", "Grove", "Haze"]
+        await pilot.press("a")  # a step after the edit can be undone
+        await pilot.pause()
+        assert screen.remaining == ["Ember", "Flynt"]
+        await pilot.press("u")
+        await pilot.pause()
+        assert screen.remaining == ["Ember", "Flynt", "Grove", "Haze"]
+        await pilot.press("s")
+        await pilot.pause()
+    assert screen.return_value["steps"] == [step("second", NAMES[:4])]
+
+
+async def test_a_reworded_question_keeps_the_steps_and_undo():
+    screen = app()
+    editing(screen, listing("Which name, really?", "", NAMES[4:]))
+    async with screen.run_test(size=(80, 24)) as pilot:
+        await pilot.press("b")
+        await pilot.pause()
+        await pilot.press("e")
+        await pilot.pause()
+        assert shown(screen, "#question") == "Which name, really?"
+        assert len(screen.history) == 1
+        assert "undo" in shown(screen, "#keys")
+        await pilot.press("u")
+        await pilot.pause()
+        assert screen.remaining == NAMES
+        await pilot.press("s")
+        await pilot.pause()
+    assert screen.return_value["question"] == "Which name, really?"
+    assert screen.return_value["steps"] == []
+
+
+async def test_e_shows_brackets_as_written():
+    screen = app()
+    editing(screen, "Is [b] better than [e]?\n\nkeys [d] and list[int]\n\n- [i] first\n- [u] second\n- plain")
+    async with screen.run_test(size=(80, 24)) as pilot:
+        await pilot.press("e")
+        await pilot.pause()
+        assert shown(screen, "#question") == "Is [b] better than [e]?"
+        assert shown(screen, "#context") == "keys [d] and list[int]"
+        assert shown(screen, "#first") == "a  keep these 2\n      [i] first\n      [u] second"
+        await pilot.press("a")
+        await pilot.pause()
+    assert screen.return_value["answer"] == ["[i] first", "[u] second"]
+
+
+@pytest.mark.parametrize(
+    "reply, said",
+    [
+        (None, None),  # the editor failed or was left with :cq: it says so itself
+        (f"{QUESTION}\n- Ember", "1 option"),
+        (f"{QUESTION}\n- Ember\n- Ember", "there twice"),
+        (f"{QUESTION}\n- Ember\n-\n- Flint", "option 2 is empty"),
+        ("- Ember\n- Flint", "first line is the question"),
+        ("  \n", "empty"),
+        (f"{QUESTION}\n\n*  Ember \n+ Flint\n- Grove\n- Haze\n\n", None),  # nothing changed but white space
+    ],
+)
+async def test_e_keeps_the_screen_and_its_steps_when_nothing_usable_came_back(reply, said):
+    screen = app()
+    editing(screen, reply)
+    async with screen.run_test(size=(80, 24)) as pilot:
+        await pilot.press("b")
+        await pilot.pause()
+        await pilot.press("e")
+        await pilot.pause()
+        assert screen.remaining == NAMES[4:]
+        assert len(screen.history) == 1
+        assert shown(screen, "#question") == QUESTION
+        notices = [note.message for note in screen._notifications]
+        assert bool(notices) == bool(said) and (said is None or said in notices[0])
+        await pilot.press("s")
+        await pilot.pause()
+    assert screen.return_value == result(NAMES[4:], step("second", NAMES[:4]))
+
+
+async def test_e_on_a_long_list_scrolls_and_the_keys_line_is_true():
+    """The card is built again: it needs the focus for up and down, and the keys line must say `scroll` again."""
+    screen = app()
+    editing(screen, listing(QUESTION, "", [f"place {n}" for n in range(1, 61)]), listing(QUESTION, "", NAMES[:3]))
+    async with screen.run_test(size=(80, 24)) as pilot:
+        await pilot.press("e")
+        await pilot.pause()
+        card = screen.query_one("#card")
+        assert card.max_scroll_y > 0
+        assert "scroll" in shown(screen, "#keys")
+        await pilot.press("end")
+        await pilot.pause()
+        assert card.scroll_y == card.max_scroll_y
+        await pilot.press("e")
+        await pilot.pause()
+        assert "scroll" not in shown(screen, "#keys")
+
+
+async def test_e_does_nothing_before_the_screen_is_armed_or_after_the_ending():
+    screen = app(arm=3600)
+    given = editing(screen, "never used")
+    async with screen.run_test(size=(80, 24)) as pilot:
+        await pilot.press("e")
+        await pilot.pause()
+        assert given == []
+        screen.ready_at = 0
+        screen.finish()
+        await screen.action_edit()  # the screen is closing
+    assert given == []
+    assert screen.return_value["answer"] == NAMES
+
+
+@pytest.mark.parametrize("reply", [None, listing(QUESTION, "", ["Ember", "Flynt", "Grove"])])
+async def test_the_keys_are_ignored_again_after_the_editor_closes(reply):
+    """The editor's last keys (`:wq` and its enter, a half typed ahead) must not drop half the list."""
+    screen = app(arm=3600)
+    editing(screen, reply)
+    async with screen.run_test(size=(80, 24)) as pilot:
+        screen.ready_at = 0  # the opening delay is over
+        await pilot.press("e")
+        await pilot.pause()
+        assert not screen.armed
+        await pilot.press("a", "b", "s", "q", "escape")
+        await pilot.pause()
+        assert screen.is_running and screen.return_value is None
+        screen.ready_at = 0  # time passes
+        await pilot.press("s")
+        await pilot.pause()
+    assert screen.return_value["answer"] == (["Ember", "Flynt", "Grove"] if reply else NAMES)
+    assert screen.return_value["steps"] == []
 
 
 @pytest.mark.parametrize("keys", [("q",), ("Q",), ("escape",), ("ctrl+c",), ("a", "q"), ("a", "escape")])
@@ -737,13 +925,217 @@ async def test_undo_all_the_way_back_asks_the_first_question_again():
         assert shown(screen, "#ask") == "At 2 weeks: yes or no?"
 
 
-async def test_e_is_left_free_here_too():
+async def test_other_keys_do_nothing_here_too():
     screen = tapp()
     async with screen.run_test(size=(80, 24)) as pilot:
-        await pilot.press("e", "E", "a", "b", "c", "z", "1")
+        await pilot.press("a", "b", "c", "z", "1")
         await pilot.pause()
         assert screen.is_running
         assert (screen.low, screen.high, screen.history) == (0, 8, [])
+
+
+# ---- the e key, threshold ----
+
+MORE = [*SCALE[:5], "2 months", *SCALE[5:]]  # SCALE with a point between "1 month" and "3 months"
+
+
+async def test_e_edits_the_scale_and_the_answers_given_stand():
+    """Yes at 2 weeks and no at 3 months, then a point is added between 1 month and 3 months: the two answers are not
+    asked again, and the question goes on in the range they left, now one point longer."""
+    screen = tapp(context="A trial.")
+    given = editing(screen, listing("Is the wait fine?", "A trial.", MORE))
+    async with screen.run_test(size=(80, 24)) as pilot:
+        await pilot.press("y", "n")
+        await pilot.pause()
+        assert (screen.low, screen.high) == (4, 5)
+        await pilot.press("e")
+        await pilot.pause()
+        assert shown(screen, "#question") == "Is the wait fine?"
+        assert (screen.low, screen.high, screen.point) == (4, 6, "1 month")
+        assert shown(screen, "#status") == "2 points undecided, 2 questions at most"
+        assert shown(screen, "#ask") == "At 1 month: yes or no?"
+        assert "undo" in shown(screen, "#keys")
+        await pilot.press("y")
+        await pilot.pause()
+        assert (screen.low, screen.high, screen.point) == (5, 6, "2 months")
+        await pilot.press("n")
+        await pilot.pause()
+    assert given == [(listing(WAIT, "A trial.", SCALE), "options.md")]  # the whole scale, settled points too
+    assert screen.return_value == {
+        "screen": "bisect",
+        "mode": "threshold",
+        "question": "Is the wait fine?",
+        "answer": {"last_yes": "1 month", "first_no": "2 months", "undecided": []},
+        "steps": [
+            asked("2 weeks", "yes"),
+            asked("3 months", "no"),
+            asked("1 month", "yes"),
+            asked("2 months", "no"),
+        ],
+    }
+
+
+async def test_undo_still_works_back_through_the_answers_kept_by_an_edit():
+    screen = tapp()
+    editing(screen, listing(WAIT, "", MORE))
+    async with screen.run_test(size=(80, 24)) as pilot:
+        await pilot.press("y", "n", "e")
+        await pilot.pause()
+        await pilot.press("u")  # the no at 3 months
+        await pilot.pause()
+        assert (screen.low, screen.high) == (4, 9)
+        await pilot.press("u")  # the yes at 2 weeks
+        await pilot.pause()
+        assert (screen.low, screen.high, screen.history) == (0, 9, [])
+        assert shown(screen, "#status") == "9 points undecided, 4 questions at most"
+
+
+async def test_an_answer_at_a_point_that_is_gone_is_dropped():
+    screen = tapp()
+    editing(screen, listing(WAIT, "", [point for point in SCALE if point != "3 months"]))
+    async with screen.run_test(size=(80, 24)) as pilot:
+        await pilot.press("y", "n", "e")
+        await pilot.pause()
+        assert (screen.low, screen.high) == (4, 7)  # only the yes at 2 weeks stands
+        await pilot.press("s")
+        await pilot.pause()
+    assert screen.return_value["answer"] == {
+        "last_yes": "2 weeks",
+        "first_no": None,
+        "undecided": ["1 month", "6 months", "1 year"],
+    }
+    assert screen.return_value["steps"] == [asked("2 weeks", "yes")]
+
+
+async def test_an_answer_at_a_reworded_point_is_dropped_too():
+    """A typo mended in a point that was answered: that one point is asked again, the others stand."""
+    screen = tapp(["1 day", "3 days", "1 wek", "2 weeks", "1 month", "3 months", "6 months", "1 year"])
+    editing(screen, listing(WAIT, "", SCALE))
+    async with screen.run_test(size=(80, 24)) as pilot:
+        await pilot.press("y", "n", "y")  # 2 weeks yes, 3 months no, 1 month yes
+        await pilot.pause()
+        assert screen.is_running is False  # that settled them all
+    screen = tapp(["1 day", "3 days", "1 wek", "2 weeks", "1 month", "3 months", "6 months", "1 year"])
+    editing(screen, listing(WAIT, "", SCALE))
+    async with screen.run_test(size=(80, 24)) as pilot:
+        await pilot.press("n")  # no at 2 weeks: the point asked
+        await pilot.pause()
+        assert (screen.low, screen.high, screen.point) == (0, 3, "3 days")
+        await pilot.press("n")  # no at 3 days
+        await pilot.pause()
+        assert (screen.low, screen.high, screen.point) == (0, 1, "1 day")
+        await pilot.press("e")
+        await pilot.pause()
+        assert (screen.low, screen.high) == (0, 1)
+
+
+async def test_an_edit_that_settles_every_point_ends_the_screen():
+    screen = tapp()
+    editing(screen, listing(WAIT, "", [point for point in SCALE if point != "1 month"]))
+    async with screen.run_test(size=(80, 24)) as pilot:
+        await pilot.press("y", "n")  # yes at 2 weeks, no at 3 months: only 1 month is in doubt
+        await pilot.pause()
+        assert screen.is_running
+        await pilot.press("e")
+        await pilot.pause()
+    assert not screen.is_running
+    assert screen.return_value == tresult("2 weeks", "3 months", [], asked("2 weeks", "yes"), asked("3 months", "no"))
+
+
+async def test_an_answer_that_a_reordered_scale_puts_out_of_doubt_is_dropped():
+    screen = tapp()
+    editing(screen, listing(WAIT, "", ["1 day", "3 months", "2 weeks", "1 month"]))
+    async with screen.run_test(size=(80, 24)) as pilot:
+        await pilot.press("y", "n")  # yes at 2 weeks, no at 3 months
+        await pilot.pause()
+        await pilot.press("e")
+        await pilot.pause()
+        # yes at 2 weeks (now the third) settles the first three as yes; "3 months" is among them, so its no is dropped
+        assert (screen.low, screen.high) == (3, 4)
+        assert [index for index, _, _ in screen.history] == [2]
+        await pilot.press("s")
+        await pilot.pause()
+    assert screen.return_value["steps"] == [asked("2 weeks", "yes")]
+
+
+async def test_a_reworded_question_alone_changes_nothing_else():
+    screen = tapp()
+    editing(screen, listing("Is a wait that long fine?", "", SCALE))
+    async with screen.run_test(size=(80, 24)) as pilot:
+        await pilot.press("y", "n")
+        await pilot.pause()
+        before = (screen.low, screen.high, list(screen.history))
+        await pilot.press("e")
+        await pilot.pause()
+        assert shown(screen, "#question") == "Is a wait that long fine?"
+        assert (screen.low, screen.high, screen.history) == before
+
+
+async def test_e_in_the_threshold_mode_shows_brackets_as_written():
+    screen = tapp()
+    editing(screen, "Is [b] fine?\n\nkeys [d] and list[int]\n\n- [i] small\n- [u] large")
+    async with screen.run_test(size=(80, 24)) as pilot:
+        await pilot.press("e")
+        await pilot.pause()
+        assert shown(screen, "#question") == "Is [b] fine?"
+        assert shown(screen, "#context") == "keys [d] and list[int]"
+        assert shown(screen, "#ask") == "At [i] small: yes or no?"
+        assert "[u] large" in shown(screen, "#scale")
+
+
+@pytest.mark.parametrize(
+    "reply, said",
+    [
+        (None, None),
+        (f"{WAIT}\n- 1 day", "1 option"),
+        (f"{WAIT}\n- 1 day\n- 1 day", "there twice"),
+        ("   ", "empty"),
+        (listing(WAIT, "", [f" {point} " for point in SCALE]), None),  # nothing changed but white space
+    ],
+)
+async def test_e_keeps_the_threshold_screen_when_nothing_usable_came_back(reply, said):
+    screen = tapp()
+    editing(screen, reply)
+    async with screen.run_test(size=(80, 24)) as pilot:
+        await pilot.press("y", "e")
+        await pilot.pause()
+        assert (screen.low, screen.high, len(screen.history)) == (4, 8, 1)
+        notices = [note.message for note in screen._notifications]
+        assert bool(notices) == bool(said) and (said is None or said in notices[0])
+        await pilot.press("s")
+        await pilot.pause()
+    assert screen.return_value == tresult("2 weeks", None, SCALE[4:], asked("2 weeks", "yes"))
+
+
+async def test_e_on_a_long_scale_scrolls():
+    screen = tapp()
+    editing(screen, listing(WAIT, "", [f"{n} days" for n in range(1, 61)]))
+    async with screen.run_test(size=(80, 24)) as pilot:
+        await pilot.press("e")
+        await pilot.pause()
+        card = screen.query_one("#card")
+        assert card.max_scroll_y > 0
+        assert "scroll" in shown(screen, "#keys")
+        await pilot.press("end")
+        await pilot.pause()
+        assert card.scroll_y == card.max_scroll_y
+
+
+async def test_the_threshold_keys_are_ignored_again_after_the_editor_closes():
+    screen = tapp(arm=3600)
+    editing(screen, listing(WAIT, "", MORE))
+    async with screen.run_test(size=(80, 24)) as pilot:
+        screen.ready_at = 0
+        await pilot.press("e")
+        await pilot.pause()
+        assert not screen.armed
+        await pilot.press("y", "n", "s", "q", "escape")
+        await pilot.pause()
+        assert screen.is_running and screen.return_value is None
+        screen.ready_at = 0
+        await pilot.press("s")
+        await pilot.pause()
+    assert screen.return_value == tresult(None, None, MORE)
 
 
 @pytest.mark.parametrize("keys", [("q",), ("Q",), ("escape",), ("ctrl+c",), ("y", "q"), ("n", "escape")])
