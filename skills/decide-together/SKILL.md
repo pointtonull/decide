@@ -125,23 +125,34 @@ constraint) are asked in chat, plainly.
 **A cancel (exit 1)** says nothing about why. Ask in chat, once: skip this question, reword it, or stop?
 
 **Options that are picture files** are looked at, not described: how a picture looks is for the person's eyes, and your
-words stand in for it and lean (rule 2). No screen above shows pictures, so use a picture comparison the session has:
-one that puts two pictures side by side in a pane next to the session, has the person say which is better, and gives
-the files back, best first. With none, list the paths lettered, ask the person to open the files and say which, and
-leave out how they look.
+words stand in for it and lean (rule 2). No screen above shows pictures, so use a picture comparison. `f.sort_human
+--format image` is one (the author's, not part of this repo): it puts two pictures side by side in a pane next to the
+session, has the person say which is better, and writes the files out best first. It opens its own pane, so it runs
+from a plain Bash call, not through `decide-open`, and waits like a screen (longest Bash timeout; if the call moves to
+the background, wait for its notice). In the pane `h` and `l` show one picture alone, `k` says it is better, `j`
+worse, `s` is a tie, `u` undoes and `q` finishes.
+
+```sh
+printf '%s\n' /abs/poster-a.png /abs/poster-b.png /abs/poster-c.png > "$dir/in.txt"
+f.sort_human --format image --port 0 --top 1 --top-only -o "$dir/out.txt" "$dir/in.txt"
+```
+
+Where it is not installed (exit 127), or the session has no other picture comparison: list the paths lettered, ask the
+person to open the files and say which, and leave out how they look.
 
 - **One run is one question** for rule 1. The pane shows pictures only, so say the criterion in one neutral line just
   before it ("Which fits the poster better?") and end the reply with the run.
-- **Ask for the best one**, not the whole order: far fewer comparisons. For a list too long to compare, ask for the
-  best few and treat them as a shortlist.
-- **The files in rule 2's order**, as absolute paths, with no captions or remarks on file names. Size, date or
-  resolution are facts: look them up (rule 3), do not ask.
-- **Earlier answers.** A tool may keep each answer per file and not ask the same pair again, whatever the question was
-  then, which answers for the person (rule 4). When the same files were compared before for another question, give it
-  copies in this question's fresh folder.
-- **Reading the result.** Only a run that says it finished gives a pick. One ended early (the person quit, or time ran
-  out) still returns every file in the best order so far: report what it left open, as a range, not as chosen. A pane
-  closed before any answer is a cancel: ask as above.
+- **Ask for the best one**: `--top 1 --top-only`, one comparison per picture after the first, not the whole order. For
+  a list too long to compare, `--top N` for the best few, treated as a shortlist; the rest come out in no order.
+- **The files in rule 2's order**, two or more, no path twice, each an absolute path with no tab in it, and no
+  captions or remarks on file names. Size, date or resolution are facts: look them up (rule 3), do not ask.
+- **Earlier answers.** `f.sort_human` keeps each answer per file path for 30 days and does not ask the same pair again,
+  whatever the question was then, which answers for the person (rule 4). When the same files were compared before for
+  another question, pass copies in this question's fresh folder: a new path is a new picture to it.
+- **Reading the result.** Exit 0: the run finished, and the first line of `out.txt` is the pick. Exit 3: it did not
+  finish (the person quit, or closed the pane), and `out.txt` holds every file in the best order so far, or is empty.
+  That is not a pick: report what it left open, as a range, not as chosen, and when it is empty it is a cancel: ask as
+  above. Any other status means it did not run: ask in chat.
 - **Stopping** ends on the same comparison, for the best one of those standing; with one picture left, the yes/no names
   its file. The written record gives each picture as its path.
 

@@ -4,7 +4,7 @@ Project: Decide
 
 # Current
 
-- [-] tree: evaluate: how a decision tree fits Decide when the person gives no probabilities or payoffs (en.wikipedia.org/wiki/Decision_tree), as an ADR
+- [-] skill: decide-together: name f.sort_human --format image --top 1 in the pictures paragraph, as an exception to ADR 0007 decision 9
 - [ ] tree: evaluate: value of information (EVPI, EVSI) as the rule that picks the node to expand next, with only ordinal answers, as an ADR
 - [ ] tree: evaluate: replay the skill's trial decision as a tree by hand and note which question value of information would have asked first
 - [ ] tree: evaluate: libraries for the tree, the value of information and the drawing (graphviz, networkx, treelib, pgmpy) before any code is written
@@ -13,6 +13,7 @@ Project: Decide
 - [x] skill: decide-together: when the options are image files, have the person compare them with f.sort_human --format image in a pane (top 1 for a pick), not described in words
 - [x] tui: bisect: fix ADR 0009, a yes below a no is never asked (each point lies between the bounds), so its contradiction example and 'check the answers' revisit line are wrong
 - [x] f.sort_human_tui: a missing editor or player raises inside self.suspend(), skipping its resume: check the pane survives (ADR 0010)
+- [x] tree: evaluate: how a decision tree fits Decide when the person gives no probabilities or payoffs (en.wikipedia.org/wiki/Decision_tree), as an ADR
 
 # Backlog
 

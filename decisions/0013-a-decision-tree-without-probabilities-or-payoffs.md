@@ -53,12 +53,12 @@ on a scale "acceptable" turns; at most a ranking. What was open:
      be acceptable?") is one, a fact to look up (rule 3) is one, and a threshold run is one whose branches are the n+1
      places the answer can turn (ADR 0009, decision 4). A search that halves or bisects is already a tree of the
      person's answers.
-   - **End node**: an outcome in the person's own words ("the room repainted by a painter", "the old colour stays").
+   - **End node**: an outcome in the person's own words ("painted by the painter", "old colour stays").
 3. **Payoffs are the person's ordinal judgments of the end nodes, and probabilities are absent.** An end node is
-   acceptable or not (the yes/no and threshold screens), and the person may order the ones that matter (choose). The
-   person compares outcomes as wholes, so the weighing of cost against effort happens in their head and no weights are
-   asked. A branch carries no weight. When the person says one answer is likelier, it is a note on the branch in words,
-   not a number.
+   acceptable or not (the yes/no and threshold screens; Simon's satisficing is the same idea, an acceptability line in
+   place of an optimum), and the person may order the ones that matter (choose). The person compares outcomes as wholes,
+   so cost is folded into the outcome ("painted by the painter within budget") and no weights are asked. A branch
+   carries no weight. When the person says one answer is likelier, it is a note on the branch in words, not a number.
 4. **Two rules use only that, and they differ in what they are allowed to do.**
    - **Dominance prunes.** An option that is no better than another on every shared branch and worse on one is dropped,
      and the skill says so and why, so the person can veto it. It needs the options to face the same unknowns, which
@@ -69,16 +69,24 @@ on a scale "acceptable" turns; at most a ranking. What was open:
      picking it would be a recommendation (rule 2). So it is a fact on the screen and the person decides.
 5. **The bridge to value of information is the existing stopping test, read off the tree.** An open unknown is worth a
    question only if some option is best on one of its branches and not on another. If one option is best, or tied for
-   best, on every branch, the answer cannot move the choice and the question is not asked. A made-up example: repaint a
-   room, with *do it myself* and *hire a painter*, and the person's order *painted by the painter, painted by me, old
-   colour stays*. The unknown "does the landlord allow a new colour?" has two branches. If yes, hiring is best. If no,
-   both options end in "old colour stays" and tie, so hiring is tied for best. The answer moves nothing, so the landlord
-   is not asked about for this choice. How to rank several unknowns that do pass the test is not decided here.
-6. **The tree is the skill's belief about the problem, so the person can see and edit it.** Which unknowns are drawn
+   best, on every branch, the answer cannot move the choice and the question is not asked. Two made-up cases, each over
+   the options *do it myself* and *hire a painter* in a room to repaint:
+   - **Not worth asking.** The person's order is *painted by the painter, painted by me, old colour stays*, and the
+     unknown is "does the landlord allow a new colour?". If yes, hiring is best. If no, both options end in "old colour
+     stays" and tie, so hiring is tied for best. The answer moves nothing, so it is not asked. For one unknown that
+     both options share, this is dominance (decision 4): hiring dominates, and the skill drops *do it myself* before
+     it asks anything.
+   - **Worth asking.** The order, with cost folded into the outcomes (decision 3), is *painted by the painter within
+     budget, painted by me, painted by the painter over budget, old colour stays*, and the unknown, which only hiring
+     has, is "is the painter's quote within what I can pay?". Within budget, hiring is best. Over budget, *do it
+     myself* is. The best option differs between the branches, so the question can move the choice.
+
+   How several unknowns in one tree interact, and how to rank the ones that pass the test, is not decided here.
+6. **The tree is the skill's belief about the problem, so the person can see and correct it.** Which unknowns are drawn
    and which branches are left out is a framing, and a framing leans. So a branch comes from what the person said or
-   what was looked up, and the skill says which. Branches follow rule 2's order. The person edits the tree as they edit
-   options (the `[e]` key, ADR 0001 decision 3, ADR 0012), and their last word stands. The format and the picture are
-   other tasks'.
+   what was looked up, and the skill says which. Branches follow rule 2's order. The person can change the tree as they
+   can change options (ADR 0001 decision 3, ADR 0012), and their word stands. How they do it, and the format and the
+   picture, are other tasks' (decision 8: the tree is not a screen, so the `[e]` key of a screen is not that way).
 7. **The tree is sparse and grows from the answers.** It holds what has been asked and the open unknowns the skill has
    named, and one is expanded at a time. A tree grown in full in advance asks the person to judge outcomes of branches
    they will never reach. How many levels are worth it is for use to show.
@@ -109,9 +117,10 @@ on a scale "acceptable" turns; at most a ranking. What was open:
 - **An influence diagram.** The article says much of a tree "can be represented more compactly" as one, and it avoids
   the growth of branches. It is a way to draw, so it goes with the graph task. Solving one is by maximum expected
   utility, which needs the numbers we do not have.
-- **No tree** (as now). The cost is what ADR 0007 lists: the structure kept in the model's head, the stopping test not
-  visible to the person, a chat that must keep state across turns. Whether the tree earns its keep is for a replay and
-  a first use to show: see Revisit when.
+- **No tree** (as now). The cost is partly what ADR 0007 lists (the stopping test as the only brake, a chat that must
+  keep a threshold's points straight across turns) and partly this ADR's own point: the structure lives in the model's
+  head and the person cannot see why it stopped. Whether the tree earns its keep is for a replay and a first use to
+  show: see Revisit when.
 
 ## Consequences
 
@@ -161,9 +170,9 @@ on a scale "acceptable" turns; at most a ranking. What was open:
   diagram" (the two sentences quoted); "Strategic dominance" (game theory: weak dominance is at least as good against
   every action of the others and better against one; applied here to the unknowns by analogy, which was not checked in
   a source on decisions under uncertainty: no Wikipedia article is titled "Dominance (decision theory)").
-- This repo, read for the claims above: ADR 0001 decision 4; ADR 0003 (the "depends" note); ADR 0006 (choose, 2 to 24
-  options); ADR 0007 decisions 4, 5 and 7 and its consequences; ADR 0009 decision 4; ADR 0012 (the editor); SKILL.md
-  (rules 2 to 4, "Choosing the next question", Stopping, Ending, "No numbers the person did not give").
+- This repo, read for the claims above: ADR 0001 decisions 3 and 4; ADR 0003 (the "depends" note); ADR 0007 decisions 4,
+  5 and 7 and its consequences; ADR 0009 decision 4; ADR 0012 (the editor); SKILL.md (rules 2 to 4, "Choosing the next
+  question", Stopping, Ending, "No numbers the person did not give").
 - Not done: no tree was built, drawn or run, and no decision was replayed. The fit above is reasoning from the reading,
   not a result. The example in decision 5 is made up and worked by hand. The decision the skill was tried on is not
   used, by design: its replay is its own task, and the repo is public.
