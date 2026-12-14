@@ -181,7 +181,9 @@ class Reader:
                 if key not in SCHEMA[kind]:
                     hint = ""
                     if key in ("decision", *SCHEMA):
-                        hint = " (a key written below a table header belongs to that table: move it above the first one)"
+                        hint = (
+                            " (a key written below a table header belongs to that table: move it above the first one)"
+                        )
                     self.refuse(at, f"unknown key {key!r}{hint}")
                 if not shape_ok(value, SCHEMA[kind][key]):
                     self.refuse(at, f"{key!r} must be {SCHEMA[kind][key]}")
@@ -205,7 +207,7 @@ class Reader:
 
         steps = self.steps(rows["step"])
         options, unknowns, outcomes = self.nodes(rows, steps)
-        self.references(rows["step"], steps, options, unknowns, outcomes)
+        self.references(rows["step"], options, unknowns, outcomes)
         cells = self.cells(rows["cell"], options, unknowns, outcomes, steps)
         facts = self.facts(rows["fact"], unknowns, steps)
         orders = self.orders(rows["order"], outcomes, steps)
@@ -305,15 +307,19 @@ class Reader:
         for other in tied:
             if other not in ids or other == row["id"]:
                 self.refuse(at, f"tied_to {other!r} must name another unknown")
-        return Unknown(row["id"], row["question"], tuple(answers), dict(row.get("notes", {})), tied, cost, row.get("by"))
+        return Unknown(
+            row["id"], row["question"], tuple(answers), dict(row.get("notes", {})), tied, cost, row.get("by")
+        )
 
-    def references(self, step_rows, steps, options, unknowns, outcomes):
+    def references(self, step_rows, options, unknowns, outcomes):
         """A `for` names nodes that exist."""
         ids = {node.id for node in (*options, *unknowns, *outcomes)}
         for index, row in enumerate(step_rows):
             for ident in row.get("for", ()):
                 if ident not in ids:
-                    self.refuse(where("step", index, row), f"`for` names {ident!r}, which is no option, unknown or outcome")
+                    self.refuse(
+                        where("step", index, row), f"`for` names {ident!r}, which is no option, unknown or outcome"
+                    )
 
     # ---- the table, the facts and the order ----
 
@@ -380,10 +386,14 @@ class Reader:
             if len(set(ids)) != len(ids):
                 self.refuse(at, "names an outcome twice")
             if len(ids) < (2 if kind in ("better", "same") else 1):
-                self.refuse(at, f"`{kind}` needs {'two or more outcomes' if kind in ('better', 'same') else 'an outcome'}")
+                self.refuse(
+                    at, f"`{kind}` needs {'two or more outcomes' if kind in ('better', 'same') else 'an outcome'}"
+                )
             step = self.step_by(at, steps, row["by"])
             if step.how == "lookup":
-                self.refuse(at, f"by {row['by']!r} is a look-up, which is a source of facts and never of the person's order")
+                self.refuse(
+                    at, f"by {row['by']!r} is a look-up, which is a source of facts and never of the person's order"
+                )
             statements.append(OrderStatement(kind, tuple(ids), row["by"], step.number))
         return statements
 

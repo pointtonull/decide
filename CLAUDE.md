@@ -12,8 +12,10 @@ person answers in a TUI, and neither side knows the answer up front. Started 202
 - `TODO.md`: the task list, managed with `s.todo`.
 - `pyproject.toml`, `uv.lock`: the package (Textual; one `decide-<screen>` entry point per screen).
 - `src/decide/`: `common.py` (the contract every screen shares: ADR 0003) and one module per screen (`yesno.py`,
-  `choose.py`, `bisect.py`).
-- `tests/`: one test file per screen, Textual pilot plus a few runs on a pty. `uv run pytest`.
+  `choose.py`, `bisect.py`). `treefile.py` reads the tree file (ADR 0019) and `tree.py` is `decide-tree`, a plain CLI
+  with no screen: the stop test, the verdicts and the next question, as JSON (ADRs 0014, 0020, 0021, 0022).
+- `tests/`: one test file per screen, Textual pilot plus a few runs on a pty; `test_treefile.py` and `test_tree.py` for
+  the tree reader and `decide-tree`, with `data/painters.toml` (ADR 0019's example). `uv run pytest`.
 - `skills/decide-together/SKILL.md`: the skill (a draft, ADR 0007). `~/.claude/skills/decide-together` is a symlink to
   its folder (ADR 0007 decision 14), so an edit to it is live in every project at once.
 

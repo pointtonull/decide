@@ -7,6 +7,8 @@ the person's statements are read). TODO task: `tree: evaluate: where an order qu
 quo acceptable?' ranks among the unknowns, since ADR 0014 d4 ranks only unknowns (ADR 0017)`. Written beside ADR 0021
 (cost against classes, the errand); the two touch only in the tie-break of decision 3.
 
+Note (2026-12-14): built in `decide-tree` (`src/decide/tree.py`); the readings the code settled, including the stop test over the options that stand, are in ADR 0022.
+
 ## Context
 
 ADR 0014 decision 4 ranks unknowns. Decision 7 says only comparisons the person made count, and a missing comparison is

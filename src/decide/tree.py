@@ -18,7 +18,6 @@ import sys
 from collections import defaultdict
 from dataclasses import dataclass, field
 from fractions import Fraction
-from graphlib import CycleError, TopologicalSorter
 from itertools import combinations, permutations, product
 from math import inf
 
@@ -27,9 +26,6 @@ from decide.treefile import COSTS, load_file
 
 ACCEPTABLE, NOT_ACCEPTABLE = "acceptable", "not_acceptable"
 RUNG = {name: rank for rank, name in enumerate(COSTS)}
-# What an unknown with no `cost` counts as when a tie is broken: a plain question (ADR 0021 decision 5 says absent means
-# no tie-break, which is not a sort key; this is the one that stays neutral: it ties the other plain questions).
-DEFAULT_COST = "yesno"
 PLACEMENT_COST, PAIR_COST = "yesno", "choice"  # ADR 0020's Consequences: a placement is a yes/no, a pair a pick
 MAX_STATES = 5000  # the table grows as a product of the answers (ADR 0014 Consequences): past this, say so
 
@@ -40,17 +36,20 @@ class Order:
     placements ranks it; any other pair goes by the `better` and `same` statements. No transitive closure. A `better`
     list says each outcome beats every later one in it (one statement, so no closure across statements).
 
+    Statements are a log (ADR 0019 decision 7), so a person who changes their mind says it again: **the newest statement
+    about an outcome's placement or a pair wins**, and only statements at the same step disagree. That is what lets a
+    question asked again settle a contradiction: its answer is the newest statement.
+
     `statements` are `(kind, outcome ids, step number)`. A hypothetical answer is one more, at step `inf`."""
 
     def __init__(self, statements):
         self.tier, self.placed_at, self.misplaced = {}, {}, set()
         self.said = defaultdict(list)  # (x, y) -> [(">" | "<" | "=", step)]
+        placed = defaultdict(list)  # outcome -> [(step, kind)]
         for kind, ids, step in statements:
             if kind in (ACCEPTABLE, NOT_ACCEPTABLE):
                 for outcome in ids:
-                    if self.tier.setdefault(outcome, kind) != kind:
-                        self.misplaced.add(outcome)
-                    self.placed_at.setdefault(outcome, step)
+                    placed[outcome].append((step, kind))
             elif kind == "better":
                 for index, high in enumerate(ids):
                     for low in ids[index + 1 :]:
@@ -59,8 +58,13 @@ class Order:
             else:
                 for one, other in permutations(ids, 2):
                     self.said[one, other].append(("=", step))
-        for outcome in self.misplaced:  # placed both ways: no placement is taken, and it is reported to ask again
-            del self.tier[outcome]
+        for outcome, placements in placed.items():
+            latest = max(step for step, _ in placements)
+            kinds = {kind for step, kind in placements if step == latest}
+            if len(kinds) == 1:
+                self.tier[outcome], self.placed_at[outcome] = kinds.pop(), latest
+            else:  # placed both ways at once: no placement is taken, and it is reported to ask again
+                self.misplaced.add(outcome)
         self.cache = {}
 
     def rel(self, x, y):
@@ -81,14 +85,27 @@ class Order:
             if tier_x != tier_y:
                 return ">" if tier_x == ACCEPTABLE else "<"
             since = max(self.placed_at[x], self.placed_at[y])
-            symbols = {symbol for symbol, step in said if symbol == "=" or step >= since}
-            if not symbols:
+            said = [(symbol, step) for symbol, step in said if symbol == "=" or step >= since]
+            if not said:
                 return "tier"
-        else:
-            symbols = {symbol for symbol, _ in said}
-            if not symbols:
-                return None
+        elif not said:
+            return None
+        latest = max(step for _, step in said)
+        symbols = {symbol for symbol, step in said if step == latest}
         return symbols.pop() if len(symbols) == 1 else "conflict"
+
+    def cyclic(self, ids):
+        """The outcomes on a cycle of `better` (each reaches the other), over the outcomes `ids`."""
+        reach = {x: {y for y in ids if self.better(x, y)} for x in ids}
+        changed = True
+        while changed:
+            changed = False
+            for x in ids:
+                more = set().union(*(reach[y] for y in reach[x])) - reach[x]
+                if more:
+                    reach[x] |= more
+                    changed = True
+        return {x for x in ids if x in reach[x]}
 
     def at_least(self, x, y):
         return self.rel(x, y) in (">", "=", "tier")
@@ -126,7 +143,9 @@ class Table:
                 f"{count} states from {len(self.open)} open unknowns: more than {MAX_STATES}. "
                 "Settle an unknown or drop one before this tree is read",
             )
-        self.states = [dict(zip(names, answers, strict=True)) for answers in product(*(self.possible[n] for n in names))]
+        self.states = [
+            dict(zip(names, answers, strict=True)) for answers in product(*(self.possible[n] for n in names))
+        ]
         by_option = defaultdict(list)
         for cell in tree.cells:
             by_option[cell.option].append(cell)
@@ -220,8 +239,7 @@ class Question:
     labels: list[str]
     says: list[str | None]  # what each answer states, for an order question
     scenarios: list  # per answer: (state indexes, order)
-    cost: str
-    cost_set: bool
+    cost: str | None  # None: the file sets none, so this question is not tie-broken by cost (ADR 0021 decision 5)
     position: int
     inert: bool = False
     errand_out: bool = False
@@ -230,16 +248,18 @@ class Question:
     verdict: str = ""
     worst: int = 0
     mean: Fraction = Fraction(0)
+    use_cost: bool = False  # set once the tie group is known: every question tied with this one has a cost
 
     @property
     def rung(self):
-        return RUNG[self.cost]
+        return RUNG[self.cost] if self.cost is not None else None
 
     @property
     def sort_key(self):
-        """ADR 0021 decision 1: classes first (the worst answer, then the mean), then the cheaper rung, then an unknown
-        before an order question (ADR 0020 decision 3), then the order the file names them."""
-        return (self.worst, self.mean, self.rung, self.kind != "unknown", self.position)
+        """ADR 0021 decision 1: classes first (the worst answer, then the mean), then the cheaper rung when every
+        question of the tie has one, then an unknown before an order question (ADR 0020 decision 3), then the order the
+        file names them."""
+        return (self.worst, self.mean, self.rung if self.use_cost else 0, self.kind != "unknown", self.position)
 
 
 def errands_out(tree):
@@ -272,8 +292,7 @@ def unknown_questions(table, order, pending):
                 list(answers),
                 [None] * len(answers),
                 [(table.where(unknown.id, answer), order) for answer in answers],
-                unknown.cost or DEFAULT_COST,
-                unknown.cost is not None,
+                unknown.cost,
                 position,
                 inert=not tied and table.changes_nothing(unknown.id),
                 errand_out=unknown.id in pending,
@@ -298,7 +317,7 @@ def order_questions(table, statements, order, base, first):
         scenarios = [(table.everything, Order([*statements, (*hypothesis, inf)])) for hypothesis in hypotheses]
         cost = PLACEMENT_COST if kind == "placement" else PAIR_COST
         questions.append(
-            Question(kind, ident, text, labels, says, scenarios, cost, False, first + len(questions), extra=extra)
+            Question(kind, ident, text, labels, says, scenarios, cost, first + len(questions), extra=extra)
         )
 
     for outcome in ids:
@@ -319,8 +338,12 @@ def order_questions(table, statements, order, base, first):
         for index in table.everything
         for pair in combinations(sorted({table.cols[o][index] for o in base.standing} - {None}), 2)
     }
+    cyclic = order.cyclic(ids)
     for one, other in combinations(ids, 2):
-        if frozenset((one, other)) not in needed or order.rel(one, other) not in (None, "tier"):
+        if frozenset((one, other)) not in needed:
+            continue
+        # Uncompared or tied by tier (ADR 0020 decision 2), or one the person contradicted, to ask again (ADR 0019 d6).
+        if order.rel(one, other) not in (None, "tier", "conflict") and not (one in cyclic and other in cyclic):
             continue
         add(
             "pair",
@@ -349,14 +372,9 @@ def contradictions(table, order):
     for one, other in combinations(ids, 2):
         if order.rel(one, other) == "conflict":
             found.append({"kind": "statements disagree", "outcomes": [one, other]})
-    graph = {outcome: set() for outcome in ids}
-    for one, other in permutations(ids, 2):
-        if order.better(one, other):
-            graph[other].add(one)
-    try:
-        TopologicalSorter(graph).prepare()
-    except CycleError as error:
-        found.append({"kind": "cycle", "outcomes": list(error.args[1])})
+    cyclic = order.cyclic(ids)
+    if cyclic:
+        found.append({"kind": "cycle", "outcomes": [i for i in ids if i in cyclic]})
     return found
 
 
@@ -377,7 +395,14 @@ def evaluate(tree):
         question.verdict = verdict(question.judgements, stop, question.inert)
         classes = [j.classes for j in question.judgements]
         question.worst, question.mean = max(classes), Fraction(sum(classes), len(classes))
-    ranked = sorted((q for q in questions if q.verdict != "zero"), key=lambda q: q.sort_key)
+    asked = [q for q in questions if q.verdict != "zero"]
+    ties = defaultdict(list)
+    for question in asked:
+        ties[question.worst, question.mean].append(question)
+    for tie in ties.values():  # a cost breaks a tie only when every question in it has one (ADR 0021 decision 5)
+        for question in tie:
+            question.use_cost = all(other.cost is not None for other in tie)
+    ranked = sorted(asked, key=lambda q: q.sort_key)
     zero = [q for q in questions if q.verdict == "zero"]
     ordered = [*ranked, *zero]
     waiting = [q for q in ranked if q.errand_out]
@@ -413,7 +438,11 @@ def evaluate(tree):
             "question": chosen.question,
             "cost": chosen.cost,
             # ADR 0021 decision 1: a cheaper question ranked below it, which the skill says it passed over
-            "passed_over": [q.id for q in ranked[ranked.index(chosen) + 1 :] if q.rung < chosen.rung],
+            "passed_over": [
+                q.id
+                for q in ranked[ranked.index(chosen) + 1 :]
+                if chosen.cost is not None and q.cost is not None and q.rung < chosen.rung
+            ],
         },
         "waiting": [q.id for q in waiting] if not stop else [],
     }
@@ -437,7 +466,6 @@ def describe(question, ranked):
         "rank": ranked.index(question) + 1 if question in ranked else None,
         "key": {"worst": question.worst, "mean": round(float(question.mean), 4)},
         "cost": question.cost,
-        "cost_set": question.cost_set,
         "errand": question.cost == "errand",
         "errand_out": question.errand_out,
         "answers": answers,

@@ -8,6 +8,8 @@ tree, the comparisons are taken as given, nothing added to `pyproject.toml`) and
 hold, and the gaps the replay found). TODO task: `tree: file: decide the tree file's contents (unknowns and answers,
 outcome per option per state, the person's order of outcomes, what was asked), as an ADR`.
 
+Note (2026-12-14): the reader is `src/decide/treefile.py`. Decision 10 is amended by ADR 0021 decision 5: `[[unknown]]` takes an optional `cost`, built and tested. The readings the code settled are in ADR 0022.
+
 ## Context
 
 Four ADRs say what the tree file is for and left its contents to this one. What they fix:

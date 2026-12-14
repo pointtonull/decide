@@ -15,6 +15,7 @@ decide-yesno = "decide.yesno:main"
 decide-choose = "decide.choose:main"
 decide-bisect = "decide.bisect:main"
 decide-open = "decide.opener:main"
+decide-tree = "decide.tree:main"
 
 [dependency-groups]
 dev = [
