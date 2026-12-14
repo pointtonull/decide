@@ -135,32 +135,179 @@ note = "on how it looks"
     assert "placement:diy_done" in by_id(after)
 
 
-def test_a_pair_answered_better_or_the_same_is_written_as_better_and_same():
-    # the example's own order puts hire_in above diy_done, so the pair asked is one it does not rank
-    before = read()
-    pair = by_id(before)["pair:hire_in:diy_done"]
-    assert pair is None
-    both = read(
-        """
+PLACED_TOGETHER = """
 [[step]]
 id = "q4"
 how = "yesno"
 question = "Is 'painted by me' acceptable to you?"
 reply = "yes"
 
+[[order]]
+acceptable = ["diy_done", "hire_in"]
+by = "q4"
+"""
+
+
+def test_two_outcomes_in_one_tier_are_a_pair_to_ask():
+    # a placement ties the outcomes in its tier, so which is better is a question of its own
+    result = read(PLACED_TOGETHER)
+    pair = by_id(result)["pair:hire_in:diy_done"]
+    assert pair["kind"] == "pair"
+    assert [a["answer"] for a in pair["answers"]] == ["better", "worse", "same"]
+
+
+def test_a_pair_answered_is_written_as_better_or_same_and_asked_no_more():
+    for row in (
+        'better = ["hire_in", "diy_done"]',
+        'better = ["diy_done", "hire_in"]',
+        'same = ["hire_in", "diy_done"]',
+    ):
+        answered = read(
+            PLACED_TOGETHER
+            + f"""
 [[step]]
 id = "q5"
 how = "choose"
 question = "Which is better?"
-reply = "They are equally good to me"
+reply = "the person's pick"
 
 [[order]]
-acceptable = ["diy_done", "hire_in"]
-by = "q4"
-
-[[order]]
-same = ["hire_in", "diy_done"]
+{row}
 by = "q5"
 """
+        )
+        assert "pair:hire_in:diy_done" not in by_id(answered), row
+
+
+UNSENT = EXAMPLE[: EXAMPLE.index("[[step]]           # an errand sent")]
+
+SEND_NOW = """
+[[step]]
+id = "q3"
+how = "yesno"
+question = "Send the painter a request for a quote now, and go on with the other questions meanwhile?"
+reply = "yes"
+
+[[step]]
+id = "q4"
+how = "chat"
+question = "Ask the painter for a quote."
+for = ["quote"]
+"""
+
+
+def test_send_now_asked_then_sent_leaves_the_errand_waiting():
+    result = evaluate(load(UNSENT + SEND_NOW))
+    assert result["waiting"] == ["quote"]
+    assert result["next"]["id"] == "weekend"
+
+
+def test_send_now_answered_no_leaves_the_errand_unsent_and_the_rest_first():
+    answered_no = """
+[[step]]
+id = "q3"
+how = "yesno"
+question = "Send the painter a request for a quote now, and go on with the other questions meanwhile?"
+reply = "no"
+"""
+    result = evaluate(load(UNSENT + answered_no))
+    assert result["waiting"] == []
+    assert by_id(result)["quote"]["errand_out"] is False
+    assert result["next"]["id"] == "weekend"
+
+
+def test_with_only_the_errand_left_next_is_an_inert_order_question_ranked_last():
+    # ADR 0022's consequence, which the text tells the skill to say: asked because nothing else is live
+    result = read(
+        """
+[[step]]
+id = "q4"
+how = "yesno"
+question = "Is the weekend free to paint?"
+reply = "yes"
+
+[[fact]]
+unknown = "weekend"
+answer = "free"
+by = "q4"
+"""
     )
-    assert "pair:hire_in:diy_done" not in by_id(both)
+    assert result["stop"] is False
+    assert result["waiting"] == ["quote"]
+    asked = by_id(result)[result["next"]["id"]]
+    assert asked["kind"] in ("placement", "pair")
+    assert len({tuple(a["standing"]) for a in asked["answers"]}) == 1  # no answer moves who stands
+
+
+def test_next_is_null_when_nothing_but_the_errand_is_live():
+    tiny = """
+decision = "d"
+
+[[step]]
+id = "q1"
+how = "request"
+reply = "a or b?"
+
+[[step]]
+id = "q2"
+how = "chat"
+reply = ["ax", "b0", "ay"]
+
+[[step]]
+id = "q3"
+how = "chat"
+question = "Ask for u."
+for = ["u"]
+
+[[option]]
+id = "a"
+name = "a"
+
+[[option]]
+id = "b"
+name = "b"
+
+[[unknown]]
+id = "u"
+question = "which?"
+answers = ["x", "y"]
+cost = "errand"
+
+[[outcome]]
+id = "ax"
+words = "ax"
+
+[[outcome]]
+id = "ay"
+words = "ay"
+
+[[outcome]]
+id = "b0"
+words = "b0"
+
+[[cell]]
+option = "a"
+when = { u = "x" }
+outcome = "ax"
+
+[[cell]]
+option = "a"
+when = { u = "y" }
+outcome = "ay"
+
+[[cell]]
+option = "b"
+outcome = "b0"
+
+[[order]]
+better = ["ax", "b0", "ay"]
+by = "q2"
+
+[[order]]
+acceptable = ["ax", "b0", "ay"]
+by = "q2"
+"""
+    result = evaluate(load(tiny))
+    assert result["stop"] is False
+    assert result["next"] is None
+    assert result["waiting"] == ["u"]

@@ -315,9 +315,9 @@ interview.
 - **Ask once whether to send it now.** When an errand not yet sent is `next`, or has the same `key` as `next`, and some
   other question that is not an errand is still ranked, that turn's one question is on `decide-yesno`: "Send <what to
   fetch> now, and go on with the other questions meanwhile?", with the context "Sent now, it may turn out unneeded if
-  the other answers settle the choice. Asked after, the choice waits for it." Append it as a step (`how = "yesno"`,
-  `for` the errand's unknown, the answer as `reply`). Yes: send it. No, depends or a cancel: ask the rest first. The
-  answer holds for every errand this session, so do not ask again.
+  the other answers settle the choice. Asked after, the choice waits for it." Append it as a step (`how = "yesno"`, the
+  answer as `reply`, no `for`: a reply that names the unknown would read as its answer). Yes: send it. No, depends or a
+  cancel: ask the rest first. The answer holds for every errand this session, so do not ask again.
 - **Send it** as a request, not a question: what to fetch and from whom. Append a step with no `reply`, `for` its
   unknown. `decide-tree` then lists it in `waiting` and skips it as `next`: ask the best other question in the same
   reply, which still ends with one question.
