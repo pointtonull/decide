@@ -22,7 +22,9 @@ each turn, run decide-tree for the next question, say why it is next or skipped 
 decide-together: get the person's order of the outcomes with the screens that exist, a missing comparison asked and never
 assumed (ADR 0014 decision 7)` and `skill: decide-together: ask once whether to send an errand now and go on while it
 is out; the ranking replaces 'cheap filters first' (ADR 0020, ADR 0021)`. The three were written as one edit of one
-file, so one amendment.
+file, so one amendment. Amended an eighth time the same day: the skill says the person can edit what it asked with `e`,
+so a result may answer something it never sent (decision 18); TODO task: `skill: decide-together: say the person can edit
+the question and options with [e], so an answer may be one the skill never sent`. The trial's findings are ADR 0024's.
 
 ## Context
 
@@ -45,7 +47,8 @@ follows meant settling what the slogans left open:
 1. **The skill is `skills/decide-together/SKILL.md`**, about 100 lines and 6.6 KB (ADR 0001 faulted a 75 KB prompt);
    120 lines and 7.7 KB after the halving mode of bisect was added, 141 lines and 10.3 KB after its threshold mode
    (both 2026-12-13), 148 lines and 11.0 KB after the opener (decision 12), 180 lines and 13.7 KB after the pictures (decision 13), 355 lines and 24.6 KB after the tree file (decisions 15 to 17;
-   the new section is 9.9 KB, 2.3 KB of it the example). How it gets installed: decision 14.
+   the new section is 9.9 KB, 2.3 KB of it the example), 375 lines and 26.6 KB after the edit key (decision 18, 2.0 KB).
+   How it gets installed: decision 14.
 2. **Four rules hold always**: one question per turn, with the question last in the reply; no recommendation until
    asked; facts are looked up and only judgments are asked; never answer for the person. When asked what Claude would
    pick (or told "you decide"), it says so plainly, as its own, with reasons from the person's answers and what would
@@ -235,6 +238,32 @@ follows meant settling what the slogans left open:
       nothing yet. A risk kept, not fixed: after a "no", with only inert questions left, the skill asks those before it
       requests the errand, which is the person's own answer followed, and is ADR 0022's first consequence (Revisit
       when).
+18. **The skill says the person can edit what it asked, and the result is read against what it sent** (2026-12-14; ADRs
+    0010 and 0012, whose consequences said the skill "has to compare" and did not yet say so). A paragraph and three
+    bullets after the threshold paragraph, before the example of a fresh folder, since it holds for every screen. What it
+    says:
+    - **`e` opens the question, the context and the options** in the person's editor (a yes/no screen has no options) and
+      the screen shows what they save, so the result may answer something the skill never sent. It reads `question` and
+      `answer` against what it sent before it uses either.
+    - **The question.** The result's `question` is the edited one on all four result shapes (yes/no, choose, both bisect
+      modes); the context is in none of them, so an edit of the context alone is invisible to the skill (ADR 0010's first
+      revisit line, kept). When `question` differs, the answer is to the person's wording, and that is what the record
+      holds. **Into a tree file it goes only if it still asks the same unknown**: the step holds their question and the
+      fact follows. If it asks something else, or the skill cannot tell, a step with a `note` and no fact or order row, and
+      one more ask. A yes to a reworded question written as the answer to the original would answer for the person (rule
+      4). That reading of rule 4 is mine: no earlier ADR says it.
+    - **The options.** The answer of choose, the options a halving leaves and a threshold's `last_yes` and `first_no` may be
+      an option the skill never sent. It is the person's: it joins the others after them (rule 2), and in a tree file it is
+      an `[[option]]` `by` that step with its cells left as gaps, never filled. Checked by running `decide-tree` on the
+      text's example with such an option added: 4 gaps, `stop` false, the option in `standing`. A pick outside the list is
+      still the pick, and at the final question it is the Decision.
+    - **Bisect**: the result does not say an edit happened (ADR 0012 decision 5 and the consequences). In halving the editor
+      holds the options still standing, so a dropped option does not come back, and the `steps` before the edit say what
+      was ruled out, not a path to `answer`. In threshold the editor holds the whole scale; a point the person adds is
+      theirs, not one the skill made up (so not for the Evidence's list of those), and the screen does not check the order
+      they leave it in, so `last_yes` and `first_no` are points of their scale, which may differ from the one sent.
+    - **Not in the text, on purpose**: telling the person about `e`. The key line of every screen shows it, and a
+      suggestion to edit would be one more thing the skill says.
 
 ## Consequences
 
@@ -243,8 +272,8 @@ follows meant settling what the slogans left open:
 - Two lines between questions are allowed: what an answer settled and, with a tree file, why this question is next. Both
   are places where a lean can get in: "hiring is best" under an answer is a fact of the table, but said to a person
   choosing it reads as a verdict, and the text asks for who would stand and no more.
-- The skill is 355 lines and 24.6 KB, 1.8 times what it was, and most of the growth is one section the model reads every
-  time it is loaded, tree or no tree. If a run shows it skipping the section, or a decision with no tree paying for it,
+- The skill is 375 lines and 26.6 KB (355 and 24.6 KB before decision 18), 1.8 times what it was before the tree file, and
+  most of the growth is one section the model reads every time it is loaded, tree or no tree. If a run shows it skipping the section, or a decision with no tree paying for it,
   the section moves to a file beside `SKILL.md` that is read when a tree is started.
 - A model that follows the text writes the tree file by hand, so a wrong cell is a wrong table: the reader refuses what
   is malformed (exit 2) but not a cell the person never said. The text says to draw cells from what they said or ask,
@@ -286,6 +315,8 @@ follows meant settling what the slogans left open:
 - ~~The opener exists: replace the "no opener ships with this skill" paragraph with its use.~~ Done 2026-12-13 (decision 12).
 - The first real decision is run through `decide-open`: whether Claude reaches for it unprompted, uses `uv run --project`
   right, and falls back to chat on exit 3 as the text says. Not checked yet: no smoke run drove the new paragraph.
+  *(2026-12-14, ADR 0024: the trial ran six screens through it, with the split supplied by the person; `uv run --project`
+  was used right and every exit was 0. Still open: whether it reaches for it unprompted, and the fall back on exit 3.)*
 - Rank is built and published: a row in the table of screens, and the pictures paragraph (decision 13) can drop "the
   author's, not part of this repo" and go through the repo's own opener. (Bisect's rows are in: decisions 10 and 11.)
 - ~~The author wants their tool named in the skill after all.~~ Asked and answered yes on 2026-12-14 (decision 13).
@@ -316,6 +347,11 @@ follows meant settling what the slogans left open:
   be wanted. Not built; nothing yet shows the need.
 - The ranking is run against a person and "cheap filters first" turns out to be what they wanted (ADR 0021's revisit):
   the old rule is in the git history of this file.
+- A person edits a screen on a real decision (decision 18): whether the model reads `question` against what it sent,
+  whether a pick outside its list is taken as the person's and not as a mistake, and whether a reworded question is
+  written into the tree file as asking the same unknown only when it does. Nothing was run with a model on this text.
+- The skill needs to know that the context was edited, or to read it (ADR 0010's first revisit line, ADR 0012's fourth):
+  an `edited` field or the context in the result. Decision 18 says the skill cannot see it today.
 
 ## Evidence
 

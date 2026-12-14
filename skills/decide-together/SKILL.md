@@ -95,6 +95,26 @@ your one question for the turn. What goes wrong is in the input and the result:
   and a null `first_no` yes at every point. The screen cannot tell an answer that turns more than once from one that
   turns once, and `steps` (every answer, oldest first) does not show it: the wording above is the guard.
 
+**The person can edit what you asked.** Every screen has an `e` key: it opens the question, its context and its options
+(a yes/no screen has none) in the person's editor and shows what they save. So the result may answer something you never
+sent. Read its `question` and `answer` against what you sent before you use either:
+
+- **The question.** `question` in the result is the one the person left, whatever you wrote. The context is not in the
+  result, so an edit of the context alone does not show. When `question` differs from yours, the answer is to their
+  wording: put theirs in the record, never yours. Carry it into a tree file only if it still asks the same
+  unknown (the step holds their question as `question`, then the fact); if it asks something else, or you cannot tell,
+  write the step with a `note` and no fact or order row, and ask again once. A yes to a reworded question, written as
+  the answer to yours, is answering for the person (rule 4).
+- **The options.** A `decide-choose` `answer`, the options a halving leaves, and a threshold's `last_yes` and `first_no`
+  may be options you never sent, added or reworded by the person. That is theirs, not a mistake: it joins the options
+  after the ones already there (rule 2), and in a tree file it is an `[[option]]` `by` that step, with its cells left as
+  gaps to ask, never filled. A pick outside your list is still the pick, and at the final question it is the Decision.
+- **Bisect.** The result does not say an edit happened. A halving's editor holds the options still standing, so an
+  option dropped earlier does not come back, and the `steps` before the edit are about the lists before it: they say what
+  was ruled out, not a path to `answer`. A threshold's editor holds the whole scale, so a point the person adds is theirs
+  (not one you made up, so not for the Evidence's list of those), and the screen does not check the order they leave it
+  in: read `last_yes` and `first_no` as points of their scale, which may not be the one you sent.
+
 Use a fresh folder per question:
 
 ```sh
