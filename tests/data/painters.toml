@@ -1,0 +1,127 @@
+# Repaint the room (made up). A tree file, ADR 0019. State: the order and one answer given, one errand out.
+decision = "Repaint the room: do it myself or hire a painter?"
+
+[[step]]
+id = "q1"
+how = "request"
+reply = "I want the room a new colour. Should I paint it myself or hire a painter?"
+
+[[option]]
+id = "diy"
+name = "do it myself"
+by = "q1"
+
+[[option]]
+id = "hire"
+name = "hire a painter"
+by = "q1"
+
+[[unknown]]
+id = "landlord"
+question = "does the landlord allow a new colour?"
+answers = ["yes", "no"]
+notes = { yes = "the lease asks for written consent (q3)" }
+
+[[unknown]]
+id = "quote"
+question = "is the painter's quote within budget?"
+answers = ["within", "over"]
+
+[[unknown]]
+id = "weekend"
+question = "is the weekend free to paint?"
+answers = ["free", "busy"]
+
+[[outcome]]
+id = "hire_in"
+words = "painted by the painter within budget"
+
+[[outcome]]
+id = "diy_done"
+words = "painted by me"
+
+[[outcome]]
+id = "hire_over"
+words = "painted by the painter over budget"
+
+[[outcome]]
+id = "old"
+words = "old colour stays"
+
+[[cell]]
+option = "diy"
+when = { landlord = "yes", weekend = "free" }
+outcome = "diy_done"
+
+[[cell]]
+option = "diy"
+when = { landlord = "yes", weekend = "busy" }
+outcome = "old"
+
+[[cell]]
+option = "diy"
+when = { landlord = "no" }
+outcome = "old"
+
+[[cell]]
+option = "hire"
+when = { landlord = "yes", quote = "within" }
+outcome = "hire_in"
+
+[[cell]]
+option = "hire"
+when = { landlord = "yes", quote = "over" }
+outcome = "hire_over"
+
+[[cell]]
+option = "hire"
+when = { landlord = "no" }
+outcome = "old"
+
+[[step]]
+id = "q2"
+how = "chat"
+question = "Best first, how would you rank these four endings?"
+reply = ["painted by the painter within budget", "painted by me", "painted by the painter over budget", "old colour stays"]
+
+[[order]]
+better = ["hire_in", "diy_done", "hire_over", "old"]
+by = "q2"
+
+[[step]]
+id = "q3"
+how = "lookup"
+question = "what does the lease say about wall colours?"
+reply = "A tenant needs the landlord's written consent to change them."
+source = "lease.pdf, clause 7"
+for = ["landlord"]
+
+[[step]]
+id = "q4"
+how = "yesno"
+question = "Is the weekend free to paint?"
+reply = "yes"
+for = ["weekend"]
+
+[[fact]]
+unknown = "weekend"
+answer = "free"
+by = "q4"
+
+[[step]]
+id = "q5"
+how = "chat"
+question = "Could you ask the painter for a quote?"
+for = ["quote"]
+
+[[step]]
+id = "q6"
+how = "chat"
+question = "What did the painter quote?"
+reply = "Within what I can pay."
+for = ["quote"]
+
+[[fact]]
+unknown = "quote"
+answer = "within"
+by = "q6"

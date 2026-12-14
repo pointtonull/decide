@@ -4,26 +4,20 @@ Project: Decide
 
 # Current
 
-- [x] tree: is there mature software we can use as starting point?
-- [ ] tree: decide-tree: add a plain CLI (ADR 0003 contract, no screen) that reads the tree file and writes the stop test, each open unknown's verdict and the next one by ADR 0014's ranking, as JSON
+- [-] tree: decide-tree: add a plain CLI (ADR 0003 contract, no screen) that reads the tree file and writes the stop test, each open unknown's verdict and the next one by ADR 0014's ranking, as JSON
+- [-] tree: decide-tree: list the order questions (placement, pair) as candidates in the next-question ranking, one key with the unknowns (ADR 0020)
+- [-] tree: file: add an optional cost on [[unknown]] (lookup ... errand) that breaks ties, amending ADR 0019 d10 (ADR 0021)
+- [ ] skill: decide-together: ask once whether to send an errand now and go on while it is out; the ranking replaces 'cheap filters first' (ADR 0020, ADR 0021)
 - [ ] skill: decide-together: get the person's order of the outcomes with the screens that exist, a missing comparison asked and never assumed (ADR 0014 decision 7)
 - [ ] skill: decide-together: keep the tree file each turn, run decide-tree for the next question, say why it is next or skipped (ADR 0014 decision 8)
 - [ ] tree: graph: draw the tree and each open unknown's verdict for the person, in the format the graphs ADR picks
 - [ ] skill: decide-together: record the trial's own findings in an ADR (no rule for a private decision, 'give me options', 'should I?' as a request for a view, the 10-minute Bash cap on a screen)
 - [ ] skill: decide-together: say the person can edit the question and options with [e], so an answer may be one the skill never sent
 - [ ] tree: try: use it on one real decision and record how it went in an ADR
+- [ ] skill: install: put the screens on PATH (uv tool install) so decide-together runs from any project, not only a checkout
 - [ ] tui: bisect: --help (module docstring) says the screen cannot tell a yes after a no above it, which cannot occur: say what it cannot see (ADR 0009)
-- [x] skill: install: make skills/decide-together discoverable by Claude Code
-- [x] tree: file: decide the tree file's contents (unknowns and answers, outcome per option per state, the person's order of outcomes, what was asked), as an ADR
-- [x] tree: evaluate: where an order question such as 'is keeping the status quo acceptable?' ranks among the unknowns, since ADR 0014 d4 ranks only unknowns (ADR 0017)
-- [x] tree: evaluate: a place for an errand (a fact only the person can fetch, taking days) in ADR 0014 d5's cost order, and cost against classes when they disagree (ADR 0017)
 
 # Backlog
-
-- [ ] skill: install: put the screens on PATH (uv tool install) so decide-together runs from any project, not only a checkout
-- [ ] tree: file: add an optional cost on [[unknown]] (lookup ... errand) that breaks ties, amending ADR 0019 d10 (ADR 0021)
-- [ ] skill: decide-together: ask once whether to send an errand now and go on while it is out; the ranking replaces 'cheap filters first' (ADR 0020, ADR 0021)
-- [ ] tree: decide-tree: list the order questions (placement, pair) as candidates in the next-question ranking, one key with the unknowns (ADR 0020)
 
 # Mon 14 Dec 2026
 
@@ -45,6 +39,11 @@ Project: Decide
 - [x] tree: evaluate: graphs that help the person read the tree (answers so far, value of information per open node), pick the format in an ADR
 - [x] tree: evaluate: libraries for the tree, the value of information and the drawing (graphviz, networkx, treelib, pgmpy) before any code is written
 - [x] tree: evaluate: replay the skill's trial decision as a tree by hand and note which question value of information would have asked first
+- [x] tree: is there mature software we can use as starting point?
+- [x] skill: install: make skills/decide-together discoverable by Claude Code
+- [x] tree: file: decide the tree file's contents (unknowns and answers, outcome per option per state, the person's order of outcomes, what was asked), as an ADR
+- [x] tree: evaluate: where an order question such as 'is keeping the status quo acceptable?' ranks among the unknowns, since ADR 0014 d4 ranks only unknowns (ADR 0017)
+- [x] tree: evaluate: a place for an errand (a fact only the person can fetch, taking days) in ADR 0014 d5's cost order, and cost against classes when they disagree (ADR 0017)
 
 # Sun 13 Dec 2026
 
