@@ -1,4 +1,4 @@
-# 0015: the trial decision replayed as a tree: the rules refuse the stop the model made, and leave the order questions and the errand unranked
+# 0017: the trial decision replayed as a tree: the rules refuse the stop the model made, and leave the order questions and the errand unranked
 
 Date: 2026-12-14. Status: proposed; a replay by hand of one decision, with the counts checked by a throwaway script that is
 not in the repo; nothing built, no skill, code or test changed. Follows ADR 0013 (the tree as a record and a check, never
@@ -41,9 +41,13 @@ first, which Evidence counts as a limit.
 
 1. **The method keeps the person's order honest.** The table is rebuilt at each step from only what the person had said by
    then (ADR 0014 d7), so Q7's pick, and Q6's and Q5's answers, are not in the table before they were asked. An
-   outcome is *ok* (a bill the person accepts) or *high*, for a thing that is *kept* or *swapped*. The order is two-tier
-   (acceptable, not acceptable) once the person has said where the line is, with ties inside a tier: that is a reading of
-   ADR 0013 decision 3, and a person who ranks inside a tier would let more be pruned.
+   outcome is *ok* (a bill the person accepts) or *high*, for a thing that is *kept* or *swapped*. **Only comparisons
+   the person has made count** (ADR 0014 d7). An outcome the person has placed (acceptable or not) is tied with the
+   others in its tier (ADR 0013 decision 3, satisficing), and an outcome they have not placed is not compared with
+   one of the other kind: a replacement's outcomes enter the order only when Q1 and Q6 place them. A person who ranks
+   inside a tier would change the ties. A second reading, **the ceiling** (nothing ranks above acceptable, so a kept
+   outcome the person accepts is at least as good as any replacement not yet placed), is not d7's and is not used for
+   the table; decision 6 says what it changes.
 2. **The tree at the start.** Options: A replace it, B keep it and wait, C keep it and ask other suppliers. Unknowns, each
    drawn from the message or a look-up: X (the bill falls by itself to an ok one: B), Y (another supplier quotes an ok
    one: C), Z (the replacement's bill is ok: A). A fourth, W (the replacement looks right to the person: A), is in

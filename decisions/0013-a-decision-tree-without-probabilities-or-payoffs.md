@@ -142,7 +142,9 @@ on a scale "acceptable" turns; at most a ranking. What was open:
 ## Revisit when
 
 - The replay of the trial decision, or a first use, shows the tree asks the same questions in the same order the model
-  chose unaided: it adds nothing, and the skill should go on without one.
+  chose unaided: it adds nothing, and the skill should go on without one. (The replay was done by hand in ADR 0017: the
+  tree refuses the stop the model made, and under one reading of ADR 0014 d5 asks the quote first. One decision, so this
+  stays open for a first use.)
 - A person gives probabilities or payoffs of their own: carry them as theirs, say they are, and decide then whether to
   show an expected value beside the ordinal view. Not by default, and never filled in for them.
 - A person cannot order the outcomes without a score: nothing is left but acceptable or not, and the dominance rule has
