@@ -4,7 +4,7 @@ Project: Decide
 
 # Current
 
-- [ ] tree: evaluate: value of information (EVPI, EVSI) as the rule that picks the node to expand next, with only ordinal answers, as an ADR
+- [-] tree: evaluate: value of information (EVPI, EVSI) as the rule that picks the node to expand next, with only ordinal answers, as an ADR
 - [ ] tree: evaluate: replay the skill's trial decision as a tree by hand and note which question value of information would have asked first
 - [ ] tree: evaluate: libraries for the tree, the value of information and the drawing (graphviz, networkx, treelib, pgmpy) before any code is written
 - [ ] tree: evaluate: graphs that help the person read the tree (answers so far, value of information per open node), pick the format in an ADR
