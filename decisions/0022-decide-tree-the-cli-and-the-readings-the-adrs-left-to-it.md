@@ -1,8 +1,9 @@
 # 0022: `decide-tree`, the plain CLI that reads the tree file: what it prints, and the readings ADRs 0014 to 0021 left to the code
 
-Date: 2026-12-14. Status: accepted for the first version; built in `src/decide/treefile.py` and `src/decide/tree.py`, tested
-in `tests/test_treefile.py` and `tests/test_tree.py` (118 tests, the painters example of ADR 0019 as a fixture); no skill
-text changed and no screen. Follows ADR 0003 (the tool contract), ADR 0014 (decisions 2 to 4), ADR 0019 (decisions 4, 6, 7
+Date: 2026-12-14. Status: implemented and tested (`decide-tree`); the design it implements is the proposed ADRs 0014,
+0019, 0020 and 0021, and the readings below are mine, open to change. Built in `src/decide/treefile.py` and
+`src/decide/tree.py`, tested in `tests/test_treefile.py` and `tests/test_tree.py` (127 tests, the painters example of
+ADR 0019 as a fixture); no skill text changed and no screen. Follows ADR 0003 (the tool contract), ADR 0014 (decisions 2 to 4), ADR 0019 (decisions 4, 6, 7
 and 8), ADR 0020 (decisions 1 to 4, and its assumption about the stop test) and ADR 0021 (decisions 1, 3 and 5). TODO
 tasks: `tree: decide-tree: add a plain CLI ...`, `tree: decide-tree: list the order questions ...` and `tree: file: add an
 optional cost on [[unknown]] ...`.
@@ -23,8 +24,8 @@ reader can change one on purpose.
 2. **The result** has `stop`, `best`, `standing`, `classes`, `ruled_out` (an option and the first option that dominates it),
    `settled` (the unknowns the facts have fixed), `gaps`, `contradictions`, `candidates` and `next`, plus `waiting`
    (below). Each candidate, an unknown or an order question, carries its verdict, its rank (null when its verdict is
-   zero), its key (`worst`, `mean`), its cost and whether that cost was set, whether it is an errand and whether that
-   errand is out, and who stands, who is best and how many classes under each answer.
+   zero), its key (`worst`, `mean`), its cost (null for an unknown whose file sets none), whether it is an errand and
+   whether that errand is out, and who stands, who is best and how many classes under each answer.
 3. **The stop test runs over the options that stand** (ADR 0020's assumption), so a dominated option is out of it.
 4. **A `better` list ranks every outcome above every later one in it** (all pairs), and no closure is taken across
    statements (ADR 0019 decision 6). Two outcomes are in one *class* when each is at least as good as the other in every
@@ -37,18 +38,26 @@ reader can change one on purpose.
 6. **Candidates are scenarios.** Each answer of a candidate is a set of states (an unknown's answer) or a hypothetical
    statement dated after every step in the file (a placement, a pair), judged by one function. A placement is a
    candidate for an unplaced outcome a standing option reaches; a pair for two outcomes two standing options reach in one
-   state, when the pair is uncompared or tied by tier (ADR 0020 decision 2).
+   state, when the pair is uncompared or tied by tier (ADR 0020 decision 2), **or when the person's own statements
+   contradict each other on it** (below, decision 9). A cycle can rule every option out, so the options that lead to an
+   outcome on a cycle count as reached too.
 7. **The sort key** is the fewest classes in the worst answer, then the lowest mean (ADR 0014 decision 4), then the cheaper
    rung, then an unknown before an order question, then the order of the file (ADR 0021 decision 1). The rungs are the
-   cost order of ADR 0021 decision 2. **A missing `cost` counts as a yes/no**; a placement is a yes/no (ADR 0020's Consequences) and a pair
-   a choice (my reading). `next` names the cheaper questions ranked below it (`passed_over`), which the skill says it
-   passed over.
+   cost order of ADR 0021 decision 2. **Absent means no tie-break (ADR 0021 decision 5), read as: the rung breaks a tie
+   only when every question tied on the key has a cost**; one unknown with none keeps that whole tie in file order, with
+   an unknown first. A placement is a yes/no (ADR 0020's Consequences) and a pair a choice (my reading), so they always
+   have one. `next` names the costed questions ranked below it that sit on a cheaper rung (`passed_over`), which the
+   skill says it passed over; none when `next` has no cost.
 8. **An errand that is out does not block** (ADR 0021 decision 3): an unknown named by a step with no reply, and by no later
    step with one, is skipped as `next` and listed in `waiting`. `waiting` is empty when the stop test passes, because the
    errand is not needed. `next` is null with a non-empty `waiting` when nothing else is live.
-9. **What the person said that cannot all hold is reported, never refused** (ADR 0019 decision 6): `placed both ways` (that
-   outcome has no placement, so it is asked again), `statements disagree` (a conflict on a pair makes it incomparable)
-   and `cycle`. A gap in the table is counted, the first ten are listed, and it compares with nothing.
+9. **What the person said that cannot all hold is reported, never refused** (ADR 0019 decision 6), and **the newest
+   statement wins**: the file is a log (ADR 0019 decision 7), so a placement or a pair said again at a later step
+   replaces the earlier one, and only statements at the same step disagree. That is what lets a question asked again
+   settle a contradiction: its answer is dated after every step. Reported: `placed both ways` (at one step: that outcome
+   has no placement, so it is asked again), `statements disagree` (at one step: the pair is incomparable, so it is
+   asked again) and `cycle` (every outcome on one: each pair on it is asked again). A gap in the table is counted, the
+   first ten are listed, and it compares with nothing.
 10. **A table of more than 5000 states is refused** with exit 2 and the count, naming a way out: settle an unknown or drop
     one. The table grows as the product of the answers (ADR 0014 Consequences); the cap is a guard, not a measured limit.
 11. **The `cost` on `[[unknown]]`** (ADR 0021 decision 5, amending ADR 0019 decision 10) is one of `lookup`, `yesno`, `choice`,
@@ -61,6 +70,10 @@ reader can change one on purpose.
   was chosen because an unknown and an order question then go through one function (ADR 0020 decision 3, "the same key").
 - **Close the person's order transitively.** Refused by ADR 0019 decision 6, and ADR 0020's Evidence shows what it changes;
   not offered as an option.
+- **The first statement wins, or any disagreement is permanent.** A question asked again could then never settle a
+  contradiction, and ADR 0019 decision 6 says the engine asks again.
+- **A missing `cost` counts as a yes/no.** It made an unset unknown tie a real yes/no and sort ahead of a dearer one on
+  a guess the person never gave; ADR 0021 decision 5 says absent means no tie-break.
 - **Refuse a cycle or a conflict in the order.** ADR 0019 decision 6 says to load it and ask again; refusing would stop
   the interview at the person's own change of mind.
 - **Print only `next`.** The skill needs the stop test and the verdicts to say why (ADR 0014); the ranking is small.
@@ -97,7 +110,12 @@ reader can change one on purpose.
   before a dearer unknown on the same key (tests on the same table).
 - **The pitfalls the ADRs name**: an unknown whose answers are each settled by a different option is positive, not zero;
   two statements are not closed over each other; a `better` said before a placement does not break its tier.
-- The whole suite (395 tests) passes and `ruff check` is clean. `uv run decide-tree tests/data/painters.toml` prints the
+- **A question asked again settles a contradiction** (decisions 6 and 9): a placement said both ways at one step, a pair
+  said both ways and a cycle of three each come back as candidates, and a statement at a later step ends the report
+  (tests on each). A cycle of every outcome rules every option out; its pairs are still asked.
+- **A tie with an unset cost is not broken by cost** (decision 7): one unset unknown keeps the three-way tie in file
+  order, and the same tie fully costed goes by rung (tests on the same table).
+- The whole suite (404 tests) passes and `ruff check` is clean. `uv run decide-tree tests/data/painters.toml` prints the
   result above, and the same command on a file piped in prints the 115-line one.
 - **Not done, and what limits the result.** No skill text changed and no real decision was run through it, so the
   verdicts are checked against the ADRs and by hand, not against a person. The reconstruction of ADR 0017's table is mine.

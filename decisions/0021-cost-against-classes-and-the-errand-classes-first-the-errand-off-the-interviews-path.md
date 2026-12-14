@@ -7,7 +7,9 @@ which this amends). TODO task: `tree: evaluate: a place for an errand (a fact on
 ADR 0014 d5's cost order, and cost against classes when they disagree (ADR 0017)`. Written beside ADR 0020 (order questions);
 the two touch only in the tie-break of decision 1.
 
-Note (2026-12-14): built in `decide-tree` and the tree file reader (the `cost` field, the tie-break, an errand out as `waiting`); the readings the code settled are in ADR 0022.
+Note (2026-12-14): built in `decide-tree` and the tree file reader (the `cost` field, the tie-break, an errand out as
+`waiting`); the readings the code settled are in ADR 0022. A tie is broken by cost only when every question in it has
+one, which is how "absent means no tie-break" (decision 5) is read.
 
 ## Context
 

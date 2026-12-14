@@ -306,8 +306,16 @@ def order_questions(table, statements, order, base, first):
     start, so they sort after the unknowns on a full tie."""
     words = {outcome.id: outcome.words for outcome in table.tree.outcomes}
     ids = list(words)
-    reached = defaultdict(set)  # state index -> the outcomes the standing options lead to there
-    for option in base.standing:
+    cyclic = order.cyclic(ids)
+    # The options a question could help: those that stand, and those that lead to an outcome on a cycle of the person's
+    # order, since a cycle can rule every option out and the comparisons on it are the ones to ask again.
+    involved = [
+        option
+        for option in (o.id for o in table.options)
+        if option in base.standing or any(outcome in cyclic for outcome in table.cols[option])
+    ]
+    reached = defaultdict(set)  # state index -> the outcomes those options lead to there
+    for option in involved:
         for index, outcome in enumerate(table.cols[option]):
             if outcome is not None:
                 reached[index].add(outcome)
@@ -336,9 +344,8 @@ def order_questions(table, statements, order, base, first):
     needed = {
         frozenset(pair)
         for index in table.everything
-        for pair in combinations(sorted({table.cols[o][index] for o in base.standing} - {None}), 2)
+        for pair in combinations(sorted({table.cols[o][index] for o in involved} - {None}), 2)
     }
-    cyclic = order.cyclic(ids)
     for one, other in combinations(ids, 2):
         if frozenset((one, other)) not in needed:
             continue

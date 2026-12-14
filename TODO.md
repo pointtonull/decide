@@ -4,9 +4,6 @@ Project: Decide
 
 # Current
 
-- [-] tree: decide-tree: add a plain CLI (ADR 0003 contract, no screen) that reads the tree file and writes the stop test, each open unknown's verdict and the next one by ADR 0014's ranking, as JSON
-- [-] tree: decide-tree: list the order questions (placement, pair) as candidates in the next-question ranking, one key with the unknowns (ADR 0020)
-- [-] tree: file: add an optional cost on [[unknown]] (lookup ... errand) that breaks ties, amending ADR 0019 d10 (ADR 0021)
 - [ ] skill: decide-together: ask once whether to send an errand now and go on while it is out; the ranking replaces 'cheap filters first' (ADR 0020, ADR 0021)
 - [ ] skill: decide-together: get the person's order of the outcomes with the screens that exist, a missing comparison asked and never assumed (ADR 0014 decision 7)
 - [ ] skill: decide-together: keep the tree file each turn, run decide-tree for the next question, say why it is next or skipped (ADR 0014 decision 8)
@@ -16,6 +13,9 @@ Project: Decide
 - [ ] tree: try: use it on one real decision and record how it went in an ADR
 - [ ] skill: install: put the screens on PATH (uv tool install) so decide-together runs from any project, not only a checkout
 - [ ] tui: bisect: --help (module docstring) says the screen cannot tell a yes after a no above it, which cannot occur: say what it cannot see (ADR 0009)
+- [x] tree: decide-tree: add a plain CLI (ADR 0003 contract, no screen) that reads the tree file and writes the stop test, each open unknown's verdict and the next one by ADR 0014's ranking, as JSON
+- [x] tree: decide-tree: list the order questions (placement, pair) as candidates in the next-question ranking, one key with the unknowns (ADR 0020)
+- [x] tree: file: add an optional cost on [[unknown]] (lookup ... errand) that breaks ties, amending ADR 0019 d10 (ADR 0021)
 
 # Backlog
 

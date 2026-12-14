@@ -173,14 +173,36 @@ def test_tied_to_keeps_an_unknown_that_changes_nothing_in_the_list():
     assert candidates(go(untied))["u"]["verdict"] == "zero"
 
 
-def test_an_unknown_is_zero_when_all_but_one_answer_leave_the_choice_already_made():
-    # a is best in u=y and in u=n; only u=m leaves it open, and what stands there is also best in the others.
+def test_a_three_answer_unknown_with_different_winners_is_positive():
+    # a is best in u=y and in u=n, b in u=m: no option stands under every answer.
     cells = [("a", {"u": "y"}, "good"), ("a", {"u": "n"}, "good"), ("a", {"u": "m"}, "bad"), ("b", {}, "ok")]
     unknowns = {"u": {"answers": ("y", "n", "m")}}
     result = go(make("ab", unknowns, ["good", "ok", "bad"], cells, GOOD_OK_BAD))
     card = candidates(result)["u"]
     assert [answer["best"] for answer in card["answers"]] == [["a"], ["a"], ["b"]]
-    assert card["verdict"] == "positive"  # b is best in m, a in y and n: no option stands under every answer
+    assert card["verdict"] == "positive"
+
+
+def test_an_unknown_is_zero_when_all_but_one_answer_settle_the_choice_and_what_stands_in_the_last_is_best_in_them():
+    # In u=y and u=n the options tie, so both are best; only u=m leaves them incomparable (it depends on v), and the two
+    # that stand there are the two that are best in the others, so asking u cannot tell them apart.
+    cells = [
+        ("a", {"u": "y"}, "good"),
+        ("a", {"u": "n"}, "good"),
+        ("a", {"u": "m", "v": "p"}, "good"),
+        ("a", {"u": "m", "v": "q"}, "ok"),
+        ("b", {"u": "y"}, "good"),
+        ("b", {"u": "n"}, "good"),
+        ("b", {"u": "m", "v": "p"}, "ok"),
+        ("b", {"u": "m", "v": "q"}, "good"),
+    ]
+    unknowns = {"u": {"answers": ("y", "n", "m")}, "v": {"answers": ("p", "q")}}
+    result = go(make("ab", unknowns, ["good", "ok"], cells, [("better", ["good", "ok"])]))
+    card = candidates(result)["u"]
+    assert [answer["best"] for answer in card["answers"]] == [["a", "b"], ["a", "b"], []]
+    assert [answer["standing"] for answer in card["answers"]] == [["a", "b"]] * 3
+    assert card["verdict"] == "zero" and card["rank"] is None
+    assert candidates(result)["v"]["verdict"] == "positive"
 
 
 def test_no_option_standing_under_every_answer_is_positive_and_one_that_does_is_undetermined():
@@ -261,10 +283,19 @@ def test_symmetric_unknowns_ask_in_file_order_when_nothing_breaks_the_tie():
     assert {c["key"]["worst"] for c in candidates(result).values() if c["kind"] == "unknown"} == {2}
 
 
-def test_an_unknown_with_no_cost_ties_a_yes_no_and_a_look_up_goes_before_both():
+def test_a_tie_with_an_unknown_that_has_no_cost_is_not_broken_by_cost():
+    # ADR 0021 decision 5: absent means no tie-break, so one unset unknown keeps the whole tie in file order.
     result = symmetric({"u1": None, "u2": "yesno", "u3": "lookup"})
-    assert asked(result, "unknown") == ["u3", "u1", "u2"]
-    assert [candidates(result)[u]["cost_set"] for u in ("u1", "u2", "u3")] == [False, True, True]
+    assert asked(result, "unknown") == ["u1", "u2", "u3"]
+    assert [candidates(result)[u]["cost"] for u in ("u1", "u2", "u3")] == [None, "yesno", "lookup"]
+    assert result["next"]["id"] == "u1" and result["next"]["cost"] is None and result["next"]["passed_over"] == []
+
+
+def test_a_tie_where_every_unknown_has_a_cost_goes_by_rung():
+    result = symmetric({"u1": "choice", "u2": "yesno", "u3": "lookup"})
+    assert asked(result, "unknown") == ["u3", "u2", "u1"]
+    assert result["next"]["id"] == "u3" and result["next"]["passed_over"] == []
+    assert symmetric({"u1": "lookup", "u2": "yesno", "u3": "choice"})["next"]["id"] == "u1"
 
 
 def test_an_errand_is_flagged_and_goes_last_among_equals():
@@ -397,11 +428,45 @@ def test_a_cycle_in_the_order_is_reported_and_does_not_stop_the_reading():
     assert set(kinds(result)["cycle"]) == {"p", "q", "r"} and result["stop"] is False
 
 
-def test_an_outcome_placed_both_ways_is_reported_and_has_no_placement():
+def test_an_outcome_placed_both_ways_at_one_step_is_reported_and_has_no_placement():
     orders = [("acceptable", ["p"]), ("not_acceptable", ["p"])]
     result = go(make("ab", {}, ["p", "q"], CELLS_PQR, orders))
     assert kinds(result) == {"placed both ways": ["p"]}
     assert "placement:p" in candidates(result)  # asked again
+
+
+def test_an_outcome_placed_both_ways_at_different_steps_takes_the_newer_placement():
+    orders = [("acceptable", ["p", "q"], "q2"), ("not_acceptable", ["p"], "q3")]
+    result = go(make("ab", {}, ["p", "q"], CELLS_PQR, orders))
+    assert result["contradictions"] == [] and result["stop"] is True and result["best"] == ["b"]  # q acceptable, p not
+
+
+def test_an_asked_again_placement_has_answers_that_differ_and_the_newer_one_settles_it():
+    orders = [("acceptable", ["p"]), ("not_acceptable", ["p"]), ("acceptable", ["q"])]
+    result = go(make("ab", {}, ["p", "q"], CELLS_PQR, orders))
+    again = candidates(result)["placement:p"]
+    assert [answer["best"] for answer in again["answers"]] == [["a", "b"], ["b"]]
+    settled = go(make("ab", {}, ["p", "q"], CELLS_PQR, [*orders, ("not_acceptable", ["p"], "q3")]))
+    assert settled["contradictions"] == [] and settled["best"] == ["b"]
+
+
+def test_a_pair_the_person_contradicted_is_asked_again_and_the_newer_answer_settles_it():
+    orders = [("better", ["p", "q"]), ("better", ["q", "p"])]
+    result = go(make("ab", {}, ["p", "q"], CELLS_PQR, orders))
+    again = candidates(result)["pair:p:q"]
+    assert [answer["best"] for answer in again["answers"]] == [["a"], ["b"], ["a", "b"]]
+    assert result["next"]["id"] == "pair:p:q"
+    settled = go(make("ab", {}, ["p", "q"], CELLS_PQR, [*orders, ("better", ["q", "p"], "q3")]))
+    assert settled["contradictions"] == [] and settled["stop"] is True and settled["best"] == ["b"]
+
+
+def test_the_pairs_on_a_cycle_are_asked_again_and_a_newer_statement_breaks_it():
+    cells = [("a", {}, "p"), ("b", {}, "q"), ("c", {}, "r")]
+    orders = [("better", ["p", "q"]), ("better", ["q", "r"]), ("better", ["r", "p"])]
+    result = go(make("abc", {}, ["p", "q", "r"], cells, orders))
+    assert {"pair:p:q", "pair:p:r", "pair:q:r"} <= set(candidates(result))
+    settled = go(make("abc", {}, ["p", "q", "r"], cells, [*orders, ("better", ["p", "q", "r"], "q3")]))
+    assert settled["contradictions"] == [] and settled["best"] == ["a"]
 
 
 def test_a_clean_order_reports_nothing():
@@ -445,9 +510,26 @@ def test_a_better_said_before_a_placement_does_not_break_the_tier_but_one_said_a
     assert later_placed.rel("x", "y") == "tier"  # the later placement is newer than the `better`
 
 
-def test_an_outcome_placed_both_ways_loses_its_placement():
-    order = Order([("acceptable", ("x",), 2), ("not_acceptable", ("x",), 3)])
+def test_an_outcome_placed_both_ways_at_one_step_loses_its_placement():
+    order = Order([("acceptable", ("x",), 2), ("not_acceptable", ("x",), 2)])
     assert order.misplaced == {"x"} and "x" not in order.tier
+
+
+def test_the_newest_placement_of_an_outcome_wins():
+    order = Order([("acceptable", ("x",), 2), ("not_acceptable", ("x",), 3)])
+    assert order.misplaced == set() and order.tier == {"x": "not_acceptable"} and order.placed_at == {"x": 3}
+
+
+def test_the_newest_statement_about_a_pair_wins_and_only_one_at_the_same_step_conflicts():
+    assert Order([("better", ("x", "y"), 2), ("better", ("y", "x"), 3)]).rel("x", "y") == "<"
+    assert Order([("better", ("x", "y"), 2), ("same", ("x", "y"), 3)]).rel("x", "y") == "="
+    assert Order([("better", ("x", "y"), 2), ("better", ("y", "x"), 2)]).rel("x", "y") == "conflict"
+
+
+def test_cyclic_names_the_outcomes_on_a_cycle_and_not_the_ones_that_lead_into_it():
+    order = Order([("better", ids, 2) for ids in (("p", "q"), ("q", "r"), ("r", "p"), ("s", "p"))])
+    assert order.cyclic(["p", "q", "r", "s"]) == {"p", "q", "r"}
+    assert Order([("better", ("p", "q", "r"), 2)]).cyclic(["p", "q", "r"]) == set()
 
 
 # ---- gaps, dropped options and the size of the table ----

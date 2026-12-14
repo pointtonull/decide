@@ -6,7 +6,8 @@ name the answer that would change the choice; stop when none would) and ADR 0013
 read off the tree, and the rule that ranks the unknowns left open). TODO task: `tree: evaluate: value of information
 (EVPI, EVSI) as the rule that picks the node to expand next, with only ordinal answers, as an ADR`.
 
-Note (2026-12-14): the ranking of decision 4 and the three verdicts of decision 3 are implemented by `decide-tree` (`src/decide/tree.py`); the readings the code settled are in ADR 0022.
+Note (2026-12-14): the ranking of decision 4 and the three verdicts of decision 3 are implemented by `decide-tree`
+(`src/decide/tree.py`); the readings the code settled are in ADR 0022.
 
 ## Context
 
