@@ -71,9 +71,10 @@ drawn, not how a program gets there.
      up (ADR 0013 decision 6).
    - Open: in the order they would be asked (ADR 0014 decisions 4 and 5, ties in the order named), the ones worth
      nothing last. Under each answer one line: `best: X`, `tied: X, Y` (the same outcome in every case left) or `not
-     settled: X, Y` (neither is ruled out). This is SKILL.md's "if X, hiring is best; if not, doing it yourself is"
-     (ADR 0014 decision 8) written out for every answer. An unknown is worth asking when its answers lead to different
-     lines; where one answer settles it and the other does not, the order does not say.
+     settled: X, Y` (neither is ruled out). This is ADR 0014 decision 8's "if X, hiring is best; if not, doing it
+     yourself is" written out for every answer. The `●` can be read off the lines: no option is named under every
+     answer. The other two marks come from the zero test of ADR 0014 decision 3, which the lines show only in part, so
+     the verdict words are what the person reads them by.
    - Stopped: one line, `stop: no answer left would change the pick`, which says no side, as SKILL.md's Stopping says.
      The unknowns still open are listed under `open, none worth asking`. Example after the last answer:
 
@@ -94,8 +95,8 @@ drawn, not how a program gets there.
    ```
 
    *The outcomes*: the tree in the textbook order, the options at the root, the unknowns under each, and the outcome in
-   the person's own words at each leaf. An answered unknown has the one branch given, marked `(you)`. It shows no verdict.
-   It is what the verdicts rest on, so it is for checking and correcting the tree: shown when the person asks, or says a
+   the person's own words at each leaf. An answered unknown has the one branch given, marked `(you)`. It shows no
+   verdict. It is what the verdicts rest on, so it is for checking and correcting the tree: shown when the person asks, or says a
    branch is wrong. It grows as a product (decision 7's numbers), so past about 35 lines (four open unknowns in the
    check) it is cut to the sub-tree under one unknown or option and says which; how is for the implementation.
 4. **Marks: `●` worth asking, `◐` the order does not say, `○` not worth asking, `■` answered.** The three verdict marks
@@ -105,8 +106,8 @@ drawn, not how a program gets there.
    Colour is not used; where a pane shows the text later, colour may repeat a mark and never replace it.
 5. **The lines never align columns with padding.** The marks and box-drawing characters are "ambiguous width" in
    Unicode, so a terminal set to draw them wide would break a column; two spaces between a question and its words
-   survive either. The screens already depend on box-drawing (Textual draws its borders with it). An ASCII fallback is
-   not decided: the words carry the verdict, so a fallback loses nothing.
+   survive either. The screens already depend on it (`common.py` draws the card with `border: round`). An ASCII
+   fallback is not decided: the words carry the verdict, so a fallback loses nothing.
 6. **When it is shown.** When the person asks to see where things stand, or why a question is next or was skipped; the
    reply still ends with the one question. Not every turn (rule 1), and not offered by default at the stop, since it
    names the side the stop line does not. In the written record: the outline at the stop goes into the Evidence, after
@@ -132,14 +133,14 @@ drawn, not how a program gets there.
   is best under an answer, which is what the verdict needs. It needs the program installed, a pane, and a terminal
   that shows images, all the person's own setup (ADR 0011 decision 9), and it cannot go in the chat. If a tree outgrows
   text, this is where to go (Revisit when).
-- **Mermaid in a Markdown fence.** GitHub renders it (GitHub docs, Evidence); a terminal shows the source, which is 30
+- **Mermaid in a Markdown fence.** GitHub renders it (GitHub docs, Evidence); a terminal shows the source, which is 26
   to 34 lines of node ids for 13 to 23 lines of text. The chat is where the person reads. As the record's picture it
   would be good on a forge and noise anywhere else, and the person's log may be anywhere. Not rendered here: no
   renderer is installed.
 - **A table of option by state** (the person's outcome for each option in each combination of answers, and `best here`).
-  It reads as the stop test, but it is 115 to 185 columns wide at three unknowns and has a row for every combination
-  (19, 67 and 259 rows at 4, 6 and 8 unknowns): over 80 columns and over 120, and it does not wrap. The per-answer lines
-  of the outline carry its conclusion.
+  It reads as the stop test, but it was 185 columns wide with three unknowns open (154 with two, 115 with one) and has a
+  row for every combination (19, 67 and 259 rows at 4, 6 and 8 unknowns): over 80 columns, and over 120 with three
+  unknowns. The per-answer lines of the outline carry its conclusion.
 - **The outcomes tree as the only view, with marks on it.** It shows the outcomes, but the person has to work out who is
   best under each answer from the leaves, the reading the outline does for them, and it repeats the shared unknowns. It
   is kept as the second view.
@@ -153,8 +154,8 @@ drawn, not how a program gets there.
   unknowns (ADR 0014 decision 6) can be drawn in the outline by nesting. Not drawn; reasoned.
 - **The graph on every turn.** Breaks rule 1 and the one line between questions, and it would show the side before the
   stop (decision 6).
-- **A new symbol set or colour scale for the verdicts.** Colour fails in the chat and for some eyes, and a scale reads as
-  a magnitude. The three fills with words say the order the verdicts have and no more.
+- **A new symbol set or colour scale for the verdicts.** Colour fails in the chat and for some eyes, and a scale reads
+  as a magnitude. The three fills with words say the order the verdicts have and no more.
 
 ## Consequences
 
@@ -198,11 +199,12 @@ drawn, not how a program gets there.
 
 ## Evidence
 
-- A throwaway script of about 330 lines (standard library only, in `/tmp`, not in this repo) built one made-up table
-  and drew it six ways. The table: options *do it myself* and *hire a painter*; unknowns *does the landlord allow a new
-  colour?* (both options), *is the painter's quote within budget?* (hire only) and *is the weekend free to paint?* (do
-  it myself only); the person's order of outcomes, best first: painted by the painter within budget, painted by me,
-  painted by the painter over budget, old colour stays. The verdicts and the order were computed with ADR 0014's rules
+- A throwaway script of about 350 lines (standard library only, in `/tmp`, not in this repo) built one made-up table
+  and drew it five ways: the outline, the table, the outcomes tree, Graphviz (source and PNG) and Mermaid (source).
+  The table: options *do it myself* and *hire a painter*; unknowns *does the landlord allow a new colour?* (both
+  options), *is the painter's quote within budget?* (hire only) and *is the weekend free to paint?* (do it myself
+  only); the person's order of outcomes, best first: painted by the painter within budget, painted by me, painted by
+  the painter over budget, old colour stays. The verdicts and the order were computed with ADR 0014's rules
   (options that stand, classes, the zero and positive tests, the ranking by the worst answer's classes and then their
   mean) and agree with a hand check:
 
@@ -214,7 +216,7 @@ drawn, not how a program gets there.
 
   In the first snapshot the quote and the weekend tie on both counts of the ranking (two classes in the worst answer,
   1.5 on average), so the order shown is the order named.
-- The six drawings of each snapshot (lines, widest line in columns):
+- The drawings of each snapshot (lines, widest line in columns; the PNG is in the next item):
 
   | drawing | nothing answered | weekend answered | at the stop |
   | --- | --- | --- | --- |

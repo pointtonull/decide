@@ -42,17 +42,17 @@ is kept, rule 2; the person's text is shown as written, ADR 0006).
    node, until a use shows tie edges in numbers (Revisit when).
 3. **The person's comparisons are checked with the standard library.** A cycle in what the person said (A better than B
    better than A) is an answer to ask about again, and `graphlib.TopologicalSorter` raises `CycleError` on it and
-   orders the rest; networkx found the same cycle and gave the same order in the spike. The one place a graph library
-   does more than a few lines is the transitive closure of a *partial* order (`nx.transitive_closure`, with
+   orders the rest; networkx found the same cycle in the spike (`is_directed_acyclic_graph` false). The one place a
+   graph library does more than a few lines is the transitive closure of a *partial* order (`nx.transitive_closure`, with
    `nx.condensation` for ties). ADR 0014 did not check the verdicts under a partial order (decision 7), so the first
    engine takes the comparisons the person made as given and closes them by hand if it needs to. Not before then.
 4. **Text in a pane is drawn with rich (Textual's own dependency); a picture goes through `dot` only as an extra, and
    that choice is the graphs task's.** What this ADR fixes is the cost of a path, so the graphs ADR can pick among them:
-   - A text tree needs no new package: `rich.tree.Tree` kept the order given, wrapped a label to a 40-column pane (the
-     longest line was 39) and printed the painter tree as the engine's other output does.
-   - A picture needs the Graphviz binary `dot`. Neither `uv` nor `pip` installs it (the `graphviz` package ships none: it
-     raised `ExecutableNotFound` as soon as `dot` was off the `PATH`). It is on this machine (16.1.2) and not on a
-     reader's. So `dot` is never a dependency in `pyproject.toml`, and any picture has a text fallback for when it is
+   - A text tree needs no new package: `rich.tree.Tree` kept the order given and fitted a 40-column pane (the longest
+     line was 39).
+   - A picture needs the Graphviz binary `dot`. Neither `uv` nor `pip` installs it (the `graphviz` package ships none:
+     it raised `ExecutableNotFound` as soon as `dot` was off the `PATH`). It is on this machine (16.1.2) and a reader
+     may not have it. So `dot` is never a dependency in `pyproject.toml`, and any picture has a text fallback for when it is
      missing, as the screens fall back to chat when there is no pane.
    - DOT is plain text. A hand-written writer (the quoting, one line per node and edge, and a call to `dot` with a clear
      message when it is missing) took 19 lines and drew the painter tree, including a label with quotes, brackets,
@@ -77,11 +77,12 @@ is kept, rule 2; the person's text is shown as written, ADR 0006).
   but its tables are numbers (the utility and chance tables start as zeros to fill) and it solves by maximum expected
   utility, the numbers the person does not give. Its Python source has no value-of-information term (the compiled core
   was not searched). 19 distributions, 211 MB, needs matplotlib, licence LGPL-3.0-or-later OR MIT.
-- **treelib** (1.8.0, depends on `six`). Not added. It drew and serialised the painter tree, but `show()` and `to_dict()`
-  sort siblings alphabetically unless told `sorting=False` / `sort=False` (the spike printed `no` before `yes` and
+- **treelib** (1.8.0, depends on `six`). Not added. It drew and serialised the painter tree, but `show()` and
+  `to_dict()` sort siblings alphabetically unless told `sorting=False` / `sort=False` (the spike printed `no` before `yes` and
   `over` before `within`), which breaks the order rule if one call forgets. A node has one parent (`move_node` moves
-  it; there is no second edge), so the tie of ADR 0014 decision 6 has no place. It reads a tree back (`from_map`) and
-  writes DOT (`to_graphviz`), and a dict plus `json` and `rich.tree` do both here without its sort default.
+  it; there is no second edge), so the tie of ADR 0014 decision 6 has no place. It has a `from_map` constructor (from a
+  child-to-parent dict; not tried) and writes DOT (`to_graphviz`; not tried), which a dict, `json` and the hand-written
+  DOT of decision 4 do without its sort default.
 - **networkx** (3.7, no runtime dependencies, 8 MB). Not added now; the best of the four. It held the tree with node
   attributes, drew it as text with `write_network_text` (insertion order kept), round-tripped it as nested JSON
   (`tree_data`, `tree_graph`), said whether it is still a tree (`is_arborescence`) and, with a tie edge added, still a
@@ -110,8 +111,8 @@ is kept, rule 2; the person's text is shown as written, ADR 0006).
   repeats an outcome across answers that change nothing (two "old colour stays" cells for hiring). Whether the file
   holds the table and the tree is drawn from it, or holds the tree and the table is derived, is not decided here; the
   libraries do not settle it either, since none has the table.
-- A drawing needs `dot` only if the graphs ADR picks a picture, and then it has to fall back to text. The open task `skill:
-  install` is where the reader's `dot` would be said.
+- A drawing needs `dot` only if the graphs ADR picks a picture, and then it has to fall back to text. The open task
+  `skill: install` is where the reader's `dot` would be said.
 - `rich.text.Text` is the one way a label reaches a Tree (decision 5): a test should carry a label with `[e]` in it, as
   ADR 0006's did.
 - This ADR adds no task: its follow-ups are `tree: file`, `tree: decide-tree` and `tree: graph`, and the graphs
@@ -128,10 +129,6 @@ is kept, rule 2; the person's text is shown as written, ADR 0006).
 - A person gives probabilities and payoffs of their own and an EVPI is to be shown beside the ordinal verdicts (ADRs
   0013 and 0014, Revisit when): the arithmetic on a small table is a few lines in the standard library too, so pgmpy or
   pyAgrum would have to earn their 200-odd MB by something beyond it.
-- treelib or networkx changes so that the two reasons above no longer hold (siblings sorted by default; one parent): this
-  ADR's rejection of treelib is on those reasons, not on its age.
-- The engine is seen to be wrong against a library's answer on a table both can take (a bug in the 48 lines): compare it
-  with networkx's closure and `graphlib` before trusting either.
 
 ## Evidence
 
@@ -147,17 +144,19 @@ is kept, rule 2; the person's text is shown as written, ADR 0006).
   | rich | 15.0.0 | 2026-04-12 | MIT | 2 |
   | textual | 8.2.8 | 2026-06-30 | MIT | 6 |
 
-  All accept Python 3.13 (their `requires_python` ranges include it); the spikes ran on 3.13.18. Release dates are the
+  All accept Python 3.13 (their `requires_python` ranges include it); the spikes ran on 3.13.5. Release dates are the
   only maintenance evidence looked at; issue trackers were not.
 - Install weight: one clean venv per package in `/tmp` (`uv venv --python 3.13`, `uv pip install`, uv 0.13.15), counted
   as `*.dist-info` folders and `du` of `site-packages`: treelib 2 distributions, under 1 MB; networkx 1, 8 MB; graphviz
   1, under 1 MB; pgmpy 35, 263 MB; pyAgrum 19, 211 MB; textual with rich 9, 11 MB. Import time, three runs each:
   `import networkx` 0.25 to 0.27 s, `import pgmpy.models` 2.9, 3.0 and 4.6 s, an empty interpreter 0.03 s.
-- Source searches in the installed packages: pgmpy 1.1.2, over its Python files outside tests, for `EVPI`, "value of
-  information", "influence diagram", `InfluenceDiagram`, `DecisionNode` and "utility": 0, 0, 1, 0, 0 and 2 hits, the
-  hits being a bibliography line (an example model's reference) and a docstring ("a utility function to return
-  samples"). pyAgrum 3.5.1, over its Python files, for `evpi`, "value of information" and "expected value of perfect":
-  0 hits each (`MEU`: 7). pyAgrum's `InfluenceDiagram` exists and its tables were numeric (zeros) when made.
+- Source searches in the installed packages, case-insensitive, line by line: pgmpy 1.1.2, 458 Python files outside
+  tests, for `EVPI`, "value of information", "influence diagram", `InfluenceDiagram`, `DecisionNode` and "utility": 0, 0, 1, 0,
+  0 and 1 hits, the two being a bibliography line of an example model and a docstring ("A utility function to return
+  samples"). With its 138 test files the last count is 2: a test fixture of the XMLBIF file format (a variable type
+  `nature|decision|utility`), so the format names the types and the package has no class for them. pyAgrum 3.5.1, over
+  its Python files, for `evpi`, "value of information" and "expected value of perfect": 0 hits each (`MEU`: 7).
+  pyAgrum's `InfluenceDiagram` exists and its tables were numeric (zeros) when made.
 - Spikes, throwaway scripts in `/tmp/decide-libs-eval` (not in this repo, not kept), one shared made-up example, ADR
   0013's painter (options *hire* and *do it myself*; unknowns "the landlord allows a new colour" and "the quote is
   within budget", which only hiring has; the person's order *painted by the painter within budget, painted by me,
@@ -166,15 +165,16 @@ is kept, rule 2; the person's text is shown as written, ADR 0006).
     *positive*, ranking: the quote only; the stop test false at the start, true after "within budget" and true after
     "the landlord says no". These match ADR 0013 decision 5's two cases.
   - treelib: tree built, `show` and `to_dict` printed it; default order alphabetical, `sorting=False` and `sort=False`
-    keep insertion order; `from_map` and `to_graphviz` exist; a second parent is impossible (`move_node` moves).
+    keep insertion order; `from_map` ("takes a dict with child:parent") and `to_graphviz` exist, not called; a second
+    parent is impossible (`move_node` moves).
   - networkx: `is_arborescence` true; `write_network_text(g, with_labels="label")` printed the tree in insertion order;
     `tree_data` and `tree_graph` round-tripped the attributes; with one tie edge added `is_arborescence` was false and
     the graph still a DAG; `transitive_closure` of the person's 4-outcome chain had 6 of 6 edges; a reversed edge made
     `is_directed_acyclic_graph` false. The same cycle and the same order came from `graphlib` (`CycleError`). None of
     pydot, pygraphviz or matplotlib was in the venv.
-  - graphviz package, with `dot` 16.1.2 on the `PATH`: DOT of 36 lines, SVG 9,528 bytes and PNG 50,327 bytes; a label of
-    `press [e] to "edit"`, a newline, `<b>go</b> {now} | here` was quoted and accepted by `dot`; with the `PATH` emptied,
-    `ExecutableNotFound`, while `.source` still held the text.
+  - graphviz package, with `dot` 16.1.2 on the `PATH`: DOT of 36 lines, SVG 9,528 bytes and PNG 50,327 bytes; a label
+    of `press [e] to "edit"`, a newline, `<b>go</b> {now} | here` was quoted and accepted by `dot`; with the `PATH`
+    emptied, `ExecutableNotFound`, while `.source` still held the text.
   - Hand-written DOT, standard library: 19 lines for the quoting, the writer and the call to `dot` with a message when
     it is missing; SVG 9,490 bytes; a label with quotes, brackets, angle brackets, a backslash, a newline and `é` was
     accepted.
