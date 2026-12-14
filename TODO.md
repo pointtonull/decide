@@ -4,7 +4,7 @@ Project: Decide
 
 # Current
 
-- [ ] skill: try it on one real decision and record how it went in an ADR
+- [-] skill: try it on one real decision and record how it went in an ADR
 - [ ] skill: install: make skills/decide-together discoverable by Claude Code
 - [ ] skill: decide-together: when the options are image files, have the person compare them with f.sort_human --format image in a pane (top 1 for a pick), not described in words
 - [ ] tui: bisect: fix ADR 0009, a yes below a no is never asked (each point lies between the bounds), so its contradiction example and 'check the answers' revisit line are wrong
