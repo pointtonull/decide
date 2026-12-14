@@ -1,7 +1,8 @@
 # 0007: the decide-together skill: one question a turn, the person's own last word, a record at the end
 
-Date: 2026-12-10. Status: first draft written and smoke-tested once; not yet tried on a real decision. Follows ADR 0001
-(decision 4, the skill's rules) and ADR 0005 (the opener). TODO task: `skill: draft decide-together SKILL.md with one
+Date: 2026-12-10. Status: first draft written and smoke-tested once; tried once on a staged real decision, which the
+person said did not work (ADR 0024, 2026-12-14). Follows ADR 0001 (decision 4, the skill's rules) and ADR 0005 (the
+opener). TODO task: `skill: draft decide-together SKILL.md with one
 question per turn, no recommendation until asked, ends with an ADR`. Amended 2026-12-13: `decide-bisect`, halving mode
 (ADR 0008), is among the screens the skill names (decisions 8 and 10); TODO task: `skill: SKILL.md and ADR 0007: name
 decide-bisect (halving, ADR 0008) among the screens the skill can drive`. Amended again 2026-12-13: its threshold mode
@@ -311,6 +312,9 @@ follows meant settling what the slogans left open:
 
 - The first real decision is made with it: ADR 0001's point (one question per turn too slow: allow a short batch for
   independent filters) and the reading of "round" in decision 5.
+  *(2026-12-14, ADR 0024: the trial ran one staged decision and the person said it did not work. Nobody called one
+  question per turn too slow. The reading of "round" did not come up, and the trial's log notes that its Q6 was not
+  the disconfirming question. Still open.)*
 - A recap line, a framing sentence or the order of options is seen to lean: tighten the rule or drop the line.
 - ~~The opener exists: replace the "no opener ships with this skill" paragraph with its use.~~ Done 2026-12-13 (decision 12).
 - The first real decision is run through `decide-open`: whether Claude reaches for it unprompted, uses `uv run --project`
@@ -474,3 +478,24 @@ follows meant settling what the slogans left open:
     `decide-tree` ranks an inert unknown ahead of the order questions that could make anything move (ADR 0020's tie rule:
     an unknown first); that is ADR 0020's look-ahead revisit and is left as it is. The size grew 1.8 times and nothing
     measures what that costs. No decision was made with it by a person: it is not a trial.
+- Decision 18, checked on 2026-12-14 against the code and by two smoke runs, not by a person.
+  - **The claims against the code.** `question` is in the result of all four shapes (`YesNoApp` exit, `ChooseApp.action_pick`,
+    both `result()` of `bisect.py`), and the context is in none; the `e` binding and its `("e", "edit")` entry in the key
+    line of yes/no, choose and both bisect modes; halving's editor holds `remaining`, and the steps before an edit go to
+    `past` (ADR 0012 decision 5); the threshold's editor holds the whole scale and nothing checks the order. A new option
+    written `by` its step into the text's example gave 4 gaps, `stop` false and the option in `standing` (`decide-tree`
+    run on the example with a `[[step]]` and an `[[option]]` appended).
+  - **Two smoke runs**, `claude -p --tools "" --strict-mcp-config --append-system-prompt-file <SKILL.md>`, one turn each,
+    on a made-up decision, told what the screen returned. (1) A yes/no whose `question` came back reworded ("week" to
+    "weekend"), no tree file: it recorded the person's wording, not its own, said it would not write the yes as the answer
+    to its "week" question, and put both wordings in the Evidence. (2) A tree file and a choose whose `answer` was a third
+    option never sent: it appended the step, appended an `[[option]]` `by` that step with no cells (gaps left open), said a
+    pick outside its list is still the pick and, at the final question, the Decision. In (2) it then suggested the
+    working folder for the record: that is ADR 0024's finding 1, not this text.
+  - **Not done.** The key was not pressed in a pane by a model: only the text was read by one, with the screen's reply
+    told to it. "Still asks the same unknown" is a judgment the text leaves to the model and the smoke runs did not test (run 1
+    had no tree file). The whole suite passed (465 tests, 136 s), `tests/test_skill.py` included: it reads the first
+    `toml` block, which this edit did not touch.
+  - **The pictures paragraph needs no clause for `e`.** Read in `f.sort_human_tui` (not edited): `action_edit` returns
+    when the pictures are drawn, and its key line shows `e` only for a text pair, so an image sort's `out.txt` holds
+    only paths the skill sent.

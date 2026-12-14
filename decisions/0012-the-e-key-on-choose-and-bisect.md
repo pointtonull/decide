@@ -58,7 +58,7 @@ Yes/no has the key (ADR 0010); choose and bisect had `e` unbound on purpose (ADR
 ## Consequences
 
 - **The answer may be an option, or a question, the skill never sent.** The skill, which knows what it sent, has to
-  compare; its SKILL.md does not say so yet (a task of its own).
+  compare; its SKILL.md does not say so yet (a task of its own). *(Said since 2026-12-14: ADR 0007 decision 18.)*
 - The result of bisect does not say that an edit happened. In halving, the `steps` before it refer to the lists
   before it. In threshold, the `steps` are the answers that stand, in the order they now apply.
 - A typo mended in a threshold point that was already answered drops that one answer: the point is asked again. The

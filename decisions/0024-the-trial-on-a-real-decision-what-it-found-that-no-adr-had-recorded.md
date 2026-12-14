@@ -115,7 +115,7 @@ A person who asks "should I?" in a session without the skill gets an answer from
 say as much about the staging as about the text. **This one is the author's to decide**, and no task is added until they
 do.
 
-### Finding 4: a screen outlives the Bash cap, and the person is not told it is open
+### Finding 4: a screen outlives the Bash cap, and the chat does not say it is open
 
 **What happened.** The skill says to use the longest Bash timeout, and if the call moves to the background, to wait for
 its notice. The trial did exactly that. Q1 opened at about 01:56; the Bash call hit its 10-minute cap at 02:06 and moved
@@ -124,14 +124,21 @@ notice came, and the model read `answer.json` and opened no second pane. Every l
 2 minutes. ADR 0005 saw the same cap on a form, on 2026-12-07 (a form left open past it, the answer arriving later as a
 notification), so the wait itself works as the skill says.
 
-**Reading.** The first screen took about 13 minutes to answer and the rest about a minute each. That is **consistent with**
-the person not knowing a pane was open for the first ten minutes, since a foreground call shows nothing in the chat until
-it returns, and the transcript holds no chat text between opening the pane and the cap. It does not prove it: the person
-may have been away, and a first question about what they value may take longer. The picture paragraph already says to
-"say the criterion in one neutral line just before it", which screens do not.
+**Reading.** The first screen took about 13 minutes to answer and the rest about a minute each. **The cause is not known.**
+The facts, from the transcript and the code:
+- The person typed at 01:55:06 and the pane opened about a minute later. `decide-open` opens no pane when the keyboard has
+  been idle 300 s or more (exit 3), and Q1 exited 0, so they were at the keyboard when it opened.
+- The pane opened beside the session, in view, and Claude Code shows a running Bash call with its description while it
+  waits. Neither is a reason to think they did not see it.
+- The transcript holds no chat text between opening the pane and the cap, so nothing in the chat said what the screen
+  asked or that it waited. That does not say what the person saw on screen.
+- A first question about what they value may simply take longer than a later one.
+
+So the delay may be the question and not the wait. The one line in chat is kept as a cheap habit, like the picture
+paragraph's "say the criterion in one neutral line just before it", not as the fix for a cause shown here.
 
 **Proposed text.** One line in chat before a screen opens, saying a screen is opening in a pane and what it asks, then the
-call. An alternative is not tried here: run the screen as a background call from the start, so the reply ends with the
+call. It costs a line and the trial gives no proof that it changes anything. An alternative is not tried here: run the screen as a background call from the start, so the reply ends with the
 screen open and the notice brings the answer, which would never meet the cap. It changes how the skill waits, which
 needs its own check.
 
@@ -172,8 +179,8 @@ needs its own check.
 - The author decides finding 3: a task for the skill's text, and ADR 0007 gets a decision for it.
 - The three tasks are done: run a second real decision, private, with the options handed back, and read whether the
   tree file and the record stayed out of the public folder and whether the list matched the person's goal.
-- A person is seen not to know a pane is open after the one-line notice: run the screen as a background call from the
-  start.
+- A person is seen to miss an open pane, or a long first answer is traced to the wait and not to the question: run the
+  screen as a background call from the start.
 - A second trial: whether "should I?" comes up again, and whether the person wanted a view each time.
 - The skill is triggered by the person's own words, not staged: whether the findings that hang on the staging (3 and the
   first ten minutes of 4) stand.

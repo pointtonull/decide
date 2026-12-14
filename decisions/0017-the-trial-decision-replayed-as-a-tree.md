@@ -13,7 +13,7 @@ decision is the person's own and private, and this repo is public, so only its s
 something the person owns went up, and they asked whether to replace it with something cheaper to run, or keep it and
 wait for the bill to fall as it ages. A third way, found by a look-up and not named by the person, was to keep it and ask
 other suppliers for a quote. The trial's own record (every question and answer verbatim) is in a private log outside
-the repo. No ADR records the trial itself yet.
+the repo. No ADR recorded the trial itself when this was written; ADR 0024 does, since 2026-12-14.
 
 What the trial asked, in order, with what each question is in the terms of ADR 0013 (decision 2) and ADR 0014:
 

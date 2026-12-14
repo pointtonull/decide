@@ -4,8 +4,6 @@ Project: Decide
 
 # Current
 
-- [-] skill: decide-together: record the trial's own findings in an ADR (no rule for a private decision, 'give me options', 'should I?' as a request for a view, the 10-minute Bash cap on a screen)
-- [-] skill: decide-together: say the person can edit the question and options with [e], so an answer may be one the skill never sent
 - [ ] tree: try: use it on one real decision and record how it went in an ADR
 - [ ] skill: install: put the screens on PATH (uv tool install) so decide-together runs from any project, not only a checkout
 - [ ] tui: bisect: --help (module docstring) says the screen cannot tell a yes after a no above it, which cannot occur: say what it cannot see (ADR 0009)
@@ -16,6 +14,8 @@ Project: Decide
 - [x] skill: decide-together: get the person's order of the outcomes with the screens that exist, a missing comparison asked and never assumed (ADR 0014 decision 7)
 - [x] skill: decide-together: ask once whether to send an errand now and go on while it is out; the ranking replaces 'cheap filters first' (ADR 0020, ADR 0021)
 - [x] tree: graph: draw the tree and each open unknown's verdict for the person, in the format the graphs ADR picks
+- [x] skill: decide-together: record the trial's own findings in an ADR (no rule for a private decision, 'give me options', 'should I?' as a request for a view, the 10-minute Bash cap on a screen)
+- [x] skill: decide-together: say the person can edit the question and options with [e], so an answer may be one the skill never sent
 
 # Backlog
 
