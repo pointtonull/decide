@@ -4,7 +4,6 @@ Project: Decide
 
 # Current
 
-- [-] tree: file: decide the tree file's contents (unknowns and answers, outcome per option per state, the person's order of outcomes, what was asked), as an ADR
 - [x] tree: is there mature software we can use as starting point?
 - [ ] tree: evaluate: where an order question such as 'is keeping the status quo acceptable?' ranks among the unknowns, since ADR 0014 d4 ranks only unknowns (ADR 0017)
 - [ ] tree: evaluate: a place for an errand (a fact only the person can fetch, taking days) in ADR 0014 d5's cost order, and cost against classes when they disagree (ADR 0017)
@@ -17,6 +16,7 @@ Project: Decide
 - [ ] tree: try: use it on one real decision and record how it went in an ADR
 - [ ] tui: bisect: --help (module docstring) says the screen cannot tell a yes after a no above it, which cannot occur: say what it cannot see (ADR 0009)
 - [x] skill: install: make skills/decide-together discoverable by Claude Code
+- [x] tree: file: decide the tree file's contents (unknowns and answers, outcome per option per state, the person's order of outcomes, what was asked), as an ADR
 
 # Backlog
 
