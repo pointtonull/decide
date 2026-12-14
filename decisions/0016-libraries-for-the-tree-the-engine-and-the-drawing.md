@@ -1,25 +1,29 @@
-# 0015: libraries for the tree, the value of information and the drawing: none added, the standard library for the engine and the tree, rich for text, `dot` only as an extra
+# 0016: libraries for the tree, the value of information and the drawing: none added, the standard library for the engine, the tree and the printed outline
 
 Date: 2026-12-14. Status: proposed; an evaluation, nothing added to `pyproject.toml`, no code, test or skill text
 changed (the spikes are throwaway scripts outside the repo). Follows ADR 0013 (decision 9: the libraries are one of the
-tree tasks left) and ADR 0014 (decision 9: the engine is "comparisons of sets over a table of outcome by state, which a
-library may or may not save"). TODO task: `tree: evaluate: libraries for the tree, the value of information and the
-drawing (graphviz, networkx, treelib, pgmpy) before any code is written`.
+tree tasks left), ADR 0014 (decision 9: the engine is "comparisons of sets over a table of outcome by state, which a
+library may or may not save") and ADR 0015, the graphs (proposed when this was written: a plain CLI prints a text
+outline from the tree file, and "the library or program that computes and prints it" is left to this task). TODO task:
+`tree: evaluate: libraries for the tree, the value of information and the drawing (graphviz, networkx, treelib, pgmpy)
+before any code is written`.
 
 ## Context
 
-`~/CLAUDE.md` ("Be lazy") orders the search: the standard library, what the project already depends on, then a
-maintained third-party package; write it yourself only when none exists or the need is a few lines. The project's own
-rule says the same (use a library before writing a helper). The tree work has three jobs a library could take, from
-ADRs 0013 and 0014:
+The order of search is the standard library, then what the project already depends on, then a maintained third-party
+package, and writing it oneself only when none exists or the need is a few lines; the project's own ground rule says
+the same (use a library before writing a helper). The tree work has three jobs a library could take, from ADRs 0013,
+0014 and 0015:
 
 - **The engine.** The stop test, the verdict of each open unknown and the ranking (ADR 0014 decisions 2 to 4), over a
   table of the outcome of each option in each state, with only the person's order of the outcomes.
 - **The tree.** Sparse, grown one expansion at a time, splits only (ADR 0013 decision 7), kept in a file the skill reads
   and writes. Two things may not fit a plain tree: a proxy unknown tied to the one it informs (ADR 0014 decision 6) and
   the person's order of the outcomes, which may be partial (decision 7).
-- **The drawing** for the person. What to draw and in what format is the graphs task's (ADR 0013 decision 9), so this
-  ADR only says what each library can emit and what it costs.
+- **The drawing** for the person. What to draw and in what format is ADR 0015's: a text outline in the chat reply,
+  printed by a plain CLI from the tree file, with marks and words and no colour. A pane or a picture are what that ADR
+  keeps for later (its Revisit when). So the question here is what prints the outline, and what a pane or a picture
+  would cost.
 
 Already in the project: Textual 8.2.8 and, with it, rich 15.0.0 (`uv.lock`; a clean venv with Textual holds 9
 distributions, 11 MB). The task names four candidates: treelib, networkx, graphviz and pgmpy. pyAgrum is added because
@@ -31,38 +35,45 @@ is kept, rule 2; the person's text is shown as written, ADR 0006).
 
 ## Decision
 
-1. **The engine is written in the standard library.** On ADR 0013's made-up painter example (both its cases) a throwaway
-   engine took 48 lines of code for ADR 0014's decisions 2 to 4 on a total order (`itertools.product`, sets, a sort),
-   and gave the verdicts the ADRs work out by hand: the landlord question zero, the quote question positive, the stop
-   passing after "the quote is within budget" or "the landlord says no". No candidate offers value of information for
-   ordinal answers (Alternatives: pgmpy, pyAgrum), so there is nothing to use instead of the 48 lines.
+1. **The engine is written in the standard library.** A throwaway engine took 53 lines (46 without its docstrings;
+   blanks and comments not counted) for ADR 0014's decisions 2 to 4 on a total order (`itertools.product`, sets, a
+   sort). Run on each of ADR 0013 decision 5's two cases, it gave what the ADRs work out by hand: in the landlord case
+   the stop test passes at the root and hiring beats *do it myself*; in the quote case the quote question is positive,
+   and the stop passes after either answer. On both unknowns together the landlord question is zero and the quote
+   question positive. No candidate offers value of information for ordinal answers (Alternatives: pgmpy, pyAgrum), so
+   there is nothing to use instead of those lines.
 2. **No library holds the tree.** It is plain data in the file the next task designs (`tree: file: decide the tree
    file's contents`). treelib and networkx both held the painter tree (17 nodes), and neither does anything for it that
    a few lines of the file's reader and writer do not (Alternatives). The tie of ADR 0014 decision 6 is a field on a
    node, until a use shows tie edges in numbers (Revisit when).
 3. **The person's comparisons are checked with the standard library.** A cycle in what the person said (A better than B
-   better than A) is an answer to ask about again, and `graphlib.TopologicalSorter` raises `CycleError` on it and
-   orders the rest; networkx found the same cycle in the spike (`is_directed_acyclic_graph` false). The one place a
-   graph library does more than a few lines is the transitive closure of a *partial* order (`nx.transitive_closure`, with
-   `nx.condensation` for ties). ADR 0014 did not check the verdicts under a partial order (decision 7), so the first
-   engine takes the comparisons the person made as given and closes them by hand if it needs to. Not before then.
-4. **Text in a pane is drawn with rich (Textual's own dependency); a picture goes through `dot` only as an extra, and
-   that choice is the graphs task's.** What this ADR fixes is the cost of a path, so the graphs ADR can pick among them:
-   - A text tree needs no new package: `rich.tree.Tree` kept the order given and fitted a 40-column pane (the longest
-     line was 39).
-   - A picture needs the Graphviz binary `dot`. Neither `uv` nor `pip` installs it (the `graphviz` package ships none:
-     it raised `ExecutableNotFound` as soon as `dot` was off the `PATH`). It is on this machine (16.1.2) and a reader
-     may not have it. So `dot` is never a dependency in `pyproject.toml`, and any picture has a text fallback for when it is
-     missing, as the screens fall back to chat when there is no pane.
-   - DOT is plain text. A hand-written writer (the quoting, one line per node and edge, and a call to `dot` with a clear
-     message when it is missing) took 19 lines and drew the painter tree, including a label with quotes, brackets,
-     angle brackets, a backslash, a newline and an accented letter. The `graphviz` package replaces the quoting and the
-     call and adds a dependency for it. It is not added for that; it is the first thing to add if the hand-written
-     writer grows past a screenful (Revisit when).
-5. **Two rules hold whatever draws.** Labels go in as `rich.text.Text`, never as a `str`: rich's `Tree` and Textual's
-   `Tree` widget both read a `str` as markup, so a label with `[e]` or `[b]` loses it (the spike showed `press [e] to
-   edit, [b] for back` come out as `press  to edit,  for back`; ADR 0006 was the same bug). And the branches keep the
-   order the person gave (rule 2), so a tool that sorts siblings must be told not to or not used.
+   better than A) is an answer to ask about again. `graphlib.TopologicalSorter` raises `CycleError` on one and gives
+   the order when there is none; networkx found the same cycle in the spike (`is_directed_acyclic_graph` false). The one place a
+   graph library does more than a few lines is the transitive closure of a *partial* order
+   (`nx.transitive_closure`, with `nx.condensation` for ties). ADR 0014 did not check the verdicts under a partial
+   order (decision 7), so the first engine takes the comparisons the person made as given and closes them by hand if
+   it needs to. Not before then.
+4. **The outline of ADR 0015 is printed by the CLI itself, with no drawing library.** It is lines of text, a loop and
+   string formatting over what the engine computed: a verdict word and mark per open unknown, a line per answer.
+   `rich.tree.Tree` draws a tree of labels and would buy only the `├─` and `└─` connectors, so it is not used for the
+   outline (the spike drew the plain painter tree with it, not the outline). The two paths that ADR keeps for later,
+   a pane and a picture, cost this much:
+   - **A text tree in a pane** needs no new package: `rich.tree.Tree` kept the order given and fitted a 40-column
+     pane (the longest line was 39).
+   - **A picture** needs the Graphviz binary `dot`. Neither `uv` nor `pip` installs it (the `graphviz` package ships
+     none: it raised `ExecutableNotFound` as soon as `dot` was off the `PATH`). It is on this machine (16.1.2) and a
+     reader may not have it. So `dot` is never a dependency in `pyproject.toml`, and a picture always has the text
+     outline for when it is missing, as the screens fall back to chat when there is no pane. DOT is plain text: a
+     hand-written writer (the quoting, one line per node and edge, a call to `dot` with a clear message when it is
+     missing) took 19 lines and drew the painter tree, including a label with quotes, brackets, angle brackets, a
+     backslash, a newline and an accented letter. The `graphviz` package replaces the quoting and the call and adds a
+     dependency for it, so it is not added for that; it is the first thing to add if the hand-written writer grows
+     past a screenful (Revisit when).
+5. **Two rules hold whenever rich or Textual draws a label.** It goes in as `rich.text.Text`, never as a `str`: rich's
+   `Tree` and Textual's `Tree` widget both read a `str` as markup, so a label with `[e]` or `[b]` loses it (the spike
+   showed `press [e] to edit, [b] for back` come out as `press  to edit,  for back`; ADR 0006 was the same bug). A
+   plain `print` of the outline has no such problem. And the branches keep the order the person gave (rule 2), so a
+   tool that sorts siblings must be told not to or not used.
 6. **Nothing is added to `pyproject.toml`.** The engine and the CLI that runs it (the `tree: decide-tree` task: a plain
    CLI, ADR 0003) need only Python 3.13.
 
@@ -78,11 +89,11 @@ is kept, rule 2; the person's text is shown as written, ADR 0006).
   utility, the numbers the person does not give. Its Python source has no value-of-information term (the compiled core
   was not searched). 19 distributions, 211 MB, needs matplotlib, licence LGPL-3.0-or-later OR MIT.
 - **treelib** (1.8.0, depends on `six`). Not added. It drew and serialised the painter tree, but `show()` and
-  `to_dict()` sort siblings alphabetically unless told `sorting=False` / `sort=False` (the spike printed `no` before `yes` and
-  `over` before `within`), which breaks the order rule if one call forgets. A node has one parent (`move_node` moves
-  it; there is no second edge), so the tie of ADR 0014 decision 6 has no place. It has a `from_map` constructor (from a
-  child-to-parent dict; not tried) and writes DOT (`to_graphviz`; not tried), which a dict, `json` and the hand-written
-  DOT of decision 4 do without its sort default.
+  `to_dict()` sort siblings alphabetically unless told `sorting=False` / `sort=False` (the spike printed `no` before
+  `yes` and `over` before `within`), which breaks the order rule if one call forgets. A node has one parent
+  (`move_node` moves it; there is no second edge), so the tie of ADR 0014 decision 6 has no place. It has a `from_map`
+  constructor (from a child-to-parent dict; not tried) and writes DOT (`to_graphviz`; not tried), which a dict, `json`
+  and the hand-written DOT of decision 4 do without its sort default.
 - **networkx** (3.7, no runtime dependencies, 8 MB). Not added now; the best of the four. It held the tree with node
   attributes, drew it as text with `write_network_text` (insertion order kept), round-tripped it as nested JSON
   (`tree_data`, `tree_graph`), said whether it is still a tree (`is_arborescence`) and, with a tie edge added, still a
@@ -151,12 +162,12 @@ is kept, rule 2; the person's text is shown as written, ADR 0006).
   1, under 1 MB; pgmpy 35, 263 MB; pyAgrum 19, 211 MB; textual with rich 9, 11 MB. Import time, three runs each:
   `import networkx` 0.25 to 0.27 s, `import pgmpy.models` 2.9, 3.0 and 4.6 s, an empty interpreter 0.03 s.
 - Source searches in the installed packages, case-insensitive, line by line: pgmpy 1.1.2, 458 Python files outside
-  tests, for `EVPI`, "value of information", "influence diagram", `InfluenceDiagram`, `DecisionNode` and "utility": 0, 0, 1, 0,
-  0 and 1 hits, the two being a bibliography line of an example model and a docstring ("A utility function to return
-  samples"). With its 138 test files the last count is 2: a test fixture of the XMLBIF file format (a variable type
-  `nature|decision|utility`), so the format names the types and the package has no class for them. pyAgrum 3.5.1, over
-  its Python files, for `evpi`, "value of information" and "expected value of perfect": 0 hits each (`MEU`: 7).
-  pyAgrum's `InfluenceDiagram` exists and its tables were numeric (zeros) when made.
+  tests, for `EVPI`, "value of information", "influence diagram", `InfluenceDiagram`, `DecisionNode` and "utility":
+  0, 0, 1, 0, 0 and 1 hits, the two being a bibliography line of an example model and a docstring ("A utility function
+  to return samples"). With its 138 test files the last count is 2: a test fixture of the XMLBIF file format (a
+  variable type `nature|decision|utility`), so the format names the types and no class for them turned up. pyAgrum
+  3.5.1, over its Python files, for `evpi`, "value of information" and "expected value of perfect": 0 hits each
+  (`MEU`: 7). pyAgrum's `InfluenceDiagram` exists and its tables were numeric (zeros) when made.
 - Spikes, throwaway scripts in `/tmp/decide-libs-eval` (not in this repo, not kept), one shared made-up example, ADR
   0013's painter (options *hire* and *do it myself*; unknowns "the landlord allows a new colour" and "the quote is
   within budget", which only hiring has; the person's order *painted by the painter within budget, painted by me,

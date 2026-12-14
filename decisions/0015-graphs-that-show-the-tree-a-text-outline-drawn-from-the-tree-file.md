@@ -66,7 +66,8 @@ drawn, not how a program gets there.
    ```
 
    - Header: the decision, the options in rule 2's order, and any option ruled out by dominance with its reason, so the
-     person can veto it (ADR 0013 decision 4).
+     person can veto it (ADR 0013 decision 4). An option ruled out is left out of the lines and verdicts below, as the
+     skill has dropped it, so no line names it.
    - Answered: the question, the answer in the person's word, and who said it: `(you)`, or the source for a fact looked
      up (ADR 0013 decision 6).
    - Open: in the order they would be asked (ADR 0014 decisions 4 and 5, ties in the order named), the ones worth
@@ -91,23 +92,27 @@ drawn, not how a program gets there.
    open, none worth asking
      ○ does the landlord allow a new colour?  not worth asking
          ├─ yes → best: hire a painter
-         └─ no → tied: do it myself, hire a painter
+         └─ no → best: hire a painter
    ```
 
    *The outcomes*: the tree in the textbook order, the options at the root, the unknowns under each, and the outcome in
    the person's own words at each leaf. An answered unknown has the one branch given, marked `(you)`. It shows no
-   verdict. It is what the verdicts rest on, so it is for checking and correcting the tree: shown when the person asks, or says a
-   branch is wrong. It grows as a product (decision 7's numbers), so past about 35 lines (four open unknowns in the
-   check) it is cut to the sub-tree under one unknown or option and says which; how is for the implementation.
-4. **Marks: `●` worth asking, `◐` the order does not say, `○` not worth asking, `■` answered.** The three verdict marks
-   fill in steps, so the order reads without colour, and every mark has its words next to it: a mark alone is never the
-   statement. They are on unknowns only. Nothing marks an option: no mark, bold, colour, size or position says one is
-   better, and the only wording about an option is its name, `ruled out` with its reason, and the line under an answer.
-   Colour is not used; where a pane shows the text later, colour may repeat a mark and never replace it.
-5. **The lines never align columns with padding.** The marks and box-drawing characters are "ambiguous width" in
-   Unicode, so a terminal set to draw them wide would break a column; two spaces between a question and its words
-   survive either. The screens already depend on it (`common.py` draws the card with `border: round`). An ASCII
-   fallback is not decided: the words carry the verdict, so a fallback loses nothing.
+   verdict. It is what the verdicts rest on, so it is for checking and correcting the tree: shown when the person
+   asks, or says a branch is wrong. It grows as a product (decision 7's numbers), so past about 35 lines (four open
+   unknowns in the check) it is cut to the sub-tree under one unknown or option and says which; how is for the
+   implementation.
+4. **Marks: `●` worth asking, `◐` the order does not say, `○` not worth asking, `■` answered.** The three verdict
+   marks fill in steps, so the order reads without colour, and every mark has its words next to it: a mark alone is
+   never the statement. They are on unknowns only. Nothing marks an option: no mark, bold, colour, size or position
+   says one is better, and the only wording about an option is its name, `ruled out` with its reason, and the line
+   under an answer. Colour is not used; where a pane shows the text later, colour may repeat a mark and never replace
+   it.
+5. **The outline never aligns columns with padding.** The marks and box-drawing characters are "ambiguous width" in
+   Unicode, so a terminal set to draw them wide would break a column. The outline indents with spaces and puts two
+   spaces between a question and its words, which survive either. The outcomes view lines its connectors up on
+   box-drawing prefixes (`│  │  ├─` under `│  ├─`), as every tree printer does, so it assumes they draw narrow. The
+   screens already depend on it (`common.py` draws the card with `border: round`). An ASCII fallback is not decided:
+   the words carry the verdict, so a fallback loses nothing.
 6. **When it is shown.** When the person asks to see where things stand, or why a question is next or was skipped; the
    reply still ends with the one question. Not every turn (rule 1), and not offered by default at the stop, since it
    names the side the stop line does not. In the written record: the outline at the stop goes into the Evidence, after
@@ -138,9 +143,10 @@ drawn, not how a program gets there.
   would be good on a forge and noise anywhere else, and the person's log may be anywhere. Not rendered here: no
   renderer is installed.
 - **A table of option by state** (the person's outcome for each option in each combination of answers, and `best here`).
-  It reads as the stop test, but it was 185 columns wide with three unknowns open (154 with two, 115 with one) and has a
-  row for every combination (19, 67 and 259 rows at 4, 6 and 8 unknowns): over 80 columns, and over 120 with three
-  unknowns. The per-answer lines of the outline carry its conclusion.
+  It reads as the stop test, but it has a row for every combination (16, 64 and 256 rows at 4, 6 and 8 unknowns), and
+  the verdicts have to be read out of it by the person. As drawn, with the open questions in one header cell, it was
+  185 columns wide with three unknowns open (154 with two, 115 with one): shorter names would narrow it, the rows
+  would not shrink. The per-answer lines of the outline carry its conclusion.
 - **The outcomes tree as the only view, with marks on it.** It shows the outcomes, but the person has to work out who is
   best under each answer from the leaves, the reading the outline does for them, and it repeats the shared unknowns. It
   is kept as the second view.
@@ -227,7 +233,8 @@ drawn, not how a program gets there.
 
   The outline stays under 80 columns once the ruled-out wording was shortened (89 before). Line counts with every
   unknown open, two options each seeing about half the unknowns and two answers each (the counts depend on the shape,
-  not on the outcomes), at 4, 6 and 8 unknowns: outline 16, 22, 28; outcomes tree 35, 71, 143; table 19, 67, 259 rows.
+  not on the outcomes), at 4, 6 and 8 unknowns: outline 16, 22, 28 lines; outcomes tree 35, 71, 143; table 19, 67, 259
+  (16, 64 and 256 of them rows of the table, one per combination of answers).
   The checks at 2 and 3 unknowns drew a dominant option, so they carry a stop line and are left out.
 - Graphviz 16.1.2 rendered the first and second snapshots to PNG, 2,085 by 645 and 2,072 by 515 px at 110 dpi, and the
   second was looked at as a file: legible, the three verdict glyphs draw, shared unknowns repeated. It was monochrome,
@@ -244,9 +251,9 @@ drawn, not how a program gets there.
 - This repo, read for the claims above: ADR 0001 decisions 1 and 4; ADR 0011 (decisions 2 and 9, consequences); ADR 0013
   (decisions 2 to 4 and 6 to 9, consequences); ADR 0014 (decisions 1 to 5, 7 and 8, consequences); SKILL.md (rules 1 and
   2, "Choosing the next question", Stopping, Ending).
-- Not done: nothing was built in `src/`, and no person has seen a graph. The marks were not tried on a reader, and the
-  characters were not looked at in any terminal but this session's. The Textual `Tree`, `imgcat` and a Mermaid
-  renderer were not run. One made-up table of two options and three unknowns of two answers each was drawn, and the
-  larger ones were counted, not drawn: no case of three or more options (the wording `not settled: A, B, C`), a tie
-  between unknowns, a "depends" subtree, a threshold run, a looked-up fact, a partial order of outcomes or an unknown
-  that only exists under one answer was drawn. The fit to the tree file's format is a list (decision 8), not a test.
+- Not done: nothing was built in `src/`, and no person has seen a graph. The marks were not tried on a reader, and no
+  one has seen the glyphs drawn in a terminal's own font: what was looked at is the text of this session's tool
+  output. The Textual `Tree`, `imgcat` and a Mermaid renderer were not run. One made-up table of two options and three
+  unknowns of two answers each was drawn, and the larger ones were counted, not drawn: no case of three or more
+  options (the wording `not settled: A, B, C`), a tie between unknowns, a "depends" subtree, a threshold run, a
+  looked-up fact, a partial order of outcomes or an unknown that only exists under one answer was drawn. The fit to the tree file's format is a list (decision 8), not a test.

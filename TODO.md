@@ -4,7 +4,6 @@ Project: Decide
 
 # Current
 
-- [-] tree: evaluate: graphs that help the person read the tree (answers so far, value of information per open node), pick the format in an ADR
 - [-] tree: evaluate: libraries for the tree, the value of information and the drawing (graphviz, networkx, treelib, pgmpy) before any code is written
 - [-] tree: evaluate: replay the skill's trial decision as a tree by hand and note which question value of information would have asked first
 - [x] skill: decide-together: when the options are image files, have the person compare them with f.sort_human --format image in a pane (top 1 for a pick), not described in words
@@ -14,6 +13,7 @@ Project: Decide
 - [x] skill: decide-together: name f.sort_human --format image --top 1 in the pictures paragraph, as an exception to ADR 0007 decision 9
 - [x] tree: evaluate: value of information (EVPI, EVSI) as the rule that picks the node to expand next, with only ordinal answers, as an ADR
 - [x] tree: implement: first iteration, a tree file the skill reads and writes, the next question picked by value of information, a graph for the person, as the ADRs decide +
+- [x] tree: evaluate: graphs that help the person read the tree (answers so far, value of information per open node), pick the format in an ADR
 
 # Backlog
 
