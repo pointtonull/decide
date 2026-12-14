@@ -7,7 +7,9 @@ read off the tree, and the rule that ranks the unknowns left open). TODO task: `
 (EVPI, EVSI) as the rule that picks the node to expand next, with only ordinal answers, as an ADR`.
 
 Note (2026-12-14): the ranking of decision 4 and the three verdicts of decision 3 are implemented by `decide-tree`
-(`src/decide/tree.py`); the readings the code settled are in ADR 0022.
+(`src/decide/tree.py`); the readings the code settled are in ADR 0022. Decisions 7 and 8 are in the skill (2026-12-14): the person's order is got
+through `decide-yesno` and `decide-choose` as the placements and pairs `decide-tree` lists, and the skill says why a
+question is next or passed over, as the second line between questions; ADR 0007 decisions 15 and 16.
 
 ## Context
 

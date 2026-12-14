@@ -15,7 +15,14 @@ pane (top 1 for a pick), not described in words`. Amended a fifth time the same 
 --format image`, an exception to decision 9 the author chose (decision 13); TODO task: `skill: decide-together: name
 f.sort_human --format image --top 1 in the pictures paragraph, as an exception to ADR 0007 decision 9`. Amended a sixth
 time the same day: how the skill is installed (decision 14); TODO task: `skill: install: make skills/decide-together
-discoverable by Claude Code`.
+discoverable by Claude Code`. Amended a seventh time 2026-12-14: the skill keeps a tree file and runs `decide-tree` each
+turn (decision 15), gets the person's order of the outcomes through the screens (decision 16), and asks by the ranking,
+with one question about when to send an errand (decision 17); TODO tasks: `skill: decide-together: keep the tree file
+each turn, run decide-tree for the next question, say why it is next or skipped (ADR 0014 decision 8)`, `skill:
+decide-together: get the person's order of the outcomes with the screens that exist, a missing comparison asked and never
+assumed (ADR 0014 decision 7)` and `skill: decide-together: ask once whether to send an errand now and go on while it
+is out; the ranking replaces 'cheap filters first' (ADR 0020, ADR 0021)`. The three were written as one edit of one
+file, so one amendment.
 
 ## Context
 
@@ -37,8 +44,8 @@ follows meant settling what the slogans left open:
 
 1. **The skill is `skills/decide-together/SKILL.md`**, about 100 lines and 6.6 KB (ADR 0001 faulted a 75 KB prompt);
    120 lines and 7.7 KB after the halving mode of bisect was added, 141 lines and 10.3 KB after its threshold mode
-   (both 2026-12-13), 148 lines and 11.0 KB after the opener (decision 12), 180 lines and 13.7 KB after the pictures (decision 13). How it
-   gets installed: decision 14.
+   (both 2026-12-13), 148 lines and 11.0 KB after the opener (decision 12), 180 lines and 13.7 KB after the pictures (decision 13), 353 lines and 24.3 KB after the tree file (decisions 15 to 17;
+   the new section is 9.7 KB, 2.3 KB of it the example). How it gets installed: decision 14.
 2. **Four rules hold always**: one question per turn, with the question last in the reply; no recommendation until
    asked; facts are looked up and only judgments are asked; never answer for the person. When asked what Claude would
    pick (or told "you decide"), it says so plainly, as its own, with reasons from the person's answers and what would
@@ -51,12 +58,14 @@ follows meant settling what the slogans left open:
 4. **One test picks the next question and ends the questions.** Before asking, name the answer that would change the
    choice; if none would, do not ask. When no remaining question could move the decision across the line, stop. This is
    ADR 0001's expected-value rule in the form a model can apply without inventing numbers. The text forbids invented
-   probabilities and scores.
+   probabilities and scores. *(2026-12-14: with a tree file the count is `decide-tree`'s, and the choice among the
+   questions that could change it is the ranking of ADRs 0014, 0020 and 0021, not "cheap filters first": decision 17.)*
 5. **"Round" is read as**: ask one disconfirming question once the answers favour one option, as a concrete yes/no ("If
    X happened, would it still be acceptable?"), and again only if the favoured option changes. To be checked in use.
 6. **The person says the decision, not Claude.** On stopping, Claude says that no further question would change the
    pick, without saying which side. The last screen is the pick among the options left (a yes/no when one is left), and
-   that answer is the Decision. A cancel there is not a decision.
+   that answer is the Decision. A cancel there is not a decision. *(2026-12-14: with a tree file the stop is `decide-tree`'s
+   `stop`, not the model's own sense of it, which ADR 0017 found unsupported: decision 15.)*
 7. **The ending is an ADR in the person's own decision log** (its folder, next number and format); with none, Claude
    asks once where it goes and suggests `decisions/NNNN-slug.md` in the working folder. Sections: context, options,
    decision, consequences, revisit when, evidence. Evidence holds the questions and answers verbatim, the facts looked
@@ -165,12 +174,84 @@ follows meant settling what the slogans left open:
     - **Not taken**: a copy (drifts); the repo's own `.claude/skills/` (found only inside this repo, and the skill is
       for any project); a plugin (the way someone without a checkout would install it; no one has asked).
     - **The README gives the one command**, for anyone with a checkout.
+15. **The skill keeps a tree file and runs `decide-tree` each turn** (2026-12-14; ADR 0014 decision 8, ADRs 0019 and
+    0022). A new section, "The tree file", between the screens and Stopping. A decision that is hard to undo and whose
+    options lead to outcomes that depend on something not yet known gets a file; a reversible one gets none. What the
+    section says:
+    - **Where**: beside the decision log as `NNNN-slug.tree.toml`, or in `decisions/` of the working folder with no log
+      yet. My choice, not an ADR's: the file holds the person's words, so it sits where the record does.
+    - **One made-up example, the painters, in the text**, a whole valid file with an errand out and a comment on each
+      key. A test loads that block with the reader (`tests/test_skill.py`), so the text cannot drift from the schema.
+    - **The loop**: write what was said (a step, then the rows it gives, each `by` that step), run `decide-tree FILE`,
+      read `contradictions`, `gaps`, `stop`, `next` and `waiting`, say why and ask `next`, and say what `ruled_out`
+      gained. Steps, facts and orders are only appended; what the person says again replaces the earlier row (ADR 0022
+      decision 9).
+    - **Why it is next, or skipped, is the second line between questions** (it was "at most one line", which would not
+      hold both what the answer settled and why): who would be best, or who would stand, under each answer, by the
+      people's names for the options; `passed_over` said as "I am asking X before Y, though Y is quicker to answer";
+      a `zero` verdict said as a question not asked. A question that is **inert**, every answer leaving the same
+      `standing` (the key ranks it last, ADR 0022's first consequence), is not asked while an errand is out or unsent,
+      since the errand's answer may be what gives it a use; with neither it is the only way on, and is asked and said to
+      move nothing yet. "Inert" is my word for a reading of `standing`, not a field of the output.
+    - **The stop is `stop` true.** ADR 0017 found the model's own stop unsupported; a fact the person can fetch is a
+      question, not a reason to stop. `Ending` takes `ruled_out` for its Options section and the file's path for Evidence.
+    - **`cost` on every unknown**, since a tie is broken by cost only when every question in it has one (ADR 0022
+      decision 7). A `lookup` that comes up as `next` is the skill's to look up (rule 3).
+    - **Where `decide-tree` is not found (exit 127) the skill goes on without a file**, by the rules above, as it does for
+      a screen.
+16. **The person's order of the outcomes comes through the screens that exist, and a missing comparison is asked, never
+    assumed** (2026-12-14; ADR 0014 decision 7, ADR 0020). `decide-tree` lists each comparison a standing option needs as
+    a candidate of `kind` `placement` or `pair`, ranked with the unknowns, so the skill asks them like any question and
+    asks nothing up front:
+    - **A placement** is `decide-yesno`: "Is <the outcome's words> acceptable to you?". Yes is `acceptable`, no is
+      `not_acceptable`, "depends" is a step with its `note` and no row.
+    - **A pair** is `decide-choose` with the two outcomes in rule 2's order and "They are equally good to me" last; a
+      pick is `better = [picked, other]`, the last option `same`. (A third screen, to place several outcomes on one scale
+      at once, is not built; the placements go one by one.)
+    - **What the person says unasked** about outcomes is written the same way, `by` the step where they said it, and no
+      more than they said. Nothing comes from a look-up, from how the options are listed or from what seems obvious.
+    - **No ranking of everything first**: most of the comparisons move nothing (ADR 0020), and the key puts them last.
+17. **The ranking replaces "cheap filters first", and an errand is asked about once** (2026-12-14; ADRs 0020 and 0021,
+    which say a skill task owns this edit). Cost breaks ties and nothing else.
+    - **The rule that went**: "eliminate before comparing, cheap filters first" and "take the one the person answers most
+      cheaply". A question that leaves the options as they are costs a turn and buys nothing, however cheap; the old text
+      asked "is X acceptable at all?" first, which is that question. What stays of "eliminate before comparing": a list too
+      long to compare (more than 24) is cut by halves first, and an "acceptable at X?" over a scale is one threshold
+      screen.
+    - **The question about an errand** is asked once per session, on `decide-yesno`, when an errand not yet sent is `next`
+      or ties `next` on the key and a question for the chat that is not inert is still ranked (with none, the errand is simply
+      requested): "Send <what to fetch> now, and go on with the
+      other questions meanwhile?", with context that says it may turn out unneeded and that asking after makes the choice
+      wait. Yes sends it; no, "depends" or a cancel asks the rest first (ADR 0021 decision 4). The answer is a step with a
+      reply and **no `for`**: `decide-tree` reads a step with a reply that names the unknown, after the request, as the
+      errand's answer (ADR 0022 decision 8), so a yes/no written late and naming it would clear the errand. Written
+      before the request it would not (tested), so this is a guard against order, not a need.
+    - **Sending is a request, not a question**, and the reply still ends with one question: an errand out is a step with
+      no reply, `decide-tree` lists it in `waiting` and skips it as `next`. An errand out is not a stop; when `stop` is
+      true with one out the skill says it was not needed, going by the step it wrote, since `waiting` is empty then.
+    - **"Ask the rest first"**: `decide-tree` keeps returning the errand, since the file does not hold the answer to the
+      question, so the skill takes the first ranked candidate that is neither an errand nor inert. When none is left, the
+      errand is asked for plainly: the inert questions are not walked through first, which would be the cheap filters
+      again (a review caught the first draft doing that; a test now checks that after the weekend is settled every other
+      ranked candidate is inert and the errand is `next`).
 
 ## Consequences
 
 - The skill could not drive a screen on its own until the opener existed (it does since 2026-12-13, decision 12, once
   `DECIDE_SPLIT` is set). Without it, it asks in chat, or the person opens the pane. The trial on a real decision (its own task) runs in that state.
-- A line between questions about what an answer settled is allowed, and it is a place where a lean can get in.
+- Two lines between questions are allowed: what an answer settled and, with a tree file, why this question is next. Both
+  are places where a lean can get in: "hiring is best" under an answer is a fact of the table, but said to a person
+  choosing it reads as a verdict, and the text asks for who would stand and no more.
+- The skill is 353 lines and 24.3 KB, 1.8 times what it was, and most of the growth is one section the model reads every
+  time it is loaded, tree or no tree. If a run shows it skipping the section, or a decision with no tree paying for it,
+  the section moves to a file beside `SKILL.md` that is read when a tree is started.
+- A model that follows the text writes the tree file by hand, so a wrong cell is a wrong table: the reader refuses what
+  is malformed (exit 2) but not a cell the person never said. The text says to draw cells from what they said or ask,
+  and nothing checks it.
+- An errand sent early may be wasted (ADR 0021): the text says so in the question, once, and says it again when `stop` is
+  true with one out.
+- The first answer to the errand question holds for the session, so a person who wanted it per errand has no way to
+  say so short of saying it in chat.
 - No cap on the number of questions: the stopping test is the only brake.
 - `decide-yesno`, `decide-choose` and `decide-bisect` are not on `PATH` on the author's machine (`command -v` finds
   nothing); the skill says they run through `uv run` in a checkout or installed.
@@ -220,6 +301,17 @@ follows meant settling what the slogans left open:
 - Claude Code's `AskUserQuestion` stops marking options as recommended: the override in decision 3 can go.
 - Someone without a checkout wants the skill (decision 14): make the repo a Claude Code plugin, which already keeps the
   skill under `skills/`.
+- A real decision is run with the tree file (the trial's own task): whether the model keeps the file honest turn by turn
+  (cells only from what the person said, appended rows, `by` on each), whether the why-line is read as a lean, whether
+  `passed_over` is too long to say (ADR 0022), whether "send it now?" is a question the person minds (ADR 0021), and
+  whether a placement or a pair on a screen is more than the person wants for an outcome that moves nothing.
+- The screens for the order (decision 16) are driven in a pane: the wording "Is <outcome> acceptable to you?" and the last
+  option "They are equally good to me" are mine and unseen; `decide-choose` puts the last option last, which is what the
+  text relies on.
+- A tree with many outcomes asks many placements one by one: a threshold screen over several outcomes, or one `sort`, may
+  be wanted. Not built; nothing yet shows the need.
+- The ranking is run against a person and "cheap filters first" turns out to be what they wanted (ADR 0021's revisit):
+  the old rule is in the git history of this file.
 
 ## Evidence
 
@@ -296,3 +388,40 @@ follows meant settling what the slogans left open:
   Bash call. The smoke run again on the new text (same prompt, tool-less): the paths lettered in the order given, no
   description ("How a poster looks is for your eyes"), one question, no "(Recommended)"; it said it had no shell, so it
   took the fallback. One run, not a trial.
+- Decisions 15 to 17, checked on 2026-12-14 against the code, not against a person.
+  - **The example loads, and the text's claims are read off the real output.** `tests/test_skill.py` (18 tests) takes the
+    first `toml` block of `SKILL.md` and runs the reader and `decide-tree` on it, so the block cannot drift from the schema.
+    It checks the fields the text names (`stop`, `standing`, `ruled_out`, `gaps`, `contradictions`, `next`, `waiting`,
+    `candidates` with `answers`, `verdict`, `rank`, `key`, `cost`, `errand`, `errand_out`); that the weekend is `next` with
+    the errand out in `waiting`, and that free leaves both standing and busy makes hiring best (the why-line's own
+    example); that the errand and the weekend tie on the key while the errand is unsent (the case the question about
+    sending is for); that the first ranked candidate that is not an errand is the weekend ("ask the rest first"); the
+    errand answered leaves `waiting`; a stop with the errand out empties `waiting` and `ruled_out` names `diy` by
+    `hire`; a placement answered `acceptable` or `not_acceptable` stops being a candidate, and "depends" (a step with a
+    note, no row) leaves it one; two outcomes in one tier are a pair, and `better` either way or `same` ends it; the
+    send-now step before the request leaves the errand out, with or without a `for` on it, and answered no leaves it
+    unsent and the weekend next; a yes/no step that names the unknown after the request clears the errand (why the text
+    keeps `for` off it); `next` null with `waiting` set on a tree where only the errand is live; and, with the weekend
+    settled, that every other ranked candidate is inert (all its answers leave the same `standing`), the errand being
+    `next` when unsent and an inert question `next` when it is out. Two readings of the text were wrong at first. One was
+    found by the tests: with only the errand left, `next` is an inert placement ranked last, not null (ADR 0022's first
+    consequence); the null case needs every outcome placed. The other by review: "ask the rest first" would have walked
+    through those inert questions before requesting the errand, which is "cheap filters first" again, the rule this
+    edit removes. The text now calls a question inert and does not ask it while an errand is out or unsent.
+  - **The whole suite passed** (414 tests, 122 s) and `ruff check` and `ruff format` are clean on the new file.
+  - **One smoke run with tools**, `claude -p --append-system-prompt-file <SKILL.md> --allowedTools "Read Write Edit Bash"`
+    in an empty scratch folder, with a made-up decision (repaint the room: do it myself or hire a painter; a quote that
+    takes days; the weekend unknown; no ranking of endings) and a note that `DECIDE_SPLIT` is unset and how to run
+    `decide-tree`. It wrote `decisions/0001-repaint-living-room.tree.toml` (two options, two unknowns with `cost`, four
+    outcomes, four cells, no `[[order]]`) that the reader loads: `next` weekend, no gaps, no contradictions. It said what it
+    knew in two lines (nothing ruled out; the quote ties the weekend on what it could move and takes days), then asked
+    the errand question in chat with the context from the text, ending the reply on it, with no recommendation. One run,
+    one turn.
+  - **Not done, and what limits the result.** No whole interview was run: no answer was written back, so the loop after the
+    first turn (facts appended, `ruled_out` said, `passed_over` said, a placement or a pair asked) is checked on the
+    reader and the engine and not on a model following the text. No screen was driven: the wording of the placement and
+    the pair, "They are equally good to me" last, the errand question on `decide-yesno`, and whether `decide-choose`
+    shows the last option last (it keeps the order given) are unseen on a pane. The smoke run had tools, unlike the earlier
+    ones (`--tools ""`), so it checks the tree file and not rules 1 and 2 in isolation. It left the "no `[[order]]`" case
+    alone: that the model writes an order only from what the person said is not shown. The size grew 1.8 times and nothing
+    measures what that costs. No decision was made with it by a person: it is not a trial.

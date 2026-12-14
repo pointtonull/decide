@@ -3,7 +3,8 @@
 Date: 2026-12-14. Status: implemented and tested (`decide-tree`); the design it implements is the proposed ADRs 0014,
 0019, 0020 and 0021, and the readings below are mine, open to change. Built in `src/decide/treefile.py` and
 `src/decide/tree.py`, tested in `tests/test_treefile.py` and `tests/test_tree.py` (127 tests, the painters example of
-ADR 0019 as a fixture); no skill text changed and no screen. Follows ADR 0003 (the tool contract), ADR 0014 (decisions 2 to 4), ADR 0019 (decisions 4, 6, 7
+ADR 0019 as a fixture); no skill text changed and no screen (the skill now uses it: ADR 0007 decisions 15 to 17,
+2026-12-14). Follows ADR 0003 (the tool contract), ADR 0014 (decisions 2 to 4), ADR 0019 (decisions 4, 6, 7
 and 8), ADR 0020 (decisions 1 to 4, and its assumption about the stop test) and ADR 0021 (decisions 1, 3 and 5). TODO
 tasks: `tree: decide-tree: add a plain CLI ...`, `tree: decide-tree: list the order questions ...` and `tree: file: add an
 optional cost on [[unknown]] ...`.

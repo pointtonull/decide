@@ -11,6 +11,9 @@ Note (2026-12-14): built in `decide-tree` and the tree file reader (the `cost` f
 `waiting`); the readings the code settled are in ADR 0022. A tie is broken by cost only when every question in it has
 one, which is how "absent means no tie-break" (decision 5) is read.
 
+Note (2026-12-14): the skill text is changed (ADR 0007 decision 17): the ranking replaces "cheap filters first", and the
+question about sending an errand (decision 4) is a `decide-yesno`, asked once per session.
+
 ## Context
 
 ADR 0014 decision 5 says two things about cost. Cost is an order (a look-up, a yes/no, a choice, a threshold run, a

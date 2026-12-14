@@ -311,3 +311,63 @@ by = "q2"
     assert result["stop"] is False
     assert result["next"] is None
     assert result["waiting"] == ["u"]
+
+
+def inert(candidate):
+    return len({tuple(a["standing"]) for a in candidate["answers"]}) == 1
+
+
+WEEKEND_FREE = """
+[[step]]
+id = "q4"
+how = "yesno"
+question = "Is the weekend free to paint?"
+reply = "yes"
+
+[[fact]]
+unknown = "weekend"
+answer = "free"
+by = "q4"
+"""
+
+
+def test_after_the_weekend_only_inert_questions_are_left_besides_the_errand():
+    # the text says: not asked while an errand is unsent, so "ask the rest first" ends in the errand's request
+    result = evaluate(load(UNSENT + WEEKEND_FREE))
+    others = [c for c in result["candidates"] if c["rank"] is not None and not c["errand"]]
+    assert others and all(inert(c) for c in others)
+    quote = by_id(result)["quote"]
+    assert quote["verdict"] == "positive" and not inert(quote)
+    assert result["next"]["id"] == "quote"  # the errand, unsent, is what the tree keeps returning
+
+
+def test_an_inert_next_is_what_the_text_says_not_to_ask_while_the_errand_is_out():
+    result = read(WEEKEND_FREE)
+    assert result["waiting"] == ["quote"]
+    assert inert(by_id(result)[result["next"]["id"]])
+
+
+def test_send_now_step_naming_the_unknown_before_the_request_still_leaves_it_out():
+    with_for = SEND_NOW.replace('reply = "yes"', 'reply = "yes"\nfor = ["quote"]', 1)
+    assert 'for = ["quote"]' in with_for.split("[[step]]")[1]
+    result = evaluate(load(UNSENT + with_for))
+    assert result["waiting"] == ["quote"]
+
+
+def test_a_yesno_step_naming_the_unknown_after_the_request_clears_the_errand():
+    # the reason the text keeps `for` off the send-now step
+    late = """
+[[step]]
+id = "q3"
+how = "chat"
+question = "Ask the painter for a quote."
+for = ["quote"]
+
+[[step]]
+id = "q4"
+how = "yesno"
+question = "Send the painter a request for a quote now?"
+reply = "yes"
+for = ["quote"]
+"""
+    assert evaluate(load(UNSENT + late))["waiting"] == []

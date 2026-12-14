@@ -8,7 +8,8 @@ quo acceptable?' ranks among the unknowns, since ADR 0014 d4 ranks only unknowns
 (cost against classes, the errand); the two touch only in the tie-break of decision 3.
 
 Note (2026-12-14): built in `decide-tree` (`src/decide/tree.py`); the readings the code settled, including the stop
-test over the options that stand, are in ADR 0022.
+test over the options that stand, are in ADR 0022. The skill's "eliminate before comparing, cheap filters first" is
+replaced by the ranking (2026-12-14, ADR 0007 decision 17).
 
 ## Context
 
