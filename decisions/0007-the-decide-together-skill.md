@@ -11,7 +11,9 @@ decide-bisect (halving, ADR 0008) among the screens the skill can drive`. Amende
 in a split, exit status through an rc file, caller's PATH passed on (ADR 0005)`. Amended a fourth time 2026-12-14:
 options that are picture files are compared by the person in a pane, not described (decision 13); TODO task: `skill:
 decide-together: when the options are image files, have the person compare them with f.sort_human --format image in a
-pane (top 1 for a pick), not described in words`.
+pane (top 1 for a pick), not described in words`. Amended a fifth time the same day: the skill names `f.sort_human
+--format image`, an exception to decision 9 the author chose (decision 13); TODO task: `skill: decide-together: name
+f.sort_human --format image --top 1 in the pictures paragraph, as an exception to ADR 0007 decision 9`.
 
 ## Context
 
@@ -33,7 +35,7 @@ follows meant settling what the slogans left open:
 
 1. **The skill is `skills/decide-together/SKILL.md`**, about 100 lines and 6.6 KB (ADR 0001 faulted a 75 KB prompt);
    120 lines and 7.7 KB after the halving mode of bisect was added, 141 lines and 10.3 KB after its threshold mode
-   (both 2026-12-13), 148 lines and 11.0 KB after the opener (decision 12), 169 lines and 12.8 KB after the pictures (decision 13). How it
+   (both 2026-12-13), 148 lines and 11.0 KB after the opener (decision 12), 180 lines and 13.7 KB after the pictures (decision 13). How it
    gets installed is not decided here.
 2. **Four rules hold always**: one question per turn, with the question last in the reply; no recommendation until
    asked; facts are looked up and only judgments are asked; never answer for the person. When asked what Claude would
@@ -64,7 +66,8 @@ follows meant settling what the slogans left open:
    a pane, or on exit 3, Claude asks the same question in chat under the same rules. A cancel (exit 1) is followed by
    one chat question: skip, reword or stop. Rank is not mentioned, since it is not a published tool. (Bisect was left
    out at first for the same reason; its halving mode is decision 10 and its threshold mode, ADR 0009, decision 11.)
-9. **Nothing personal in it**: the skill is published with the repo, so no tool or path of the author's is named.
+9. **Nothing personal in it**: the skill is published with the repo, so no tool or path of the author's is named. One
+   exception, chosen by the author on 2026-12-14: `f.sort_human --format image`, for pictures (decision 13).
 10. **`decide-bisect` is named by its halving mode, the default** (2026-12-13), with ADR 0008's contract: a row in the
     table of screens (a list too long for `decide-choose`, choose's input text with no cap on the options, `answer` a
     list of the options left in the order given) and a paragraph on how it is read. The wording is about halving, not
@@ -124,25 +127,32 @@ follows meant settling what the slogans left open:
 13. **Picture files are compared by the person, not described** (2026-12-14), as a paragraph and six bullets after the
     cancel line, outside the table because no screen of this repo shows pictures. The task named the author's own tool
     (`f.sort_human --format image`, in `~/bin`, ADR 0001), which opens its pane itself and has the person compare two
-    pictures at a time. **The skill does not name it**: decision 9 stands, the skill is published, and a name added
-    later costs one edit where a name pushed once stays cached. It says "a picture comparison the session has": two
-    pictures side by side in a pane, the person says which is better, the files come back best first. In the author's
-    sessions the global rule "pictures to pick or rank" supplies the tool. What the paragraph says:
+    pictures at a time. **First written without the name**, to keep decision 9 whole ("a picture comparison the session
+    has"), and asked as a question; **the author answered yes the same day, so the skill names it**, as an exception
+    to decision 9, as "the author's, not part of this repo". The rest of the text is general where it can be. What the
+    paragraph says:
     - **Looked at, not described.** A description stands in for the picture and leans (rule 2), so Claude neither
-      describes nor judges a picture. With no such tool: the paths lettered, the person opens the files and says which,
-      and still no description.
+      describes nor judges a picture. Where the tool is not installed (exit 127) or the session has no other picture
+      comparison: the paths lettered, the person opens the files and says which, and still no description.
+    - **How it runs.** From a plain Bash call, not through `decide-open`: `f.sort_human` opens its own pane (an iTerm2
+      split of the session's tab, found through `ITERM_SESSION_ID`, which the Bash tool has) and waits like a screen.
+      The skill gives the command (`f.sort_human --format image --port 0 --top 1 --top-only -o out in`, `--port 0`
+      so a busy web-UI port is no note) and the pane's keys (`h`/`l` show one picture alone, `k` better, `j` worse, `s`
+      tie, `u` undo, `q` finish), from the tool's own help and ADR text; whether the pane also shows them was not seen.
     - **One run is one question** (rule 1), as the threshold run is. The pane shows pictures and no question, so the
       criterion is said in one neutral line before the run, and the reply ends with the run.
-    - **The best one, not the whole order** (the tool's `--top 1`, far fewer comparisons); the best few for a list too long
-      to compare, read as a shortlist.
-    - **Rule 2's order, absolute paths, no captions.** Size, date or resolution are facts and are looked up (rule 3).
+    - **The best one, not the whole order** (`--top 1 --top-only`, one comparison per picture after the first); `--top N`
+      for the best few of a list too long to compare, read as a shortlist, the rest in no order.
+    - **Rule 2's order, absolute paths, no captions.** Two or more, no path twice, no tab in a path (it would be read as
+      a score). Size, date or resolution are facts and are looked up (rule 3).
     - **Earlier answers** (found in `task_identity` of `f.sort_human`: a file's identity is its absolute path, and a
       verdict lives 30 days, whatever the question was). The same two files compared before for another question would
-      be answered for the person (rule 4), so the skill says to pass copies in the question's fresh folder then. The
-      wording is general ("a tool may keep each answer per file"), since the tool is not named.
-    - **Reading the result.** Only a run that says it finished gives a pick. One ended early still returns every file in
-      the best order so far (the tool's exit 3), and that is a range, not a choice (rule 4), as a shortlist is for a
-      halving. A pane closed before any answer is a cancel: the existing "skip, reword or stop?".
+      be answered for the person (rule 4), so the skill says to pass copies in the question's fresh folder then: a new
+      path is a new picture to the tool.
+    - **Reading the result.** Exit 0 finished: the first line of the output is the pick. Exit 3 did not finish (a quit,
+      or a closed pane): the output is every file in the best order so far, or empty, and that is a range, not a choice
+      (rule 4), as a shortlist is for a halving; empty is a cancel, the existing "skip, reword or stop?". Any other
+      status means it did not run: chat.
     - **Stopping** ends on the same comparison for the best one of those standing, and on a yes/no that names the file
       when one is left; the written record gives the pictures as paths.
 
@@ -162,9 +172,12 @@ follows meant settling what the slogans left open:
   undecided points straight across turns. The skill gives the rule and no more.
 - The yes-end rule needs a question whose answer turns once along the scale. One where yes sits in the middle (not too
   short, not too long) fits no threshold screen, and the skill does not say what to do then.
-- The pictures paragraph is only as good as the session's picture tool: a stranger without one gets the chat fallback
-  (paths lettered, "open the files"), which is not the pane and not what the task wanted. The author's sessions get the
-  pane through a rule outside this repo that the skill cannot see.
+- The published skill now names a tool no one else has: a stranger gets exit 127 and the chat fallback (paths lettered,
+  "open the files"), which is not the pane. The skill says the tool is the author's and not part of this repo, and the
+  fallback is written for it. Decision 9's "nothing of the author's" holds for everything else.
+- The pane is an iTerm2 split opened by the tool itself, so `DECIDE_SPLIT` and `decide-open` play no part for pictures:
+  two ways to open a pane now sit in one skill. Where iTerm2 is not running the tool opens a browser tab itself, which
+  the skill does not mention.
 - The criterion goes in one chat line before the run, so the person reads the question and then the pane shows the
   pictures; the pane itself carries no question, so a long run can outlive the wording. A pick among n pictures takes
   about n - 1 comparisons, so 30 pictures is 29 answers: the paragraph says to cut a long list first and no more.
@@ -177,11 +190,9 @@ follows meant settling what the slogans left open:
 - ~~The opener exists: replace the "no opener ships with this skill" paragraph with its use.~~ Done 2026-12-13 (decision 12).
 - The first real decision is run through `decide-open`: whether Claude reaches for it unprompted, uses `uv run --project`
   right, and falls back to chat on exit 3 as the text says. Not checked yet: no smoke run drove the new paragraph.
-- Rank is built and published: a row in the table of screens, and the pictures paragraph (decision 13) can name its
-  picture mode instead of "a picture comparison the session has". (Bisect's rows are in: decisions 10 and 11.)
-- The author wants their tool named in the skill after all (the task's own wording): replace "a picture comparison
-  the session has" with `f.sort_human --format image --top 1` and say decision 9 has an exception. Asked on 2026-12-14,
-  not answered when this was written.
+- Rank is built and published: a row in the table of screens, and the pictures paragraph (decision 13) can drop "the
+  author's, not part of this repo" and go through the repo's own opener. (Bisect's rows are in: decisions 10 and 11.)
+- ~~The author wants their tool named in the skill after all.~~ Asked and answered yes on 2026-12-14 (decision 13).
 - A picture decision is made with the skill: whether Claude keeps off describing the pictures, whether the criterion
   line is enough when the pane shows no question, whether the copies rule is followed, and whether an early quit is
   reported as a range.
@@ -252,5 +263,13 @@ follows meant settling what the slogans left open:
   not a trial: nothing is checked of the real pane, the copies rule, the early quit or the Stopping line. The first
   attempt, with `--tools ""` alone, was not tool-less: MCP tools were still loaded and the model searched the disk for
   the files, so `--strict-mcp-config` goes with `--tools ""` from now on.
-- A search of the skill for names of the author's tools and paths (`sort_human`, `automation-tools`, `~/bin`, iTerm)
-  found none.
+- A search of the skill on 2026-12-14 for names of the author's tools and paths (`sort_human`, `automation-tools`,
+  `~/bin`, iTerm) found none; after the author said yes, only `f.sort_human` is in it, by decision, and `automation-tools`,
+  `~/bin`, iTerm and the author's name are still not.
+- After the name was added (2026-12-14): the command line of the skill's example, run for real with one picture (a
+  list with nothing to compare asks no question and opens no pane): exit 0, the output file holds the one path. It shows
+  the flags (`--port 0 --top 1 --top-only --format image -o`) parse; nothing of the pane or of a pick among several is
+  seen. `ITERM_SESSION_ID` is set in the Bash tool's environment, which is what lets the tool open its pane from a plain
+  Bash call. The smoke run again on the new text (same prompt, tool-less): the paths lettered in the order given, no
+  description ("How a poster looks is for your eyes"), one question, no "(Recommended)"; it said it had no shell, so it
+  took the fallback. One run, not a trial.
