@@ -86,17 +86,18 @@ first, which Evidence counts as a limit.
    - Before Q6 every verdict is undetermined. Q6 is the first answer that makes any (X, Y) positive: until the person
      says how a swap that does not lower the bill stands, the swapped outcome is incomparable with the kept ones and the
      replacement stands in every state.
-   - **Q5 is the one order question that could have ended the decision at once.** The post-mortem called it the filter
-     that could end the decision; the replay agrees. Counterfactually, with Q5 asked first and answered yes (the bill as
-     it stands is acceptable), the stop passes: keeping lands in the top tier whatever X and Y, and on the two-tier
-     reading of decision 1 nothing ranks above acceptable, so B is at least as good as every option in every state.
-     Answered no, as it was, Q5 leaves every X, Y and Z verdict as it was. So Q5 changes nothing on a no and everything on
-     a yes, and ADR 0014 d4 cannot rank it: d4 ranks unknowns, and Q5 is a comparison with no unknown behind it. The
-     yes holds only on the two-tier reading: a person who ranks a liked replacement above an acceptable keep leaves A
-     standing, and the first question to ask them is then a different one.
+   - **Q5, the filter the post-mortem blamed the order for, does not end the decision on d7 as written.**
+     Counterfactually, with Q5 asked first and answered yes (the bill as it stands is acceptable), the stop still
+     fails: keeping is acceptable in every state, but nobody has said how a replacement at an acceptable bill compares
+     with keeping, so A still stands. It ends the decision only with one more comparison of the person's, which is a
+     question like Q6's. With the ceiling a yes passes the stop (B), and that is the whole difference. Answered no, as it
+     was, Q5 leaves every X, Y and Z verdict as it was. Either way ADR 0014 d4 cannot rank it, because d4 ranks unknowns
+     and Q5 is a comparison with no unknown behind it.
    - Q1 and Q5, as answered, change none of the X, Y and Z verdicts or counts (Q1 adds W; Q5 only moves W's mean).
      **Q6 is the only order question of the trial that changed what the rules said about X, Y and Z**, and it came
-     sixth of seven.
+     sixth of seven. With the ceiling, X and Y are positive one step earlier (after Q1, over the 16-state table), so which
+     order question does the work depends on that assumption. The refused stop (decision 5), the first unknown by classes
+     (decision 4) and the cost conflict (decision 7) are the same either way.
 7. **Cost and classes are not combined, and the cost order has no slot for an errand** (ADR 0014 d5). d5 says cost breaks
    ties, and also that when a dearer question would leave fewer classes than a cheaper one "the cheaper goes first as
    today". At the start the replay hits no conflict (W is not drawn). After Q1 it does: W (a yes/no, then a pick;
