@@ -256,4 +256,5 @@ drawn, not how a program gets there.
   output. The Textual `Tree`, `imgcat` and a Mermaid renderer were not run. One made-up table of two options and three
   unknowns of two answers each was drawn, and the larger ones were counted, not drawn: no case of three or more
   options (the wording `not settled: A, B, C`), a tie between unknowns, a "depends" subtree, a threshold run, a
-  looked-up fact, a partial order of outcomes or an unknown that only exists under one answer was drawn. The fit to the tree file's format is a list (decision 8), not a test.
+  looked-up fact, a partial order of outcomes or an unknown that only exists under one answer was drawn. The fit to
+  the tree file's format is a list (decision 8), not a test.

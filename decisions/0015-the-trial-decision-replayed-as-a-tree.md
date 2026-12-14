@@ -1,4 +1,4 @@
-# 0015: the trial decision replayed as a tree: the rules ask for the quote before the looks and refuse the stop, but give the order questions and the errand no place
+# 0015: the trial decision replayed as a tree: the rules refuse the stop the model made, and leave the order questions and the errand unranked
 
 Date: 2026-12-14. Status: proposed; a replay by hand of one decision, with the counts checked by a throwaway script that is
 not in the repo; nothing built, no skill, code or test changed. Follows ADR 0013 (the tree as a record and a check, never
@@ -59,7 +59,7 @@ first, which Evidence counts as a limit.
    | after Q1 | no | same | same | same | undetermined, 3 / 3.0 |
    | after Q5 | no | same | same | same | undetermined, 3 / 2.5 |
    | after Q6 | no | positive, 2 / 1.5 | positive, 2 / 1.5 | undetermined, 3 / 2.5 | undetermined, 3 / 2.5 |
-   | after Q3, Q6 (W settled yes) | no | positive, 2 / 1.5 | positive, 2 / 1.5 | positive, 2 / 1.5 | |
+   | after Q3, Q6 (W settled yes) | no | positive, 2 / 1.5 | positive, 2 / 1.5 | positive, 2 / 1.5 | settled |
 
    Q2, Q4 and both look-ups leave every row as it was: no answer of any unknown was ruled out ("not reliably" and
    "the ranges overlap" are weights, and only "possible" counts, ADR 0014 d1).
@@ -107,8 +107,8 @@ first, which Evidence counts as a limit.
 8. **Dominance prunes nothing here, and the framing decides that.** B (wait) is dominated by C (ask other suppliers, and
    still wait) if asking costs the person nothing: C is then at least as good as B in every state and better when a
    quote comes back and the bill would not have fallen. Nobody asked the person whether asking is worth the effort, so
-   under d7 it is not taken, and B stays. It is a missing comparison, and the cheap one (Q4 asked something near it).
-   Reasoned, not run.
+   under d7 it is not taken, and B stays. It is one more missing comparison of the kind decision 6 describes. Reasoned,
+   not run.
 9. **The replay disagrees with the unaided order in what it excludes, and agrees in what it keeps.** Against the order
    the model actually chose (Q1 to Q6, not the post-mortem's):
    - *Differs, under any reading:* the stop is refused (decision 5); Q4 is replaced by the errand itself; the stop
