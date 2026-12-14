@@ -4,7 +4,6 @@ Project: Decide
 
 # Current
 
-- [-] tree: evaluate: replay the skill's trial decision as a tree by hand and note which question value of information would have asked first
 - [x] skill: decide-together: when the options are image files, have the person compare them with f.sort_human --format image in a pane (top 1 for a pick), not described in words
 - [x] tui: bisect: fix ADR 0009, a yes below a no is never asked (each point lies between the bounds), so its contradiction example and 'check the answers' revisit line are wrong
 - [x] f.sort_human_tui: a missing editor or player raises inside self.suspend(), skipping its resume: check the pane survives (ADR 0010)
@@ -14,6 +13,7 @@ Project: Decide
 - [x] tree: implement: first iteration, a tree file the skill reads and writes, the next question picked by value of information, a graph for the person, as the ADRs decide +
 - [x] tree: evaluate: graphs that help the person read the tree (answers so far, value of information per open node), pick the format in an ADR
 - [x] tree: evaluate: libraries for the tree, the value of information and the drawing (graphviz, networkx, treelib, pgmpy) before any code is written
+- [x] tree: evaluate: replay the skill's trial decision as a tree by hand and note which question value of information would have asked first
 
 # Backlog
 
@@ -26,6 +26,9 @@ Project: Decide
 - [ ] skill: decide-together: keep the tree file each turn, run decide-tree for the next question, say why it is next or skipped (ADR 0014 decision 8)
 - [ ] tree: graph: draw the tree and each open unknown's verdict for the person, in the format the graphs ADR picks
 - [ ] tree: try: use it on one real decision and record how it went in an ADR
+- [ ] tree: evaluate: where an order question such as 'is keeping the status quo acceptable?' ranks among the unknowns, since ADR 0014 d4 ranks only unknowns (ADR 0017)
+- [ ] tree: evaluate: a place for an errand (a fact only the person can fetch, taking days) in ADR 0014 d5's cost order, and cost against classes when they disagree (ADR 0017)
+- [ ] skill: decide-together: record the trial's own findings in an ADR (no rule for a private decision, 'give me options', 'should I?' as a request for a view, the 10-minute Bash cap on a screen)
 
 # Mon 14 Dec 2026
 

@@ -120,10 +120,11 @@ first, which Evidence counts as a limit.
      line (that no further question would change the pick) would have been false and would not have been said.
    - *Differs under classes first:* the quote comes before the looks (decision 4).
    - *Same under cost first:* the cheap yes/no and the pick come before the errand (decision 7).
-   Against the post-mortem's five faults, the tree sees the missing fact (it is the open node), the passed-over cheap
-   step (the refused stop and the errand), and the ordering fault (Q5 could have ended the decision at once, though the
-   rules do not rank it, decision 6). It does not see "should I?" asking for a view (rule 2's business) or "looks
-   cannot be judged from names" (the picture rule's), and says nothing on either.
+   Against the post-mortem's five faults, the tree sees the missing fact (it is the open node) and the passed-over cheap
+   step (the refused stop and the errand). On the ordering fault it does not agree on d7 as written: Q5 is the cheap
+   filter the skill's own rule names ("eliminate before comparing"), but a yes would not have ended the decision unless
+   acceptable outcomes are taken to tie (decision 6). It does not see "should I?" asking for a view (rule 2's business)
+   or "looks cannot be judged from names" (the picture rule's), and says nothing on either.
 10. **Verdict on ADR 0013's and ADR 0014's first revisit line: not met.** The tree does not ask the same questions in the
     same order on every reading, and it refuses a stop the model made. That is not a result in the tree's favour yet: it
     is one decision, replayed knowing the ending (see Evidence), and a first use may still show it adds nothing. Both
@@ -145,9 +146,9 @@ first, which Evidence counts as a limit.
 
 - **The rules of ADR 0014 cannot be run as written on this decision**: they leave open where an order comparison ranks,
   where an errand sits, and how cost and classes combine (d5 itself leaves that last to "the replay and use"). The
-  first is the largest: until Q6 every verdict is undetermined and the ranking has nothing to rank, and Q5 could have
-  ended the decision with no unknown to rank it by. Two tasks were added for these gaps (the order questions; the errand
-  and cost against classes).
+  first is the largest: until Q6 every verdict is undetermined and the ranking has nothing to rank (or until Q1, with
+  the ceiling), and an order question such as Q5 has no unknown to rank it by. Two tasks were added for these gaps
+  (the order questions; the errand and cost against classes).
 - The stop test is the part that earns its place: a stop the model made would have been refused by a check that is
   cheap to state ("is there an option at least as good as every other in every state?"). It needs the table, and a
   check on a table of three options and four unknowns is small.
@@ -169,6 +170,8 @@ first, which Evidence counts as a limit.
 - ADR 0014 d5 is amended (an errand slot, one reading of cost against classes): redo decisions 4 and 7 on this table.
 - A second decision is replayed, one whose options share unknowns: whether the ranking still ties.
 - The person ranks inside the acceptable tier (decision 1): the dominance of decision 8 and the standing sets change.
+- ADR 0014 d7 is amended to let acceptable outcomes tie with any outcome not yet placed (the ceiling): rerun the rows;
+  Q5 answered yes then ends the decision, and the post-mortem's ordering fault stands.
 - An errand is run with the person in a trial: whether it answers in time to matter, and what the skill does while it
   waits.
 
@@ -182,14 +185,15 @@ first, which Evidence counts as a limit.
   classes (options with the same outcome in every state are one) and the verdicts of ADR 0014 d3. It reproduced
   decision 3's table. **Two hand claims were wrong and the check corrected them:** the first count of classes counted
   options, not classes (B and C tie when both stay high), and Q6 was first taken to add nothing, when it is the step that
-  makes X and Y positive. **One check result was wrong and a hand argument corrected it:** the first version of the
-  Q5-yes counterfactual left swapped outcomes unranked against kept ones and printed "no stop"; with the two-tier
-  reading of decision 1 put in (nothing ranks above acceptable) it passes (B), which is decision 6's claim. That one
-  rests on the reading, so it is as strong as decision 1.
-- Counted by the script: at the start and after Q1 and Q5 every verdict is undetermined; after Q6, X and Y are positive
-  with 2 classes at worst and a mean of 1.5; with W settled yes, Z too, a three-way tie; Q5 first answered no changes no
-  verdict, and answered yes passes the stop (B); after Q6 with Y yes the stop passes (C); with Y no, A and B stand
-  and X, Z and W tie at 2 classes.
+  makes X and Y positive. **One result depends on an assumption and is reported both ways:** the Q5-yes counterfactual
+  prints "no stop" on d7 as written (a replacement not yet placed is not compared with keeping) and "stop (B)" with the
+  ceiling. A first draft of this ADR used the ceiling for that one case only, which would have made the table and
+  decision 1 disagree; the script now takes the ceiling as a switch for every row, off for the table.
+- Counted by the script, on d7 as written: at the start and after Q1 and Q5 every verdict is undetermined; after Q6, X
+  and Y are positive with 2 classes at worst and a mean of 1.5; with W settled yes, Z too, a three-way tie; Q5 first
+  answered no changes no verdict, and answered yes does not pass the stop; after Q6 with Y yes the stop passes (C); with
+  Y no, A and B stand and X, Z and W tie at 2 classes. With the ceiling on: X and Y are positive after Q1 and after Q5
+  (16 states) and Q5 first answered yes passes the stop (B); the rows with W settled, and both Y rows, do not change.
 - ADR 0013 (decisions 2 to 7) and ADR 0014 (decisions 1 to 7), and SKILL.md ("Choosing the next question", Stopping), read
   for the rules replayed.
 - Not done, and what limits the result: **one decision, one person, replayed once.** The unknowns X, Y and Z were drawn
