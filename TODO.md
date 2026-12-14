@@ -4,8 +4,6 @@ Project: Decide
 
 # Current
 
-- [-] tree: evaluate: where an order question such as 'is keeping the status quo acceptable?' ranks among the unknowns, since ADR 0014 d4 ranks only unknowns (ADR 0017)
-- [-] tree: evaluate: a place for an errand (a fact only the person can fetch, taking days) in ADR 0014 d5's cost order, and cost against classes when they disagree (ADR 0017)
 - [x] tree: is there mature software we can use as starting point?
 - [ ] tree: decide-tree: add a plain CLI (ADR 0003 contract, no screen) that reads the tree file and writes the stop test, each open unknown's verdict and the next one by ADR 0014's ranking, as JSON
 - [ ] skill: decide-together: get the person's order of the outcomes with the screens that exist, a missing comparison asked and never assumed (ADR 0014 decision 7)
@@ -17,12 +15,15 @@ Project: Decide
 - [ ] tui: bisect: --help (module docstring) says the screen cannot tell a yes after a no above it, which cannot occur: say what it cannot see (ADR 0009)
 - [x] skill: install: make skills/decide-together discoverable by Claude Code
 - [x] tree: file: decide the tree file's contents (unknowns and answers, outcome per option per state, the person's order of outcomes, what was asked), as an ADR
+- [x] tree: evaluate: where an order question such as 'is keeping the status quo acceptable?' ranks among the unknowns, since ADR 0014 d4 ranks only unknowns (ADR 0017)
+- [x] tree: evaluate: a place for an errand (a fact only the person can fetch, taking days) in ADR 0014 d5's cost order, and cost against classes when they disagree (ADR 0017)
 
 # Backlog
 
 - [ ] skill: install: put the screens on PATH (uv tool install) so decide-together runs from any project, not only a checkout
 - [ ] tree: file: add an optional cost on [[unknown]] (lookup ... errand) that breaks ties, amending ADR 0019 d10 (ADR 0021)
 - [ ] skill: decide-together: ask once whether to send an errand now and go on while it is out; the ranking replaces 'cheap filters first' (ADR 0020, ADR 0021)
+- [ ] tree: decide-tree: list the order questions (placement, pair) as candidates in the next-question ranking, one key with the unknowns (ADR 0020)
 
 # Mon 14 Dec 2026
 

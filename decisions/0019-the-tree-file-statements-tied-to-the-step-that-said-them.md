@@ -283,7 +283,8 @@ the first outline of ADR 0015 decision 3. With `q6`, the stop test passes and `h
   computed from the outcomes and the statements, not read from the file. Where that question ranks among the unknowns
   is ADR 0017's open gap and stays with its task (`tree: evaluate: where an order question ...`); so does the errand's
   place in the cost order (`tree: evaluate: a place for an errand ...`). An errand out is visible in the file (a step
-  with no reply `for` an open unknown), which is all this ADR gives them.
+  with no reply `for` an open unknown), which is all this ADR gives them. ADR 0020 and ADR 0021 (both proposed) took
+  those two tasks; ADR 0021 decision 5 would add an optional `cost` on `[[unknown]]`, which amends decision 10.
 - **The check found that the reading of the order matters, and the file does not settle it.** ADR 0017's rows come from
   reading pairs one at a time (decision 6). Read with a transitive closure, the same statements are a cycle from Q1 on:
   Q1's note puts the "looks wrong" outcomes in the not-acceptable tier, where they are tied, while the opening message
@@ -312,7 +313,8 @@ the first outline of ADR 0015 decision 3. With `q6`, the stop test passes and `h
 - **The person gives a point on a scale** (the threshold screen, ADR 0009: before the first point, between two, after the
   last): a `threshold` step holds the reply as text now; a field for the point, when an engine has to use it.
 - **An errand needs more than a step with no reply** (who, until when, a reminder): fields on the step, with the
-  errand's place in the cost order from its own task.
+  errand's place in the cost order from its own task (ADR 0021 proposes it: a `cost` on the unknown, no fields on the
+  step).
 - **A date** in a step, when a decision has to say how old a fact is.
 - **A veto that is no correction** ("keep the current one anyway", with no reason): today it is recorded as the
   comparison it implies, and a bare "keep it" has no row. A `keep` flag on an option if a use shows the person means it.

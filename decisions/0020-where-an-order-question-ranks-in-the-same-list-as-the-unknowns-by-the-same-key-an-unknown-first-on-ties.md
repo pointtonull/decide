@@ -37,11 +37,7 @@ unknowns when there are both.
 4. **ADR 0014 decision 3's three verdicts are read over any number of answers** (two for a placement, three for a
    pair), so an order question has a verdict like an unknown, printed beside its key. A question with the verdict zero
    is not asked.
-5. **The stop test is read over the options that stand.** An option that another is at least as good as in every state,
-   and better in one, is out of the test, since the person's order is taken as transitive. This is how the replay and the
-   simulation ran, and ADR 0014 decision 2's "every other" says no different when the statements are transitive; the
-   file does not close them (ADR 0019 decision 6), so the CLI task has to say which it implements.
-6. **This ADR does not choose between ADR 0017's two readings of d7.** Decisions 1 to 4 hold under both (Evidence).
+5. **This ADR does not choose between ADR 0017's two readings of d7.** Decisions 1 to 4 hold under both (Evidence).
 
 ## Alternatives
 
@@ -84,15 +80,19 @@ unknowns when there are both.
   ceiling, "keeping at today's bill is acceptable" is inert by classes, yet its answer yes would pass the stop test on
   its own. Q6 (would you still swap at the same bill) is inert after Q5 under both readings, so the rule ranks it last
   and asks the unknowns first; under the strict reading its placement part turns X and Y from undetermined (2 / 2.00) to
-  positive (2 / 1.50), which the next ranking shows and this one does not. On the trial this changes no order (X and Y are first either
-  way), and what it costs is not shown by one decision. `look2` and the stop-aware keys are the measured answers to
-  these two.
+  positive (2 / 1.50), which the next ranking shows and this one does not. On the trial this changes no order (X and Y
+  are first either way), and what it costs is not shown by one decision. `look2` and the stop-aware keys are the
+  measured answers to these two.
 - SKILL.md's "eliminate before comparing, cheap filters first" is not supported by the key under either reading
   (`orders_first` above). A skill task owns the edit; this ADR does not touch SKILL.md.
 - The CLI (`decide-tree`) generates the candidates and their hypothetical statements, evaluates each by the same
   functions as an unknown, and prints the key, the verdict and, for an order question, the standing options under each
   answer. At the sizes here (a few options, up to 16 states, about 12 candidates of 2 or 3 answers) this is small. The
   skill's questions in the chat are still one at a time (ADR 0003).
+- **An assumption of the evidence, not a decision: the stop test ran over the options that stand.** An option that
+  another is at least as good as in every state, and better in one, is out of the test. ADR 0014 decision 2 says "every
+  other" and ADR 0019 decision 6 closes nothing, so the two readings differ when a dominated option's comparison with the
+  winner was never made. The replay's rows are the same either way; the CLI task has to say which it implements.
 - The replay script behind this ADR reproduces ADR 0017's rows (differences: 0, both readings), so ADR 0017's table
   stands; what it adds are the order-question rows.
 - ADR 0014's Revisit when and ADR 0017's "redo decisions 4 and 7 on this table" get a pointer to this ADR and to ADR 0021.
@@ -135,6 +135,6 @@ unknowns when there are both.
 - **Not done, and what limits the result.** The simulation's order questions are pairs only, so it says nothing about
   placements, which fix many pairs with one answer; the replay has both and is one decision. The tables are random: the
   structure of a real decision, a person's order (uniform over labels here) and the cost per question (equal here,
-  ADR 0021 treats it) are not in them. The stop test ranges over the options that stand (decision 5). The distance
+  ADR 0021 treats it) are not in them. The stop test ranges over the options that stand (Consequences). The distance
   measure and `look2` were run on tables, not on a person. No screen was shown, no tree built and no order question
   was asked of a person.

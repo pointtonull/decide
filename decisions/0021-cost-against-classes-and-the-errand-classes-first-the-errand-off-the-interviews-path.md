@@ -95,14 +95,15 @@ that its cost is two things: effort off the screen, and time?
 ## Evidence
 
 - **Cost against classes, by simulation** (`errand_sim.py`, part A; with part B a few hundred lines, standard library
-  only, kept outside the repo; it imports the engine of ADR 0020's simulation). Random tables: 2 to 4 options, 2 or 3 unknowns of
-  2 or 3 answers, 4 to 7 outcome labels, a true weak order known to the person only, the skill knowing a share of the
+  only, kept outside the repo; it imports the engine of ADR 0020's simulation). Random tables: 2 to 4 options, 2 or 3
+  unknowns of 2 or 3 answers, 4 to 7 outcome labels, a true weak order known to the person only, the skill knowing a share of the
   pairs at the start (0, 0.3 or 0.6), 400 tables per share, seeds 2026 and 99. Each unknown has a cost rung of 1, 2 or 3 at
   random, independent of the table; an order question costs 3. Mean questions to the stop test, and the cost summed
   with rungs 1, 2, 3 and with 1, 3, 9; paired differences, `cost first - classes first`, with their standard errors.
   Questions: +0.05 to +0.33 in the six rows (standard errors 0.02 to 0.04). Cost with 1, 2, 3: -0.12 to +0.12 (0.06 to
   0.08), no difference. Cost with 1, 3, 9: -0.47 to -1.19 (0.17 to 0.24) on totals of 11.8 to 25. The first question differs
-  between the two rules in 49 to 168 of 400 tables (12% to 42%). `tol1` equals cost first except at one share (above). `ratio`: questions -0.05 to +0.07, cost -0.12 to -0.26 and -0.69 to -1.02. `random` asks 3.1 to 6.0.
+  between the two rules in 49 to 168 of 400 tables (12% to 42%). `tol1` equals cost first except at one share (above).
+  `ratio`: questions -0.05 to +0.07, cost -0.12 to -0.26 and -0.69 to -1.02. `random` asks 3.1 to 6.0.
 - **The errand, by simulation** (part B, same tables, each with at least one errand unknown, 40% of unknowns at random).
   A question in the chat takes 1 round; an errand takes L rounds, 3 or 6 (made up). Four rules, all using the key of d4 for
   the order: `inline` (ranked like any question, the interview waits), `last` (only when no other question is live, and
