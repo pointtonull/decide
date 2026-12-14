@@ -22,6 +22,7 @@ import argparse
 import sys
 from collections import Counter
 from dataclasses import dataclass, field
+from itertools import groupby
 
 from decide.common import EXIT_ANSWERED, EXIT_INPUT, Unusable
 from decide.tree import evaluate
@@ -35,6 +36,10 @@ MARKS = {  # the verdict of ADR 0014 decision 3, as a mark that fills in steps a
     "zero": ("○", "not worth asking"),
 }
 GAP = "no outcome yet (a gap)"
+
+
+def count(number, noun):
+    return f"{number} {noun}{'s' * (number != 1)}"
 
 
 @dataclass
@@ -111,6 +116,12 @@ class Reading:
         return f"{unknown.question} → {said}  ({self.said_by(unknown.id)})"
 
 
+def header(read, names):
+    """The decision, the options in the order the person gave them, and any the person dropped, with the step that did."""
+    lines = [read.tree.decision, "options: " + ", ".join(names)]
+    return lines + [f"dropped: {option.name} ({option.dropped})" for option in read.tree.options if option.dropped]
+
+
 # ---- the outline: where we stand ----
 
 
@@ -132,8 +143,7 @@ def verdict_line(names, ruled_out, standing, best):
 def outline(read, result):
     names = {option["id"]: option["name"] for option in result["options"]}
     ruled_out = {entry["option"] for entry in result["ruled_out"]}
-    lines = [result["decision"], "options: " + ", ".join(names.values())]
-    lines += [f"dropped: {option.name} ({option.dropped})" for option in read.tree.options if option.dropped]
+    lines = header(read, names.values())
     for entry in result["ruled_out"]:
         lines.append(f"ruled out: {entry['name']} ({names[entry['by']]} is never worse and sometimes better)")
 
@@ -143,22 +153,24 @@ def outline(read, result):
     if result["stop"]:
         lines += ["", "stop: no answer left would change the pick"]
 
-    unknowns = [candidate for candidate in result["candidates"] if candidate["kind"] == "unknown"]
-    others = len(result["candidates"]) - len(unknowns)
-    if unknowns:
+    if result["candidates"]:
         lines += ["", "open, none worth asking" if result["stop"] else "open, in the order they would be asked"]
-    for candidate in unknowns:
-        mark, words = MARKS[candidate["verdict"]]
-        errand = "  (errand out)" if candidate["errand_out"] else ""
-        lines.append(f"  {mark} {candidate['question']}  {words}{errand}")
-        answers = candidate["answers"]
-        for index, entry in enumerate(answers):
-            connector = "└─" if index == len(answers) - 1 else "├─"
-            says = verdict_line(names, ruled_out, entry["standing"], entry["best"])
-            lines.append(f"      {connector} {entry['answer']} → {says}")
-    if others:  # ADR 0020's placements and pairs rank with the unknowns; ADR 0015 draws unknowns only, so say they are there
-        said = f"{others} question{'s' * (others != 1)} about the order of the outcomes"
-        lines += [f"  also open: {said}"] if unknowns else ["", f"open: {said}"]
+    # ADR 0020's placements and pairs rank in the same list as the unknowns, and ADR 0015 draws unknowns only: a run of
+    # them is one line, without a mark, at the place where it falls in the ranking
+    for is_unknown, run in groupby(result["candidates"], key=lambda candidate: candidate["kind"] == "unknown"):
+        run = list(run)
+        if not is_unknown:
+            lines.append(f"  {count(len(run), 'question')} about the order of the outcomes")
+            continue
+        for candidate in run:
+            mark, words = MARKS[candidate["verdict"]]
+            errand = "  (errand out)" if candidate["errand_out"] else ""
+            lines.append(f"  {mark} {candidate['question']}  {words}{errand}")
+            answers = candidate["answers"]
+            for index, entry in enumerate(answers):
+                connector = "└─" if index == len(answers) - 1 else "├─"
+                says = verdict_line(names, ruled_out, entry["standing"], entry["best"])
+                lines.append(f"      {connector} {entry['answer']} → {says}")
 
     checks = []
     if result["gaps"]["count"]:
@@ -181,7 +193,9 @@ def grow(read, cells, fixed):
     live = [
         cell
         for cell in cells
-        if all(answer in read.possible[name] and fixed.get(name, answer) == answer for name, answer in cell.when.items())
+        if all(
+            answer in read.possible[name] and fixed.get(name, answer) == answer for name, answer in cell.when.items()
+        )
     ]
     if not live:
         return Leaf(None)
@@ -259,7 +273,7 @@ def part_lines(read, part):
 
 
 def outcomes(read, only):
-    header = [read.tree.decision, "options: " + ", ".join(option.name for option in options_in_play(read)), ""]
+    top = [*header(read, (option.name for option in options_in_play(read))), ""]
     parts = {option.id: option.name for option in options_in_play(read)} | {
         unknown.id: unknown.question for unknown in read.tree.unknowns
     }
@@ -269,11 +283,11 @@ def outcomes(read, only):
         )
     lines = part_lines(read, only)
     if only is not None:
-        return [*header, f"the outcomes, cut to the part under: {parts[only]}", *lines]
+        return [*top, f"the outcomes, cut to the part under: {parts[only]}", *lines]
     if len(lines) <= LIMIT:
-        return [*header, "the outcomes", *lines]
-    pick = [f"  --only {name}: {words} ({len(part_lines(read, name))} lines)" for name, words in parts.items()]
-    return [*header, f"the outcomes: {len(lines)} lines, too long to draw at once. Draw one part", *pick]
+        return [*top, "the outcomes", *lines]
+    pick = [f"  --only {name}: {words} ({count(len(part_lines(read, name)), 'line')})" for name, words in parts.items()]
+    return [*top, f"the outcomes: {len(lines)} lines, too long to draw at once. Draw one part", *pick]
 
 
 # ---- the command ----

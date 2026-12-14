@@ -39,8 +39,8 @@ HEADER = "Repaint the room: do it myself or hire a painter?\noptions: do it myse
 
 
 def test_the_outline_after_one_answer_is_adr_0015s_first_example():
-    """The file cut after the weekend fact (q4), before the errand: the example of ADR 0015, plus the one line that
-    says the order questions of ADR 0020 are open too (ADR 0023)."""
+    """The file cut after the weekend fact (q4), before the errand: the example of ADR 0015, plus the one line, at the
+    place the ranking puts them, for the order questions of ADR 0020 (ADR 0023 decision 4)."""
     assert outline(painters(110)) == (
         HEADER
         + """
@@ -51,10 +51,10 @@ open, in the order they would be asked
   ● is the painter's quote within budget?  worth asking
       ├─ within → best: hire a painter
       └─ over → best: do it myself
+  4 questions about the order of the outcomes
   ○ does the landlord allow a new colour?  not worth asking
       ├─ yes → not settled: do it myself, hire a painter
-      └─ no → tied: do it myself, hire a painter
-  also open: 4 questions about the order of the outcomes"""
+      └─ no → tied: do it myself, hire a painter"""
     )
 
 
@@ -87,17 +87,30 @@ def test_the_outline_with_nothing_answered_has_the_mixed_marks_and_no_answered_s
         "  ◐ is the weekend free to paint?  the order does not say",
         "      ├─ free → not settled: do it myself, hire a painter",
         "      └─ busy → best: hire a painter",
+        "  4 questions about the order of the outcomes",
         "  ○ does the landlord allow a new colour?  not worth asking",
         "      ├─ yes → not settled: do it myself, hire a painter",
         "      └─ no → tied: do it myself, hire a painter",
-        "  also open: 4 questions about the order of the outcomes",
     ]
 
 
-def test_an_errand_that_is_out_is_said_on_its_line_and_the_order_of_asking_is_kept():
-    text = outline(painters(115))
-    assert "  ● is the painter's quote within budget?  worth asking  (errand out)" in lines(text)
-    assert text.index("quote within budget") < text.index("landlord")  # still first: it is the ranking, not the next
+def test_an_errand_that_is_out_is_said_on_its_line_and_the_order_questions_come_where_the_ranking_puts_them():
+    """At 115 lines the quote is an errand out, so the question next is one of the order questions (ADR 0022
+    Consequences): it must show in the drawing, above the unknown that is not worth asking."""
+    drawn = lines(outline(painters(115)))
+    assert "  ● is the painter's quote within budget?  worth asking  (errand out)" in drawn
+    quote = drawn.index("  ● is the painter's quote within budget?  worth asking  (errand out)")
+    order = drawn.index("  4 questions about the order of the outcomes")
+    landlord = drawn.index("  ○ does the landlord allow a new colour?  not worth asking")
+    assert quote < order < landlord
+
+
+def test_a_run_of_order_questions_between_unknowns_is_one_line_where_the_run_falls():
+    drawn = lines(outline(painters(98)))
+    assert drawn.count("  4 questions about the order of the outcomes") == 1
+    assert drawn.index("  ◐ is the weekend free to paint?  the order does not say") < drawn.index(
+        "  4 questions about the order of the outcomes"
+    )
 
 
 def test_every_mark_is_followed_by_its_words():
@@ -139,9 +152,13 @@ def test_an_answer_ruled_out_without_settling_the_unknown_is_drawn_as_a_not():
 def test_three_options_none_of_them_best_are_not_settled_together():
     cells = [("a", {"w": "y"}, "o1"), ("a", {"w": "n"}, "o4"), ("b", {"w": "y"}, "o4"), ("b", {"w": "n"}, "o1")]
     cells += [("c", {"w": "y"}, "o2"), ("c", {"w": "n"}, "o3")]
-    text = make("abc", {"u": {}, "w": {}}, ["o1", "o2", "o3", "o4"], cells, orders=[("better", ["o1", "o2", "o3", "o4"])])
+    text = make(
+        "abc", {"u": {}, "w": {}}, ["o1", "o2", "o3", "o4"], cells, orders=[("better", ["o1", "o2", "o3", "o4"])]
+    )
     drawn = outline(text)
-    assert "      ├─ y → not settled: option a, option b, option c" in drawn  # under the answers of u, which change nothing
+    assert (
+        "      ├─ y → not settled: option a, option b, option c" in drawn
+    )  # under the answers of u, which change nothing
     assert "  ○ is u?  not worth asking" in drawn and "  ● is w?  worth asking" in drawn
 
 
@@ -149,6 +166,25 @@ def test_a_dropped_option_is_named_with_the_step_that_dropped_it_and_is_not_in_t
     cells = [("a", {"u": "y"}, "o1"), ("a", {"u": "n"}, "o2"), ("b", {"u": "y"}, "o2"), ("b", {"u": "n"}, "o1")]
     text = make("abc", {"u": {}}, ["o1", "o2"], cells, orders=[("better", ["o1", "o2"])], dropped=("c",))
     assert lines(outline(text))[1:3] == ["options: option a, option b", "dropped: option c (q3)"]
+
+
+def test_the_outcomes_header_names_a_dropped_option_too_and_draws_no_tree_for_it():
+    cells = [("a", {"u": "y"}, "o1"), ("a", {"u": "n"}, "o2"), ("b", {"u": "y"}, "o2"), ("b", {"u": "n"}, "o1")]
+    text = make("abc", {"u": {}}, ["o1", "o2"], cells, orders=[("better", ["o1", "o2"])], dropped=("c",))
+    drawn = lines(outcomes(text))
+    assert drawn[1:3] == ["options: option a, option b", "dropped: option c (q3)"]
+    assert "option c" not in drawn[3:]
+
+
+def test_an_unknown_the_facts_only_narrow_is_answered_and_still_open():
+    cells = [("a", {"u": "x"}, "o1"), ("a", {"u": "y"}, "o2"), ("a", {"u": "z"}, "o2")]
+    cells += [("b", {"u": "x"}, "o2"), ("b", {"u": "y"}, "o1"), ("b", {"u": "z"}, "o2")]
+    text = make("ab", {"u": {"answers": ("x", "y", "z")}}, ["o1", "o2"], cells, orders=[("better", ["o1", "o2"])])
+    drawn = lines(outline(text + '\n[[fact]]\nunknown = "u"\nnot = "z"\nby = "q2"\n'))
+    assert "  ■ is u? → not z  (you)" in drawn  # answered: something was said about it
+    assert "  ● is u?  worth asking" in drawn  # and open: two answers are left
+    assert "      ├─ x → best: option a" in drawn  # the answer ruled out is not drawn under it
+    assert not any(line.startswith("      └─ z") for line in drawn)
 
 
 def test_a_gap_and_a_contradiction_are_each_a_check_line():
@@ -160,17 +196,34 @@ def test_a_gap_and_a_contradiction_are_each_a_check_line():
     assert not any(line.startswith("check:") for line in lines(outline(painters(110))))
 
 
+@pytest.mark.parametrize(
+    ("orders", "outcomes_named", "check"),
+    [
+        ([("better", ["o1", "o2"]), ("better", ["o2", "o3"]), ("better", ["o3", "o1"])], "o1, o2, o3", "cycle"),
+        ([("acceptable", ["o1"]), ("not_acceptable", ["o1"])], "o1", "placed both ways"),
+    ],
+)
+def test_what_the_person_said_that_cannot_all_hold_is_a_check_line_in_their_words(orders, outcomes_named, check):
+    cells = [("a", {}, "o1"), ("b", {}, "o2")]
+    drawn = lines(outline(make("ab", {}, ["o1", "o2", "o3"], cells, orders=orders)))
+    assert f"check: {check}: {', '.join(repr(name) for name in outcomes_named.split(', '))}" in drawn
+
+
 def test_when_only_order_questions_are_open_they_are_one_line_under_open():
     cells = [("a", {}, "o1"), ("b", {}, "o2")]
     nothing_said = lines(outline(make("ab", {}, ["o1", "o2"], cells)))
-    assert nothing_said[-2:] == ["", "open: 3 questions about the order of the outcomes"]  # two placements, one pair
+    assert nothing_said[-2:] == [
+        "open, in the order they would be asked",
+        "  3 questions about the order of the outcomes",  # two placements, one pair
+    ]
     said_both_ways = [("acceptable", ["o1", "o2"]), ("better", ["o1", "o2"]), ("better", ["o2", "o1"])]
     one_pair = lines(outline(make("ab", {}, ["o1", "o2"], cells, orders=said_both_ways)))
     assert one_pair[-4:] == [
-        "check: statements disagree: 'o1', 'o2'",
+        "open, in the order they would be asked",
+        "  1 question about the order of the outcomes",
         "",
-        "open: 1 question about the order of the outcomes",
-    ][-4:] or one_pair[-3:] == ["open: 1 question about the order of the outcomes", "", "check: statements disagree: 'o1', 'o2'"]
+        "check: statements disagree: 'o1', 'o2'",
+    ]
 
 
 @pytest.mark.parametrize(
@@ -221,8 +274,8 @@ hire a painter
 
 def test_an_answered_unknown_has_the_one_branch_given_marked_with_who_said_it():
     text = outcomes(painters(127) + LOOKUP_FACT)
-    assert "   ├─ yes  (lease.pdf, clause 7)  note: the lease asks for written consent (q3)" in lines(text)
-    assert "      └─ free  (you) → painted by me" in text
+    assert "   └─ yes  (lease.pdf, clause 7)  note: the lease asks for written consent (q3)" in lines(text)
+    assert "         └─ free  (you) → painted by me" in lines(text)  # one answer left, so one branch
     assert "busy" not in text and "over" not in text  # the answers the facts ruled out are not drawn
     assert "verdict" not in text and not any(mark in text for mark in "●◐○")  # it shows no verdict
 
@@ -260,14 +313,16 @@ def test_a_tree_past_the_limit_is_not_drawn_and_names_the_parts_to_draw_instead(
     drawn = lines(outcomes(big()))
     assert len(drawn) < LIMIT  # nothing of the tree itself
     assert any("too long to draw at once" in line for line in drawn)
-    assert "  --only a: option a (46 lines)" in drawn and "  --only b: option b (1 lines)" in drawn
+    assert "  --only a: option a (46 lines)" in drawn and "  --only b: option b (1 line)" in drawn
     assert any(line.startswith("  --only u0: is u0? (") for line in drawn)
 
 
 def test_a_part_of_a_long_tree_is_drawn_and_says_which():
     under_option = lines(outcomes(big(), "a"))
     assert "the outcomes, cut to the part under: option a" in under_option
-    assert under_option.count("option a") == 2 and "option b" not in under_option[3:]  # the cut line and the root
+    assert (
+        under_option[4] == "option a" and "option b" not in under_option[3:]
+    )  # the root, and nothing of the other option
     under_unknown = lines(outcomes(big(), "u0"))
     assert "the outcomes, cut to the part under: is u0?" in under_unknown
     assert under_unknown[4:7] == ["is u0?", "├─ y", "│  ├─ option a"]

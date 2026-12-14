@@ -31,6 +31,14 @@ the interview can stop, each open question's verdict and the next one to ask (`d
 uv run decide-tree tests/data/painters.toml   # or a tree file on stdin; --output result.json to write a file
 ```
 
+`decide-graph` draws the same file as text for the person (`decisions/0015-*.md`, `0023`): where things stand, or with
+`--view outcomes` the tree the verdicts rest on (`--only ID` draws one option or unknown when it is too long):
+
+```sh
+uv run decide-graph tests/data/painters.toml
+uv run decide-graph tests/data/painters.toml --view outcomes
+```
+
 The scale for `--mode threshold` runs from where the answer is yes (the first line) to where it is no (the last). The
 result is a JSON file; exit code 0 means answered, 1 cancelled (nothing written). See `decisions/0003-*.md`,
 `decisions/0006-*.md`, `decisions/0008-*.md` and `decisions/0009-*.md`.
