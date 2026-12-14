@@ -4,9 +4,9 @@ Project: Decide
 
 # Current
 
+- [-] tree: evaluate: where an order question such as 'is keeping the status quo acceptable?' ranks among the unknowns, since ADR 0014 d4 ranks only unknowns (ADR 0017)
+- [-] tree: evaluate: a place for an errand (a fact only the person can fetch, taking days) in ADR 0014 d5's cost order, and cost against classes when they disagree (ADR 0017)
 - [x] tree: is there mature software we can use as starting point?
-- [ ] tree: evaluate: where an order question such as 'is keeping the status quo acceptable?' ranks among the unknowns, since ADR 0014 d4 ranks only unknowns (ADR 0017)
-- [ ] tree: evaluate: a place for an errand (a fact only the person can fetch, taking days) in ADR 0014 d5's cost order, and cost against classes when they disagree (ADR 0017)
 - [ ] tree: decide-tree: add a plain CLI (ADR 0003 contract, no screen) that reads the tree file and writes the stop test, each open unknown's verdict and the next one by ADR 0014's ranking, as JSON
 - [ ] skill: decide-together: get the person's order of the outcomes with the screens that exist, a missing comparison asked and never assumed (ADR 0014 decision 7)
 - [ ] skill: decide-together: keep the tree file each turn, run decide-tree for the next question, say why it is next or skipped (ADR 0014 decision 8)
