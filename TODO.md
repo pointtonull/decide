@@ -4,7 +4,7 @@ Project: Decide
 
 # Current
 
-- [ ] tree: graph: draw the tree and each open unknown's verdict for the person, in the format the graphs ADR picks
+- [-] tree: graph: draw the tree and each open unknown's verdict for the person, in the format the graphs ADR picks
 - [ ] skill: decide-together: record the trial's own findings in an ADR (no rule for a private decision, 'give me options', 'should I?' as a request for a view, the 10-minute Bash cap on a screen)
 - [ ] skill: decide-together: say the person can edit the question and options with [e], so an answer may be one the skill never sent
 - [ ] tree: try: use it on one real decision and record how it went in an ADR
