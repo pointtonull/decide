@@ -152,7 +152,9 @@ among the questions that can matter.
 - The replay, or a first use, shows decision 4's order asks the same questions in the same order the model chose
   unaided: VOI adds nothing, keep the skill as it is. (The replay was done by hand in ADR 0017: it refuses the stop the
   model made, ranks the quote first only if classes beat cost in decision 5, and shows decisions 4 and 7 rank no order
-  question while decision 5 has no place for an errand. One decision, so this stays open for a first use.)
+  question while decision 5 has no place for an errand. One decision, so this stays open for a first use. ADR 0020
+  proposes where an order question ranks, and ADR 0021 proposes classes before cost and a place for the errand,
+  reversing the second sentence of decision 5; neither is accepted yet.)
 - A cheaper question is passed over for a dearer one and the person finds it did not pay (or the reverse): the cost rule
   of decision 5 needs a value/cost trade, which may need the person's own numbers.
 - A person gives probabilities or payoffs of their own: carry them as theirs and show an EVPI beside the ordinal

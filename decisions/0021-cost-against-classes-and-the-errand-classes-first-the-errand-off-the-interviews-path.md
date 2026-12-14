@@ -26,9 +26,9 @@ that its cost is two things: effort off the screen, and time?
 1. **Classes first, cost on ties.** The next question is the one with the key of ADR 0014 d4 (fewest classes in the worst
    answer, then the lowest mean). Ties go to the cheaper rung, then to an unknown before an order question (ADR 0020).
    This reverses the second sentence of d5 for the pick, and keeps its last clause: **the skill says which cheaper
-   question it passed over**, so the person can redirect. It is the one rule that uses only the order (no numbers) and
-   asks the fewest questions. It is not shown to be cheaper for the person: see Evidence, where that depends on
-   weights nobody has.
+   question it passed over**, so the person can redirect. Of the rules compared here that use only the order (no
+   numbers) it asks the fewest questions (cost first and `tol1` ask more). It is not shown to be cheaper for the
+   person: see Evidence, where that depends on weights nobody has.
 2. **An errand takes the dearest rung**, after a ranking, in d5's list (look-up, yes/no, choice, threshold run, ranking,
    errand). The rung is its effort: the person leaves the chat to fetch something. It only matters on ties.
 3. **An errand's time is not a rung: an errand that is out does not block the interview.** When it is sent, the file
@@ -49,13 +49,16 @@ that its cost is two things: effort off the screen, and time?
 - **Cost first (d5's second sentence).** Asks more questions (+0.05 to +0.33 over classes first, 2 to 8 standard
   errors), is no different on a linear cost of 1, 2, 3 per rung, and is cheaper by 2% to 9% only when a choice costs nine
   look-ups. Not adopted: whether rungs are that steep is the person's, and the order cannot say.
-- **Cost first among questions within one class of the best (`tol1`).** Equal to cost first to two decimals in every row
-  but one. A third rule for no gain: dropped.
-- **Classes removed per rung of cost (`ratio`).** Best or tied on cost under both weightings, and level on questions. It
-  does arithmetic on a rung and subtracts classes: the value/cost ratio ADR 0014 d1 and d5 refuse. It would amend
-  them; it is where to go if a person gives numbers (Revisit when).
+- **Cost first among questions within one class of the best (`tol1`).** Equal to cost first to two decimals at every
+  share but one (60% known, seed 2026: questions +0.26 against +0.27, steep cost -1.13 against -1.19). A third rule for
+  no gain: dropped.
+- **Classes removed per rung of cost (`ratio`).** Better than classes first on cost under both weightings (0.12 to 0.26
+  on 1, 2, 3; 0.69 to 1.02 on 1, 3, 9) and level on questions (-0.05 to +0.07); cost first is ahead of it by about 0.2 on
+  1, 3, 9 at 60% known. It does arithmetic on a rung and subtracts classes: the value/cost ratio ADR 0014 d5 refuses
+  (d1 refuses the number it would need). It would amend them; it is where to go if a person gives numbers (Revisit
+  when).
 - **An errand ranked like any question, the interview waiting for it (today's behaviour).** The slowest by far, and it
-  sends as many errands as sending it now does. Not adopted.
+  sends about as many errands as sending it now does. Not adopted.
 - **Send every live errand at once.** Fastest, and the most errands sent and wasted (up to 1.0 wasted per table). The skill
   would send effort the person was not asked about, for questions that rank low. Not offered.
 - **Put an errand first, as the cheap reversible step.** The post-mortem named it; the key already puts Y ahead of W and Z
@@ -65,16 +68,18 @@ that its cost is two things: effort off the screen, and time?
 ## Consequences
 
 - On the trial's table (ADR 0017), by this decision: the order after Q1, Q5 and Q6 is X, Y, W, Z, and at the start X, Y,
-  Z; once W is settled, X, Z, Y (Y ties with X and Z at 2 classes and has the dearest rung). Cost first gives X, W, Z, Y
-  at every step but the last. **The model asked W's question before the quote; this asks the quote's after the look-up
-  X, and, if the person says "now", asks W and Z while it is out.** What the trial's person would have answered to
-  "send it now?" is not known.
+  Z; once W is settled, X, Z, Y (the three tie at 2 classes and Y has the dearest rung). Cost first gives X, W, Z, Y
+  once W is drawn, and X, Z, Y before and after. **The model asked about the replacement (Q1 to Q3) before the quote; this
+  asks for the quote after the look-up X and, if the person says "now", asks W and Z while it is out.** What the trial's
+  person would have answered to "send it now?" is not known. ADR 0017 found no conflict at the start (W not drawn); with
+  the errand on the dearest rung there is one there too, between Y (2 classes) and Z (3 classes, a pick): classes first
+  asks Y before Z, cost first the reverse.
 - The skill's rules in SKILL.md ("take the one the person answers most cheaply"; "eliminate before comparing, cheap
   filters first") give way to the ranking, with the cost as the tie-break. A skill task owns that edit, not this ADR.
 - The CLI (`decide-tree`) needs the `cost` field to rank ties, and prints for each unknown its key and whether it is an
   errand. The question to the person about sending it is the skill's, not the CLI's: the CLI stays a plain reader.
-- A wasted errand is real effort. Decision 4 puts the first spend on the person's yes, but not the later ones: an errand
-  sent "now" can still turn out unneeded when a chat answer makes it zero, and the skill says so when it happens.
+- A wasted errand is real effort. The person's "now" covers sending, not that it pays: an errand sent that way can turn
+  out unneeded when a chat answer makes it zero, and the skill says so when it happens.
 - The result does not depend on the tree being right about which unknowns are errands: a wrong `cost` only changes ties.
 
 ## Revisit when
@@ -89,16 +94,15 @@ that its cost is two things: effort off the screen, and time?
 
 ## Evidence
 
-- **Cost against classes, by simulation** (`errand_sim.py`, part A; about 270 lines with part B, standard library only,
-  kept outside the repo; it imports the engine of ADR 0020's simulation). Random tables: 2 to 4 options, 2 or 3 unknowns of
+- **Cost against classes, by simulation** (`errand_sim.py`, part A; with part B a few hundred lines, standard library
+  only, kept outside the repo; it imports the engine of ADR 0020's simulation). Random tables: 2 to 4 options, 2 or 3 unknowns of
   2 or 3 answers, 4 to 7 outcome labels, a true weak order known to the person only, the skill knowing a share of the
   pairs at the start (0, 0.3 or 0.6), 400 tables per share, seeds 2026 and 99. Each unknown has a cost rung of 1, 2 or 3 at
   random, independent of the table; an order question costs 3. Mean questions to the stop test, and the cost summed
   with rungs 1, 2, 3 and with 1, 3, 9; paired differences, `cost first - classes first`, with their standard errors.
   Questions: +0.05 to +0.33 in the six rows (standard errors 0.02 to 0.04). Cost with 1, 2, 3: -0.12 to +0.12 (0.06 to
   0.08), no difference. Cost with 1, 3, 9: -0.47 to -1.19 (0.17 to 0.24) on totals of 11.8 to 25. The first question differs
-  between the two rules in 49 to 168 of 400 tables (12% to 42%). `tol1` equals cost first except in one row (-1.13 against
-  -1.19). `ratio`: questions -0.05 to +0.07, cost -0.12 to -0.26 and -0.69 to -1.02. `random` asks 3.1 to 6.0.
+  between the two rules in 49 to 168 of 400 tables (12% to 42%). `tol1` equals cost first except at one share (above). `ratio`: questions -0.05 to +0.07, cost -0.12 to -0.26 and -0.69 to -1.02. `random` asks 3.1 to 6.0.
 - **The errand, by simulation** (part B, same tables, each with at least one errand unknown, 40% of unknowns at random).
   A question in the chat takes 1 round; an errand takes L rounds, 3 or 6 (made up). Four rules, all using the key of d4 for
   the order: `inline` (ranked like any question, the interview waits), `last` (only when no other question is live, and
@@ -106,9 +110,9 @@ that its cost is two things: effort off the screen, and time?
   (every live errand sent at once). "Wasted" is an errand sent whose answer the stop test did not need: it had not come back
   when the test passed, or the test passes without it. Rounds to the stop test, per table, over both seeds and the three
   shares: `inline` 3.5 to 6.1 (L = 3) and 5.4 to 9.3 (L = 6). Against it, `last`: rounds -0.14 to -0.53 and -1.2 to -3.0,
-  errands sent -0.34 to -0.83, wasted 0.00 to 0.01 (`inline` 0.03 to 0.06), and 0.8 to 2.0 more questions in the chat.
+  errands sent -0.34 to -0.83, wasted 0.00 to 0.01 (`inline` 0.03 to 0.05), and 0.8 to 2.0 more questions in the chat.
   `launch_top`: rounds -1.0 to -2.3 and -2.1 to -4.5, errands sent +0.07 to +0.12, wasted 0.33 to 0.43 per table at L =
-  3 and 0.47 to 0.82 at L = 6. `launch_live`: rounds a little less again, errands sent +0.2 to +0.6, wasted up to 1.0.
+  3 and 0.47 to 0.80 at L = 6. `launch_live`: rounds a little less again, errands sent +0.2 to +0.64, wasted up to 1.0.
   An errand was first by the key with a chat question still live in 224 to 356 of 400 tables (0.7 to 1.2 times per table),
   so decision 4's question comes up in most decisions that have an errand. Both gaps grow with L: the rounds saved and
   the errands wasted. A real errand takes days against a chat turn of minutes, so L = 3 or 6 understates it.

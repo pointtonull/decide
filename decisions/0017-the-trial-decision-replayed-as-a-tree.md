@@ -168,6 +168,8 @@ first, which Evidence counts as a limit.
 - The first use of the tree (the implement task) asks the same questions in the same order as the model unaided: ADR 0013's
   and ADR 0014's line is met after all, and the skill should go on without one.
 - ADR 0014 d5 is amended (an errand slot, one reading of cost against classes): redo decisions 4 and 7 on this table.
+  ADR 0021 proposes that amendment and ADR 0020 the rank of the order questions (decision 6); both redo these rows, and
+  neither is accepted yet.
 - A second decision is replayed, one whose options share unknowns: whether the ranking still ties.
 - The person ranks inside the acceptable tier (decision 1): the dominance of decision 8 and the standing sets change.
 - ADR 0014 d7 is amended to let acceptable outcomes tie with any outcome not yet placed (the ceiling): rerun the rows;

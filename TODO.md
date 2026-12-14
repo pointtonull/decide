@@ -21,6 +21,8 @@ Project: Decide
 # Backlog
 
 - [ ] skill: install: put the screens on PATH (uv tool install) so decide-together runs from any project, not only a checkout
+- [ ] tree: file: add an optional cost on [[unknown]] (lookup ... errand) that breaks ties, amending ADR 0019 d10 (ADR 0021)
+- [ ] skill: decide-together: ask once whether to send an errand now and go on while it is out; the ranking replaces 'cheap filters first' (ADR 0020, ADR 0021)
 
 # Mon 14 Dec 2026
 
