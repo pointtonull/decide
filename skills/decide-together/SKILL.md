@@ -278,10 +278,8 @@ log's folder):
 2. **Run `decide-tree FILE`.**
 3. **Read it.** `stop` true: see Stopping. `contradictions` lists what the person said that cannot all hold: ask again,
    the question is among `candidates`. `next` is the question to ask, and its entry in `candidates` has the `answers`,
-   with who would be `best` and who would be `standing` under each. A question is **inert** when every one of its
-   answers leaves the same `standing`: it moves nothing yet, so it is not asked while an errand is out or unsent, since
-   the errand's answer may be what gives it a use. `next` null, or inert, with `waiting` set: say what you wait for and
-   end the reply with no question; an errand out is not a stop. `next` null, `waiting` empty and `stop` false:
+   with who would be `best` and who would be `standing` under each. `next` null with `waiting` set: say what you wait for
+   and end the reply with no question; an errand out is not a stop. `next` null, `waiting` empty and `stop` false:
    something is missing (look at `gaps` and `contradictions`); with nothing there, say you have no question the tree
    ranks and ask in chat what is missing.
 4. **Say why, then ask `next`.** Why is the second line between questions: for each answer, in rule 2's order, who would
@@ -289,8 +287,9 @@ log's folder):
    options still stand; if it is busy, hiring is best."). Add, each time it happens, what the ranking passed over:
    `passed_over` names cheaper questions it went before ("I am asking X before Y, though Y is quicker to answer,
    because X narrows the options more; say so if you want Y first"), and a candidate whose `verdict` is `zero` is not
-   asked ("the landlord's answer moves nothing: both options end the same"). An inert `next` with no errand out or
-   unsent is the only way on: ask it, and say it moves nothing yet, so the person can call it noise. Ask an
+   asked ("the landlord's answer moves nothing: both options end the same"). When every answer to `next` leaves the same
+   `standing`, it moves nothing yet and the ranking put it last: it is still asked, an errand out or not, because the
+   person's order is what the answers will be read against; say so, so the person can call it noise. Ask an
    unknown on the screen its `cost` names (`decide-yesno` for a yes/no, `decide-choose` for a pick of its answers) and
    write the answer as the file spells it ("yes" to the weekend is `free`). A "depends" gives no fact: a step with its
    `note`. A `next` whose `cost` is `lookup` is yours to look up: append the step and the fact, and run again.
@@ -315,8 +314,7 @@ person to rank everything first (most of it moves nothing). With the screens abo
 interview.
 
 - **Ask once whether to send it now.** When an errand not yet sent is `next`, or has the same `key` as `next`, and some
-  other question that is neither an errand nor inert is still ranked (with none, there is nothing to go on with, so
-  request it), that turn's one question is on `decide-yesno`: "Send <what to
+  other question that is not an errand is still ranked, that turn's one question is on `decide-yesno`: "Send <what to
   fetch> now, and go on with the other questions meanwhile?", with the context "Sent now, it may turn out unneeded if
   the other answers settle the choice. Asked after, the choice waits for it." Append it as a step (`how = "yesno"`, the
   answer as `reply`, no `for`: a reply that names the unknown would read as its answer). Yes: send it. No, depends or a
@@ -324,9 +322,9 @@ interview.
 - **Send it** as a request, not a question: what to fetch and from whom. Append a step with no `reply`, `for` its
   unknown. `decide-tree` then lists it in `waiting` and skips it as `next`: ask the best other question in the same
   reply, which still ends with one question.
-- **Ask the rest first**: take the first candidate by `rank` that is not an errand and not inert, since the tree does
-  not know the answer and keeps returning the errand. When none is left, the errand is the next question: request it,
-  and wait; the inert questions are not asked first, they would be the cheap filters again.
+- **Ask the rest first**: take the first candidate by `rank` that is not an errand, since the tree does not know the
+  answer and keeps returning the errand. When none is left, the errand is the next question: request it, and wait.
+  The person can say "send it" at any turn; when what is left moves nothing yet, the second line says so.
 - **When it comes back**, append its step and fact and run again. If `stop` is true while one is out, say it was not
   needed ("the answers so far settle it"); `waiting` is empty then, so go by the step you wrote.
 

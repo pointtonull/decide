@@ -332,7 +332,7 @@ by = "q4"
 
 
 def test_after_the_weekend_only_inert_questions_are_left_besides_the_errand():
-    # the text says: not asked while an errand is unsent, so "ask the rest first" ends in the errand's request
+    # ADR 0022's consequence: the errand alone moves who stands, so "ask the rest first" goes down the inert ones
     result = evaluate(load(UNSENT + WEEKEND_FREE))
     others = [c for c in result["candidates"] if c["rank"] is not None and not c["errand"]]
     assert others and all(inert(c) for c in others)
@@ -341,7 +341,7 @@ def test_after_the_weekend_only_inert_questions_are_left_besides_the_errand():
     assert result["next"]["id"] == "quote"  # the errand, unsent, is what the tree keeps returning
 
 
-def test_an_inert_next_is_what_the_text_says_not_to_ask_while_the_errand_is_out():
+def test_with_the_errand_out_next_is_an_inert_question_ranked_last_and_the_text_asks_it_all_the_same():
     result = read(WEEKEND_FREE)
     assert result["waiting"] == ["quote"]
     assert inert(by_id(result)[result["next"]["id"]])
@@ -371,3 +371,16 @@ reply = "yes"
 for = ["quote"]
 """
     assert evaluate(load(UNSENT + late))["waiting"] == []
+
+
+def test_with_no_order_at_all_every_question_is_inert_and_the_errand_ties_the_weekend():
+    # the first turn of most decisions: nothing the person said about the outcomes, so no fact can move who stands.
+    # A smoke run on a text that held inert questions back asked nothing and sent the errand unasked here.
+    no_order = re.sub(r"\[\[order\]\].*?by = \"q2\"\n", "", UNSENT, flags=re.S)
+    assert "[[order]]" not in no_order
+    result = evaluate(load(no_order))
+    ranked = [c for c in result["candidates"] if c["rank"] is not None]
+    assert ranked and all(inert(c) for c in ranked)
+    assert result["next"]["id"] == "weekend"
+    quote, weekend = by_id(result)["quote"], by_id(result)["weekend"]
+    assert quote["errand"] and not quote["errand_out"] and quote["key"] == weekend["key"]
