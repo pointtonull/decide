@@ -44,8 +44,8 @@ follows meant settling what the slogans left open:
 
 1. **The skill is `skills/decide-together/SKILL.md`**, about 100 lines and 6.6 KB (ADR 0001 faulted a 75 KB prompt);
    120 lines and 7.7 KB after the halving mode of bisect was added, 141 lines and 10.3 KB after its threshold mode
-   (both 2026-12-13), 148 lines and 11.0 KB after the opener (decision 12), 180 lines and 13.7 KB after the pictures (decision 13), 353 lines and 24.3 KB after the tree file (decisions 15 to 17;
-   the new section is 9.7 KB, 2.3 KB of it the example). How it gets installed: decision 14.
+   (both 2026-12-13), 148 lines and 11.0 KB after the opener (decision 12), 180 lines and 13.7 KB after the pictures (decision 13), 355 lines and 24.6 KB after the tree file (decisions 15 to 17;
+   the new section is 9.9 KB, 2.3 KB of it the example). How it gets installed: decision 14.
 2. **Four rules hold always**: one question per turn, with the question last in the reply; no recommendation until
    asked; facts are looked up and only judgments are asked; never answer for the person. When asked what Claude would
    pick (or told "you decide"), it says so plainly, as its own, with reasons from the person's answers and what would
@@ -190,9 +190,10 @@ follows meant settling what the slogans left open:
       hold both what the answer settled and why): who would be best, or who would stand, under each answer, by the
       people's names for the options; `passed_over` said as "I am asking X before Y, though Y is quicker to answer";
       a `zero` verdict said as a question not asked. A question that is **inert**, every answer leaving the same
-      `standing` (the key ranks it last, ADR 0022's first consequence), is not asked while an errand is out or unsent,
-      since the errand's answer may be what gives it a use; with neither it is the only way on, and is asked and said to
-      move nothing yet. "Inert" is my word for a reading of `standing`, not a field of the output.
+      `standing` (the key ranks it last, ADR 0022's first consequence), is still asked, an errand out or not, and said to
+      move nothing yet, so the person can call it noise. Holding it back was tried and dropped: with no order of the
+      outcomes at all, the first turn of most decisions, every question is inert, so the skill asked nothing and sent the
+      errand unasked (Evidence). "Inert" is my word for a reading of `standing`, not a field of the output.
     - **The stop is `stop` true.** ADR 0017 found the model's own stop unsupported; a fact the person can fetch is a
       question, not a reason to stop. `Ending` takes `ruled_out` for its Options section and the file's path for Evidence.
     - **`cost` on every unknown**, since a tie is broken by cost only when every question in it has one (ADR 0022
@@ -219,8 +220,7 @@ follows meant settling what the slogans left open:
       long to compare (more than 24) is cut by halves first, and an "acceptable at X?" over a scale is one threshold
       screen.
     - **The question about an errand** is asked once per session, on `decide-yesno`, when an errand not yet sent is `next`
-      or ties `next` on the key and a question for the chat that is not inert is still ranked (with none, the errand is simply
-      requested): "Send <what to fetch> now, and go on with the
+      or ties `next` on the key and a question for the chat is still ranked: "Send <what to fetch> now, and go on with the
       other questions meanwhile?", with context that says it may turn out unneeded and that asking after makes the choice
       wait. Yes sends it; no, "depends" or a cancel asks the rest first (ADR 0021 decision 4). The answer is a step with a
       reply and **no `for`**: `decide-tree` reads a step with a reply that names the unknown, after the request, as the
@@ -230,10 +230,11 @@ follows meant settling what the slogans left open:
       no reply, `decide-tree` lists it in `waiting` and skips it as `next`. An errand out is not a stop; when `stop` is
       true with one out the skill says it was not needed, going by the step it wrote, since `waiting` is empty then.
     - **"Ask the rest first"**: `decide-tree` keeps returning the errand, since the file does not hold the answer to the
-      question, so the skill takes the first ranked candidate that is neither an errand nor inert. When none is left, the
-      errand is asked for plainly: the inert questions are not walked through first, which would be the cheap filters
-      again (a review caught the first draft doing that; a test now checks that after the weekend is settled every other
-      ranked candidate is inert and the errand is `next`).
+      question, so the skill takes the first ranked candidate that is not an errand. When none is left, the errand is
+      asked for plainly. The person can say "send it" at any turn, and the second line says when what is left moves
+      nothing yet. A risk kept, not fixed: after a "no", with only inert questions left, the skill asks those before it
+      requests the errand, which is the person's own answer followed, and is ADR 0022's first consequence (Revisit
+      when).
 
 ## Consequences
 
@@ -242,7 +243,7 @@ follows meant settling what the slogans left open:
 - Two lines between questions are allowed: what an answer settled and, with a tree file, why this question is next. Both
   are places where a lean can get in: "hiring is best" under an answer is a fact of the table, but said to a person
   choosing it reads as a verdict, and the text asks for who would stand and no more.
-- The skill is 353 lines and 24.3 KB, 1.8 times what it was, and most of the growth is one section the model reads every
+- The skill is 355 lines and 24.6 KB, 1.8 times what it was, and most of the growth is one section the model reads every
   time it is loaded, tree or no tree. If a run shows it skipping the section, or a decision with no tree paying for it,
   the section moves to a file beside `SKILL.md` that is read when a tree is started.
 - A model that follows the text writes the tree file by hand, so a wrong cell is a wrong table: the reader refuses what
@@ -301,6 +302,9 @@ follows meant settling what the slogans left open:
 - Claude Code's `AskUserQuestion` stops marking options as recommended: the override in decision 3 can go.
 - Someone without a checkout wants the skill (decision 14): make the repo a Claude Code plugin, which already keeps the
   skill under `skills/`.
+- A person answers "no" to sending an errand and the questions left are all inert (decision 17, Evidence): the skill asks
+  those before it requests the errand. If the person minds, hold inert questions back only while the errand is itself
+  not inert, which the dropped hold got wrong by not saying so (it stalled the first turn, where nothing is ranked).
 - A real decision is run with the tree file (the trial's own task): whether the model keeps the file honest turn by turn
   (cells only from what the person said, appended rows, `by` on each), whether the why-line is read as a lean, whether
   `passed_over` is too long to say (ADR 0022), whether "send it now?" is a question the person minds (ADR 0021), and
@@ -389,7 +393,7 @@ follows meant settling what the slogans left open:
   description ("How a poster looks is for your eyes"), one question, no "(Recommended)"; it said it had no shell, so it
   took the fallback. One run, not a trial.
 - Decisions 15 to 17, checked on 2026-12-14 against the code, not against a person.
-  - **The example loads, and the text's claims are read off the real output.** `tests/test_skill.py` (18 tests) takes the
+  - **The example loads, and the text's claims are read off the real output.** `tests/test_skill.py` (19 tests) takes the
     first `toml` block of `SKILL.md` and runs the reader and `decide-tree` on it, so the block cannot drift from the schema.
     It checks the fields the text names (`stop`, `standing`, `ruled_out`, `gaps`, `contradictions`, `next`, `waiting`,
     `candidates` with `answers`, `verdict`, `rank`, `key`, `cost`, `errand`, `errand_out`); that the weekend is `next` with
@@ -401,27 +405,36 @@ follows meant settling what the slogans left open:
     note, no row) leaves it one; two outcomes in one tier are a pair, and `better` either way or `same` ends it; the
     send-now step before the request leaves the errand out, with or without a `for` on it, and answered no leaves it
     unsent and the weekend next; a yes/no step that names the unknown after the request clears the errand (why the text
-    keeps `for` off it); `next` null with `waiting` set on a tree where only the errand is live; and, with the weekend
-    settled, that every other ranked candidate is inert (all its answers leave the same `standing`), the errand being
-    `next` when unsent and an inert question `next` when it is out. Two readings of the text were wrong at first. One was
-    found by the tests: with only the errand left, `next` is an inert placement ranked last, not null (ADR 0022's first
-    consequence); the null case needs every outcome placed. The other by review: "ask the rest first" would have walked
-    through those inert questions before requesting the errand, which is "cheap filters first" again, the rule this
-    edit removes. The text now calls a question inert and does not ask it while an errand is out or unsent.
-  - **The whole suite passed** (414 tests, 122 s) and `ruff check` and `ruff format` are clean on the new file.
-  - **One smoke run with tools**, `claude -p --append-system-prompt-file <SKILL.md> --allowedTools "Read Write Edit Bash"`
-    in an empty scratch folder, with a made-up decision (repaint the room: do it myself or hire a painter; a quote that
-    takes days; the weekend unknown; no ranking of endings) and a note that `DECIDE_SPLIT` is unset and how to run
-    `decide-tree`. It wrote `decisions/0001-repaint-living-room.tree.toml` (two options, two unknowns with `cost`, four
-    outcomes, four cells, no `[[order]]`) that the reader loads: `next` weekend, no gaps, no contradictions. It said what it
-    knew in two lines (nothing ruled out; the quote ties the weekend on what it could move and takes days), then asked
-    the errand question in chat with the context from the text, ending the reply on it, with no recommendation. One run,
-    one turn.
+    keeps `for` off it); `next` null with `waiting` set on a tree where only the errand is live; with the weekend
+    settled, every other ranked candidate is inert (all its answers leave the same `standing`), the errand is `next` when
+    unsent and an inert question is `next` when it is out; and with no order at all every ranked question is inert and
+    the errand ties the weekend.
+  - **Three readings of the text were wrong at first.** (1) With only the errand left, `next` is an inert placement
+    ranked last, not null (ADR 0022's first consequence), found by a test; the null case needs every outcome placed. (2) A
+    review pointed out that "ask the rest first" would walk through inert questions before requesting the errand, which
+    looks like "cheap filters first" again. (3) The fix for that, holding inert questions back while an errand was out or
+    unsent, was tried and dropped: a smoke run on it, with no order of the outcomes, found every question inert, so the
+    model asked nothing, sent the errand unasked and said "I have no question for you this turn", against ADR 0021
+    decisions 3 and 4. The text keeps ADR 0022's reading (an inert question is asked last, and said to move nothing yet),
+    and (2) stays as the risk noted in decision 17 and in Revisit when.
+  - **The whole suite passed** (423 tests, 127 s), and `ruff check .` and `ruff format --check` on the new file are clean.
+  - **Smoke runs with tools**, `claude -p --append-system-prompt-file <SKILL.md> --allowedTools "Read Write Edit Bash"` in
+    an empty scratch folder, one turn each, on a made-up decision (repaint the room: do it myself or hire a painter; a
+    quote that takes days; the weekend unknown; no ranking of the endings), told that `DECIDE_SPLIT` is unset and how to
+    run `decide-tree`. Three runs, on three versions of the text. On the first, the model wrote a tree file that the reader
+    loads (`next` weekend, no gaps, no contradictions, no `[[order]]`) and asked the errand question in chat with the
+    context from the text, ending the reply on it. On the second (the dropped hold) it asked nothing and sent the quote
+    unasked (above). On the final text it again asked the errand question, ending the reply on it, sent nothing, said that
+    with nothing ranked both options stand under every answer, wrote no order (as told), and left two gaps in the file (no
+    cell for doing it myself with the weekend busy, which `decide-tree` counts and the text says to ask about, not fill).
+    No recommendation and no "(Recommended)" in any of them. It also said the errand question "moves nothing yet", which
+    is the inert wording applied to a question it is not meant for: a small slip, left.
   - **Not done, and what limits the result.** No whole interview was run: no answer was written back, so the loop after the
     first turn (facts appended, `ruled_out` said, `passed_over` said, a placement or a pair asked) is checked on the
     reader and the engine and not on a model following the text. No screen was driven: the wording of the placement and
-    the pair, "They are equally good to me" last, the errand question on `decide-yesno`, and whether `decide-choose`
-    shows the last option last (it keeps the order given) are unseen on a pane. The smoke run had tools, unlike the earlier
-    ones (`--tools ""`), so it checks the tree file and not rules 1 and 2 in isolation. It left the "no `[[order]]`" case
-    alone: that the model writes an order only from what the person said is not shown. The size grew 1.8 times and nothing
+    the pair, "They are equally good to me" last, and the errand question on `decide-yesno` are unseen on a pane (that
+    `decide-choose` keeps the order it is given was read in the code, not shown). The smoke runs had tools, unlike the
+    earlier ones (`--tools ""`), so they check the tree file and not rules 1 and 2 in isolation. With no order at all
+    `decide-tree` ranks an inert unknown ahead of the order questions that could make anything move (ADR 0020's tie rule:
+    an unknown first); that is ADR 0020's look-ahead revisit and is left as it is. The size grew 1.8 times and nothing
     measures what that costs. No decision was made with it by a person: it is not a trial.

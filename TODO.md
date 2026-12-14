@@ -4,9 +4,6 @@ Project: Decide
 
 # Current
 
-- [-] skill: decide-together: ask once whether to send an errand now and go on while it is out; the ranking replaces 'cheap filters first' (ADR 0020, ADR 0021)
-- [-] skill: decide-together: get the person's order of the outcomes with the screens that exist, a missing comparison asked and never assumed (ADR 0014 decision 7)
-- [-] skill: decide-together: keep the tree file each turn, run decide-tree for the next question, say why it is next or skipped (ADR 0014 decision 8)
 - [ ] tree: graph: draw the tree and each open unknown's verdict for the person, in the format the graphs ADR picks
 - [ ] skill: decide-together: record the trial's own findings in an ADR (no rule for a private decision, 'give me options', 'should I?' as a request for a view, the 10-minute Bash cap on a screen)
 - [ ] skill: decide-together: say the person can edit the question and options with [e], so an answer may be one the skill never sent
@@ -16,6 +13,9 @@ Project: Decide
 - [x] tree: decide-tree: add a plain CLI (ADR 0003 contract, no screen) that reads the tree file and writes the stop test, each open unknown's verdict and the next one by ADR 0014's ranking, as JSON
 - [x] tree: decide-tree: list the order questions (placement, pair) as candidates in the next-question ranking, one key with the unknowns (ADR 0020)
 - [x] tree: file: add an optional cost on [[unknown]] (lookup ... errand) that breaks ties, amending ADR 0019 d10 (ADR 0021)
+- [x] skill: decide-together: keep the tree file each turn, run decide-tree for the next question, say why it is next or skipped (ADR 0014 decision 8)
+- [x] skill: decide-together: get the person's order of the outcomes with the screens that exist, a missing comparison asked and never assumed (ADR 0014 decision 7)
+- [x] skill: decide-together: ask once whether to send an errand now and go on while it is out; the ranking replaces 'cheap filters first' (ADR 0020, ADR 0021)
 
 # Backlog
 

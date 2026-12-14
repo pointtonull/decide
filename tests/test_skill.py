@@ -376,7 +376,7 @@ for = ["quote"]
 def test_with_no_order_at_all_every_question_is_inert_and_the_errand_ties_the_weekend():
     # the first turn of most decisions: nothing the person said about the outcomes, so no fact can move who stands.
     # A smoke run on a text that held inert questions back asked nothing and sent the errand unasked here.
-    no_order = re.sub(r"\[\[order\]\].*?by = \"q2\"\n", "", UNSENT, flags=re.S)
+    no_order = re.sub(r"\[\[order\]\].*?by = \"q2\".*?\n", "", UNSENT, flags=re.S)
     assert "[[order]]" not in no_order
     result = evaluate(load(no_order))
     ranked = [c for c in result["candidates"] if c["rank"] is not None]
