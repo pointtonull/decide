@@ -38,6 +38,18 @@ uv run decide-open -- decide-yesno question.txt --output answer.json
 No split helper ships with it (`decisions/0011-*.md`); without `DECIDE_SPLIT`, or when you have been away from the
 keyboard for five minutes, it opens nothing and exits 3.
 
+## Install the skill
+
+Claude Code lists a skill kept in `~/.claude/skills/<name>/`, in every project. Link the skill's folder there, from
+the root of this checkout, so an edit to `SKILL.md` is the installed skill with nothing to copy:
+
+```sh
+ln -s "$PWD/skills/decide-together" ~/.claude/skills/decide-together
+```
+
+A running session picks it up with no restart; ask for it with `/decide-together` or "help me decide ...". The screens
+are not on `PATH` by that link: see the skill for how it runs them (`decisions/0007-*.md`, decision 14).
+
 ## Why
 
 Existing options each miss a piece. A batch interviewer asks many questions per round and brings its own recommended

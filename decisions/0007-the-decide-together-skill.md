@@ -13,7 +13,9 @@ options that are picture files are compared by the person in a pane, not describ
 decide-together: when the options are image files, have the person compare them with f.sort_human --format image in a
 pane (top 1 for a pick), not described in words`. Amended a fifth time the same day: the skill names `f.sort_human
 --format image`, an exception to decision 9 the author chose (decision 13); TODO task: `skill: decide-together: name
-f.sort_human --format image --top 1 in the pictures paragraph, as an exception to ADR 0007 decision 9`.
+f.sort_human --format image --top 1 in the pictures paragraph, as an exception to ADR 0007 decision 9`. Amended a sixth
+time the same day: how the skill is installed (decision 14); TODO task: `skill: install: make skills/decide-together
+discoverable by Claude Code`.
 
 ## Context
 
@@ -36,7 +38,7 @@ follows meant settling what the slogans left open:
 1. **The skill is `skills/decide-together/SKILL.md`**, about 100 lines and 6.6 KB (ADR 0001 faulted a 75 KB prompt);
    120 lines and 7.7 KB after the halving mode of bisect was added, 141 lines and 10.3 KB after its threshold mode
    (both 2026-12-13), 148 lines and 11.0 KB after the opener (decision 12), 180 lines and 13.7 KB after the pictures (decision 13). How it
-   gets installed is not decided here.
+   gets installed: decision 14.
 2. **Four rules hold always**: one question per turn, with the question last in the reply; no recommendation until
    asked; facts are looked up and only judgments are asked; never answer for the person. When asked what Claude would
    pick (or told "you decide"), it says so plainly, as its own, with reasons from the person's answers and what would
@@ -155,6 +157,14 @@ follows meant settling what the slogans left open:
       status means it did not run: chat.
     - **Stopping** ends on the same comparison for the best one of those standing, and on a yes/no that names the file
       when one is left; the written record gives the pictures as paths.
+14. **The skill is installed as a symlink in the user's skills folder** (2026-12-14):
+    `ln -s <checkout>/skills/decide-together ~/.claude/skills/decide-together`. Claude Code lists a skill kept there in
+    every project, under its folder's name, which is the `name` of the frontmatter (`decide-together`).
+    - **A link, not a copy**: an edit to `SKILL.md` in the repo is the installed skill at once, and nothing drifts.
+      The skill's folder holds `SKILL.md` alone, so the link carries nothing else.
+    - **Not taken**: a copy (drifts); the repo's own `.claude/skills/` (found only inside this repo, and the skill is
+      for any project); a plugin (the way someone without a checkout would install it; no one has asked).
+    - **The README gives the one command**, for anyone with a checkout.
 
 ## Consequences
 
@@ -164,6 +174,10 @@ follows meant settling what the slogans left open:
 - No cap on the number of questions: the stopping test is the only brake.
 - `decide-yesno`, `decide-choose` and `decide-bisect` are not on `PATH` on the author's machine (`command -v` finds
   nothing); the skill says they run through `uv run` in a checkout or installed.
+- The link (decision 14) lives in the home folder, not in the repo: a new machine needs the one `ln -s` again. Linked
+  from another project, the skill says `uv run --project <checkout>` and nothing in it says where the checkout is, so
+  the screens run from there only if they are on `PATH` (Evidence: the run from `/tmp` found none and asked in chat).
+  Putting them there is a task of its own.
 - A halving drops half the list on a key. When both halves hold an option the person would take, they lose one (ADR
   0008); the skill names `u` and `s` and says nothing more about it, since a warning could lean.
 - In chat a halving repeats the whole list each turn: at most 3 turns for 8 options, 5 for 30. Not tried on a real
@@ -204,9 +218,18 @@ follows meant settling what the slogans left open:
 - A threshold is run on a real decision: whether Claude gets the yes end right without being told, whether the rule on
   made-up points holds, and whether one run counting as one question is too many yes/no for the person.
 - Claude Code's `AskUserQuestion` stops marking options as recommended: the override in decision 3 can go.
+- Someone without a checkout wants the skill (decision 14): make the repo a Claude Code plugin, which already keeps the
+  skill under `skills/`.
 
 ## Evidence
 
+- After the link was made (2026-12-14, decision 14): the session that made it listed `decide-together` among its skills
+  with no restart, and a fresh headless session started in `/tmp` (`claude -p --output-format stream-json --verbose`,
+  the `skills` of its init event) listed it among 32, and `slash_commands` lists it. A headless run from `/tmp`
+  (`/decide-together should I repaint the room?`, `DECIDE_SPLIT` unset) loaded the skill and ran one Bash call,
+  `command -v decide-open decide-yesno decide-choose`, which found no screen; it said so and asked its question in chat.
+  It did not try `uv run --project`, and the unset `DECIDE_SPLIT` alone sends the skill to chat, so whether it can find
+  the checkout from there is not shown. The stream held no base-directory line.
 - A smoke run on 2026-12-10: `claude -p --tools "" --append-system-prompt-file <SKILL.md>` in an empty folder, with a
   made-up decision (repaint a room: do it myself, hire a painter, or wait). Without tools it asked in chat. The first
   reply ended on one yes/no question with no recommendation and no "(Recommended)", but opened with "Waiting is easy to

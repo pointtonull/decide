@@ -14,7 +14,8 @@ person answers in a TUI, and neither side knows the answer up front. Started 202
 - `src/decide/`: `common.py` (the contract every screen shares: ADR 0003) and one module per screen (`yesno.py`,
   `choose.py`, `bisect.py`).
 - `tests/`: one test file per screen, Textual pilot plus a few runs on a pty. `uv run pytest`.
-- `skills/decide-together/SKILL.md`: the skill (a draft, ADR 0007).
+- `skills/decide-together/SKILL.md`: the skill (a draft, ADR 0007). `~/.claude/skills/decide-together` is a symlink to
+  its folder (ADR 0007 decision 14), so an edit to it is live in every project at once.
 
 ## Ground rules
 

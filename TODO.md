@@ -4,12 +4,8 @@ Project: Decide
 
 # Current
 
+- [-] tree: file: decide the tree file's contents (unknowns and answers, outcome per option per state, the person's order of outcomes, what was asked), as an ADR
 - [x] tree: is there mature software we can use as starting point?
-
-# Backlog
-
-- [ ] tree: file: decide the tree file's contents (unknowns and answers, outcome per option per state, the person's order of outcomes, what was asked), as an ADR
-- [ ] skill: install: make skills/decide-together discoverable by Claude Code
 - [ ] tree: evaluate: where an order question such as 'is keeping the status quo acceptable?' ranks among the unknowns, since ADR 0014 d4 ranks only unknowns (ADR 0017)
 - [ ] tree: evaluate: a place for an errand (a fact only the person can fetch, taking days) in ADR 0014 d5's cost order, and cost against classes when they disagree (ADR 0017)
 - [ ] tree: decide-tree: add a plain CLI (ADR 0003 contract, no screen) that reads the tree file and writes the stop test, each open unknown's verdict and the next one by ADR 0014's ranking, as JSON
@@ -20,6 +16,11 @@ Project: Decide
 - [ ] skill: decide-together: say the person can edit the question and options with [e], so an answer may be one the skill never sent
 - [ ] tree: try: use it on one real decision and record how it went in an ADR
 - [ ] tui: bisect: --help (module docstring) says the screen cannot tell a yes after a no above it, which cannot occur: say what it cannot see (ADR 0009)
+- [x] skill: install: make skills/decide-together discoverable by Claude Code
+
+# Backlog
+
+- [ ] skill: install: put the screens on PATH (uv tool install) so decide-together runs from any project, not only a checkout
 
 # Mon 14 Dec 2026
 
