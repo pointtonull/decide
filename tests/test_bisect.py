@@ -4,6 +4,7 @@ on."""
 
 import json
 import os
+import random
 import sys
 
 import pexpect
@@ -930,6 +931,33 @@ async def test_the_screen_finds_every_turn_in_no_more_asks_than_it_said(count):
             "undecided": [],
         }, (count, turn)
         assert 1 <= len(steps) <= said == asks_to_go(count), (count, turn)
+
+
+@pytest.mark.parametrize("edited", [False, True])
+async def test_a_point_the_answers_have_settled_is_never_asked(edited):
+    """Each point asked lies between the last yes and the first no, so a yes is never asked below a no: in the scale's
+    order every yes in `steps` is above every no, and the answers cannot contradict each other. `last_yes` and
+    `first_no` are points that were asked, never ones settled without a question. Random answers and undos, checked
+    after every key; with `edited`, [e] brings the scale back in another order on the third key (ADR 0009)."""
+    rng = random.Random(2026)
+    for _ in range(8):
+        screen = tapp()
+        if edited:
+            editing(screen, listing(WAIT, "", rng.sample(SCALE, len(SCALE))))
+        async with screen.run_test(size=(80, 24)) as pilot:
+            for key_number in range(14):
+                if screen.done:
+                    break
+                assert screen.low <= screen.options.index(screen.point) < screen.high
+                await pilot.press("e" if edited and key_number == 2 else rng.choice("yyynnnu"))
+                await pilot.pause()
+                said = screen.result()
+                points = [item["point"] for item in said["steps"]]
+                yes = [screen.options.index(item["point"]) for item in said["steps"] if item["answer"] == "yes"]
+                no = [screen.options.index(item["point"]) for item in said["steps"] if item["answer"] == "no"]
+                assert not yes or not no or max(yes) < min(no), said
+                assert said["answer"]["last_yes"] in [None, *points], said
+                assert said["answer"]["first_no"] in [None, *points], said
 
 
 async def test_stop_leaves_the_undecided_points_as_they_are():

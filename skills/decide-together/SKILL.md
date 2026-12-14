@@ -124,6 +124,27 @@ constraint) are asked in chat, plainly.
 
 **A cancel (exit 1)** says nothing about why. Ask in chat, once: skip this question, reword it, or stop?
 
+**Options that are picture files** are looked at, not described: how a picture looks is for the person's eyes, and your
+words stand in for it and lean (rule 2). No screen above shows pictures, so use a picture comparison the session has:
+one that puts two pictures side by side in a pane next to the session, has the person say which is better, and gives
+the files back, best first. With none, list the paths lettered, ask the person to open the files and say which, and
+leave out how they look.
+
+- **One run is one question** for rule 1. The pane shows pictures only, so say the criterion in one neutral line just
+  before it ("Which fits the poster better?") and end the reply with the run.
+- **Ask for the best one**, not the whole order: far fewer comparisons. For a list too long to compare, ask for the
+  best few and treat them as a shortlist.
+- **The files in rule 2's order**, as absolute paths, with no captions or remarks on file names. Size, date or
+  resolution are facts: look them up (rule 3), do not ask.
+- **Earlier answers.** A tool may keep each answer per file and not ask the same pair again, whatever the question was
+  then, which answers for the person (rule 4). When the same files were compared before for another question, give it
+  copies in this question's fresh folder.
+- **Reading the result.** Only a run that says it finished gives a pick. One ended early (the person quit, or time ran
+  out) still returns every file in the best order so far: report what it left open, as a range, not as chosen. A pane
+  closed before any answer is a cancel: ask as above.
+- **Stopping** ends on the same comparison, for the best one of those standing; with one picture left, the yes/no names
+  its file. The written record gives each picture as its path.
+
 ## Stopping
 
 Stop when no remaining question could move the decision across the line. Say so in one line without saying which side

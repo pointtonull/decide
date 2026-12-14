@@ -4,25 +4,32 @@ Project: Decide
 
 # Current
 
-- [-] skill: try it on one real decision and record how it went in an ADR
-- [ ] skill: install: make skills/decide-together discoverable by Claude Code
-- [ ] skill: decide-together: when the options are image files, have the person compare them with f.sort_human --format image in a pane (top 1 for a pick), not described in words
-- [ ] tui: bisect: fix ADR 0009, a yes below a no is never asked (each point lies between the bounds), so its contradiction example and 'check the answers' revisit line are wrong
-- [ ] f.sort_human_tui: a missing editor or player raises inside self.suspend(), skipping its resume: check the pane survives (ADR 0010)
-- [x] skill: opener: run each screen in a split, exit status through an rc file, caller's PATH passed on (ADR 0005)
-- [x] tui: choose: [e] key edits the options in the editor and reloads the screen
-- [x] tui: yes/no: the question and context are read as Textual markup, so [b] or [e] in them vanishes (ADR 0006)
-- [x] tui: bisect: add the [e] key that edits the options in the editor and reloads the screen
-
-# Backlog
-
-- [ ] skill: decide-together: say the person can edit the question and options with [e], so an answer may be one the skill never sent
-- [ ] tree: evaluate: how a decision tree fits Decide when the person gives no probabilities or payoffs (en.wikipedia.org/wiki/Decision_tree), as an ADR
+- [-] tree: evaluate: how a decision tree fits Decide when the person gives no probabilities or payoffs (en.wikipedia.org/wiki/Decision_tree), as an ADR
+- [-] f.sort_human_tui: a missing editor or player raises inside self.suspend(), skipping its resume: check the pane survives (ADR 0010)
 - [ ] tree: evaluate: value of information (EVPI, EVSI) as the rule that picks the node to expand next, with only ordinal answers, as an ADR
 - [ ] tree: evaluate: replay the skill's trial decision as a tree by hand and note which question value of information would have asked first
 - [ ] tree: evaluate: libraries for the tree, the value of information and the drawing (graphviz, networkx, treelib, pgmpy) before any code is written
 - [ ] tree: evaluate: graphs that help the person read the tree (answers so far, value of information per open node), pick the format in an ADR
 - [ ] tree: implement: first iteration, a tree file the skill reads and writes, the next question picked by value of information, a graph for the person, as the ADRs decide +
+- [x] skill: decide-together: when the options are image files, have the person compare them with f.sort_human --format image in a pane (top 1 for a pick), not described in words
+- [x] tui: bisect: fix ADR 0009, a yes below a no is never asked (each point lies between the bounds), so its contradiction example and 'check the answers' revisit line are wrong
+
+# Backlog
+
+- [ ] skill: decide-together: say the person can edit the question and options with [e], so an answer may be one the skill never sent
+- [ ] skill: install: make skills/decide-together discoverable by Claude Code
+- [ ] tui: bisect: --help (module docstring) says the screen cannot tell a yes after a no above it, which cannot occur: say what it cannot see (ADR 0009)
+
+# Mon 14 Dec 2026
+
+- [-] f.sort_human_tui: a missing editor or player raises inside self.suspend(), skipping its resume: check the pane survives (ADR 0010)
+- [-] tui: bisect: fix ADR 0009, a yes below a no is never asked (each point lies between the bounds), so its contradiction example and 'check the answers' revisit line are wrong
+- [-] skill: decide-together: when the options are image files, have the person compare them with f.sort_human --format image in a pane (top 1 for a pick), not described in words
+- [x] skill: opener: run each screen in a split, exit status through an rc file, caller's PATH passed on (ADR 0005)
+- [x] tui: choose: [e] key edits the options in the editor and reloads the screen
+- [x] tui: yes/no: the question and context are read as Textual markup, so [b] or [e] in them vanishes (ADR 0006)
+- [x] tui: bisect: add the [e] key that edits the options in the editor and reloads the screen
+- [x] skill: try it on one real decision and record how it went in an ADR
 
 # Sun 13 Dec 2026
 

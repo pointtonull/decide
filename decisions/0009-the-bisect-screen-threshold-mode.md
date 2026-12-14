@@ -5,6 +5,10 @@ Date: 2026-12-13. Status: implemented and tested (`decide-bisect --mode threshol
 ADR 0008 (the halving mode, which left the `--mode` flag for this one). TODO task:
 `tui: bisect screen, threshold mode on an ordered scale`.
 
+Corrected 2026-12-14: the first Consequences bullet and the last-but-one "Revisit when" line said an answer could
+contradict an earlier one (a yes below a no). It cannot: the screen never asks a point the answers have settled. Both
+now say what the search really cannot see (ADR 0007, evidence, found the flaw).
+
 ## Context
 
 ADR 0001 described the threshold mode in one line. What the line left open:
@@ -15,7 +19,7 @@ ADR 0001 described the threshold mode in one line. What the line left open:
 - What the person is asked at a point, and what they can answer.
 - The scale that never turns: yes at every point, or no at every point.
 - What comes out, and how many questions it takes.
-- An answer that contradicts an earlier one.
+- Whether an answer can contradict an earlier one (it cannot: see Consequences).
 
 ## Decision
 
@@ -57,9 +61,14 @@ ADR 0001 described the threshold mode in one line. What the line left open:
 
 ## Consequences
 
-- A binary search takes the answers as consistent, and it cannot tell otherwise: yes at 1 month after no at 1 week
-  gives a turn that agrees with the answers given and says nothing of the contradiction. Undo is the way back; `steps`
-  lists every answer, so the skill can see them.
+- No answer can contradict an earlier one. The point asked is always between the last yes and the first no, so a point
+  the answers have settled is never asked: after a no at 1 week, 1 month is a no already, and a yes below it is not
+  asked. In `steps`, every yes is above every no on the scale (after an `[e]` edit too: only the answers still in doubt
+  are replayed), and `last_yes` and `first_no` are points that were asked.
+- What the search cannot see is a point it settles without asking. A yes at 2 weeks makes 1 week a yes unasked; a person
+  who would say no at 1 week (the scale does not run from yes to no for them), or a key pressed by mistake, gets a turn
+  that agrees with every answer given and is still wrong, and nothing in the result says so. `steps` lists the points
+  asked, not the ones settled by inference. Undo is the way back from a mistaken key.
 - A person who cannot say at a point has two choices: guess, or stop with `s` and leave a range. That is the gap a
   "depends" key would fill, and none is built.
 - The answer that settles the last point exits at once, so it cannot be undone; undo covers every answer before it.
@@ -76,7 +85,9 @@ ADR 0001 described the threshold mode in one line. What the line left open:
 - A person needs "can't say at this point": a key that asks a neighbouring point or records the doubt.
 - A long scale hides the arrow often enough to matter: scroll the point asked into view.
 - The caller knows where the turn is likely to be: let it name the first point to ask.
-- A contradiction costs a decision: check the answers (a yes below a no) when the search ends, or ask the point again.
+- A wrong turn costs a decision (a scale that does not run from yes to no for the person, or a mistaken key): ask a point
+  that was settled without a question, the one before `last_yes` or after `first_no`, before the answer is final, or ask
+  a point of `steps` again.
 - The `[e]` key was built for this screen, both modes, in its own task: ADR 0012.
 
 ## Evidence
@@ -108,3 +119,11 @@ ADR 0001 described the threshold mode in one line. What the line left open:
   point and the three points asked. The keys line ends at row 23 of 24 and nothing scrolls.
 - The whole suite: 176 passed after this work (125 before it); 188 on 2026-12-13 once the yes/no `[e]` tests of another
   task were in the tree. Lint and format clean (`ruff`).
+- The correction of 2026-12-14 (Consequences and Revisit when) rests on `ThresholdApp.action_answer` asking
+  `probe(low, high)`, which lies in `[low, high)`, and on `reload` replaying an answer only where `low <= index < high`.
+  `test_a_point_the_answers_have_settled_is_never_asked` (2 tests) holds it: random `y`, `n` and `u` keys on the real
+  8-point screen, 8 runs of up to 14 keys each, the second test with `[e]` bringing the scale back in another order on
+  the third key. After every key the point asked is in `[low, high)`, every yes in `steps` is above every no on the
+  scale, and `last_yes` and `first_no` are points in `steps`. Both tests fail when `action_answer` asks
+  `probe(0, len(options))` (every point, whatever is settled), checked by hand and then undone. Whole suite after it:
+  277 passed; `ruff check` and `ruff format --check` clean.

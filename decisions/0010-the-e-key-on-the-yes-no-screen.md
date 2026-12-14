@@ -43,8 +43,10 @@ clock) because the engine owns the list and the terminal client only polls it. A
   text and which reload is theirs to decide, as it was here: ADR 0012.
 - The question and the context were shown as Textual markup, so a `[b]` in them vanished, in an edited question as in
   the original. Fixed afterwards (ADR 0012): they are plain text now.
-- `f.sort_human_tui` (in `~/bin`) wraps `with self.suspend()` in a `try` the same way as decision 7 warns against: its
-  own task to check.
+- `f.sort_human_tui` (in `~/bin`) had the same fault in both of its places that run a program (the editor and the
+  media player): the `try` was around `with self.suspend()`. Fixed on 2026-12-14: one method, `run_in_pane`, catches
+  inside the block and both places call it. A pty test for each (a missing editor, a missing player) failed on the dead
+  pane before the fix and passes after it.
 - The toast is the only feedback. It times out by itself, so a person who looked away misses it; nothing depends on it.
 
 ## Revisit when
