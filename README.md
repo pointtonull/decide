@@ -48,23 +48,34 @@ with the screen's own status:
 
 ```sh
 export DECIDE_SPLIT='my-split-helper --wait'   # runs its last argument in a second pane, returns when the pane closes
-uv run decide-open -- decide-yesno question.txt --output answer.json
+decide-open -- decide-yesno question.txt --output answer.json   # not installed yet: prefix with `uv run`
 ```
 
 No split helper ships with it (`decisions/0011-*.md`); without `DECIDE_SPLIT`, or when you have been away from the
 keyboard for five minutes, it opens nothing and exits 3.
 
-## Install the skill
+## Install
 
-Claude Code lists a skill kept in `~/.claude/skills/<name>/`, in every project. Link the skill's folder there, from
-the root of this checkout, so an edit to `SKILL.md` is the installed skill with nothing to copy:
+Two steps, both from the root of this checkout, so the skill runs from any project and not only from here.
+
+The commands, on `PATH` (`~/.local/bin` for uv's tools):
+
+```sh
+uv tool install --editable .
+```
+
+It is editable, so an edit to the code is the installed command with nothing to rebuild. After adding an entry point to
+`pyproject.toml`, run the same command again to make its executable.
+
+The skill: Claude Code lists a skill kept in `~/.claude/skills/<name>/`, in every project. Link the skill's folder
+there, so an edit to `SKILL.md` is the installed skill with nothing to copy:
 
 ```sh
 ln -s "$PWD/skills/decide-together" ~/.claude/skills/decide-together
 ```
 
-A running session picks it up with no restart; ask for it with `/decide-together` or "help me decide ...". The screens
-are not on `PATH` by that link: see the skill for how it runs them (`decisions/0007-*.md`, decision 14).
+A running session picks the skill up with no restart; ask for it with `/decide-together` or "help me decide ...". The
+skill finds the screens on `PATH` and asks in chat where they are not (`decisions/0007-*.md`, decisions 14 and 19).
 
 ## Why
 

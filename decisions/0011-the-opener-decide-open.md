@@ -83,8 +83,9 @@ What decided the shape:
   point at one. (TodoNauta's has both; ADR 0005's revisit point says to depend on it once it is published.)
 - A skill run needs the reason behind an exit 2 or 3: capture the screen's stderr in a file beside the rc file.
 - A killed `decide-open` leaves a pane that matters: handle SIGTERM by ending the opener, which closes the pane.
-- The skill is installed away from a checkout (the `skill: install` task): the command may be on `PATH`, and the
-  `uv run --project` line in SKILL.md goes.
+- ~~The skill is installed away from a checkout (the `skill: install` task): the command may be on `PATH`, and the
+  `uv run --project` line in SKILL.md goes.~~ Done 2026-12-15 (ADR 0007 decision 19): `uv tool install --editable .`
+  puts the commands on `PATH`, and the line is gone. `decide-open`'s `PATH` reaches the pane as before (decision 6).
 - The whitelist of variables misses one a screen needs.
 - A person is seen to be asked in a pane while away, or refused a pane while present: the idle check's limit or its
   default.

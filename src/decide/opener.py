@@ -17,8 +17,9 @@ in a second pane and returns when that pane is closed: a split helper of the per
   (a split helper was seen never to return after its terminal connection dropped).
 - A pane closed some other way leaves no status, which is a cancel: exit 1.
 - A new pane does not start from the caller's environment, so the script exports the caller's `PATH`, locale and
-  `DECIDE_*` variables and goes to the caller's folder first. `decide-yesno` is on `PATH` only under `uv run`, and the
-  pane sees it because `uv run decide-open` passes that `PATH` on.
+  `DECIDE_*` variables and goes to the caller's folder first. The screens are on `PATH` once installed (`uv tool install
+  --editable .`, ADR 0007 decision 19), or under `uv run`; either way the pane sees them because `decide-open` passes
+  that `PATH` on.
 - No pane for no one: when the keyboard has been idle for `--away-after` seconds (default 300, `inf` never; macOS
   only, unknown elsewhere), nothing is opened and the exit is 3, so the question is asked in the chat instead.
 """

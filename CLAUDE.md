@@ -10,7 +10,9 @@ person answers in a TUI, and neither side knows the answer up front. Started 202
 - `decisions/`: the decision log (ADRs: context, decision, consequences, revisit when, evidence). Read the latest
   first.
 - `TODO.md`: the task list, managed with `s.todo`.
-- `pyproject.toml`, `uv.lock`: the package (Textual; one `decide-<screen>` entry point per screen).
+- `pyproject.toml`, `uv.lock`: the package (Textual; one `decide-<screen>` entry point per screen). It is installed on
+  `PATH` with `uv tool install --editable .` (ADR 0007 decision 19): code edits are live, but a new or renamed entry
+  point needs that command run again.
 - `src/decide/`: `common.py` (the contract every screen shares: ADR 0003) and one module per screen (`yesno.py`,
   `choose.py`, `bisect.py`). `treefile.py` reads the tree file (ADR 0019) and `tree.py` is `decide-tree`, a plain CLI
   with no screen: the stop test, the verdicts and the next question, as JSON (ADRs 0014, 0020, 0021, 0022). `graph.py`

@@ -184,10 +184,10 @@ person to open the files and say which, and leave out how they look.
 
 A tree file is one decision written down: TOML, one file per decision, and the only state. You write it with Edit and
 Write; `decide-tree FILE` reads it and prints JSON, whether to stop and which question is next, counted from the file
-alone. Run it each turn; where it is not found (exit 127), go on without a file, by the rules above. The file holds the person's own words, so keep it where
-the record goes: the decision log's folder as `NNNN-slug.tree.toml`, or `decisions/` of the working folder when there is
-no log yet. Start it before the first question, from what the person said and what you looked up (made-up example,
-with an errand out):
+alone. Run it each turn; where it is not found (exit 127), go on without a file, by the rules above. The file holds the
+person's own words, so keep it where the record goes: the decision log's folder as `NNNN-slug.tree.toml`, or
+`decisions/` of the working folder when there is no log yet. Start it before the first question, from what the person
+said and what you looked up (made-up example, with an errand out):
 
 ```toml
 decision = "Repaint the room: do it myself or hire a painter?"

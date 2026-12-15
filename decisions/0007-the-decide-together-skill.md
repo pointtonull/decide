@@ -26,6 +26,9 @@ is out; the ranking replaces 'cheap filters first' (ADR 0020, ADR 0021)`. The th
 file, so one amendment. Amended an eighth time the same day: the skill says the person can edit what it asked with `e`,
 so a result may answer something it never sent (decision 18); TODO task: `skill: decide-together: say the person can edit
 the question and options with [e], so an answer may be one the skill never sent`. The trial's findings are ADR 0024's.
+Amended a ninth time 2026-12-15: the screens are installed on `PATH`, and the skill stops naming `uv run --project`
+(decision 19); TODO task: `skill: install: put the screens on PATH (uv tool install) so decide-together runs from any
+project, not only a checkout`.
 
 ## Context
 
@@ -134,7 +137,8 @@ follows meant settling what the slogans left open:
     - **The exit status line gains the cases the pane adds**: 1 is also a pane closed before an answer, 3 is also no way to
       open a pane or a person away, and any other status (127) means the screen did not run, so ask in chat.
     - **`PATH` and the folder**: the pane sees `decide-open`'s `PATH` and starts in its folder, so where the commands are not
-      installed, `uv run --project <checkout> decide-open -- ...` finds the screen in the pane too.
+      installed, `uv run --project <checkout> decide-open -- ...` finds the screen in the pane too. *(Changed 2026-12-15,
+      decision 19: the screens are on `PATH`, so the `uv run --project` half is gone.)*
     - **`DECIDE_SPLIT` is the person's**: the opener is their terminal setup, none ships, and the skill is told never to
       guess one. With it unset the skill says so once and asks in chat (the no-pane paragraph lists it first).
     - **Nothing of the author's is named**: no helper, path or tool (decision 9).
@@ -265,6 +269,23 @@ follows meant settling what the slogans left open:
       they leave it in, so `last_yes` and `first_no` are points of their scale, which may differ from the one sent.
     - **Not in the text, on purpose**: telling the person about `e`. The key line of every screen shows it, and a
       suggestion to edit would be one more thing the skill says.
+19. **The screens are installed on `PATH` with `uv tool install --editable .`, and the skill stops naming `uv run
+    --project`** (2026-12-15; the task named in the header; ADR 0011's revisit line "the `uv run --project` line in
+    SKILL.md goes"). Run from the checkout's root, it puts `decide-yesno`, `decide-choose`, `decide-bisect`,
+    `decide-open`, `decide-tree` and `decide-graph` in uv's tool bin (`~/.local/bin` here), so any project finds them.
+    - **Editable, like the link of decision 14**: an edit to the code is the installed command at once. A new entry point
+      in `pyproject.toml` needs the same command run again, which rebuilds the executables (tried).
+    - **What the skill says changed in three places**: the screens "on `PATH` (installed with `uv tool install` from this
+      repo's checkout, see its README)" where it said `uv run` in a checkout or installed; decision 12's `PATH`-and-folder
+      bullet keeps its first half (the pane sees `decide-open`'s `PATH` and starts in its folder) and drops the
+      `uv run --project <checkout> decide-open -- ...` line; the tree paragraph drops the same line from `decide-tree`.
+      Exit 127 stays: ask in chat, or go on without a tree file.
+    - **The `uv run --project` fallback is not kept**: the text never said where the checkout is, so from another project
+      the model could not follow it (the Consequences, the run from `/tmp`).
+    - **The skill never installs anything**: it does not run `uv tool install`. The person does, from the README; a
+      session where the commands are missing says so and asks in chat.
+    - **Not taken**: a copy, `uv tool install .` without `--editable` (a snapshot that drifts from the checkout, the
+      reason decision 14 links the skill and does not copy it).
 
 ## Consequences
 
@@ -284,12 +305,18 @@ follows meant settling what the slogans left open:
 - The first answer to the errand question holds for the session, so a person who wanted it per errand has no way to
   say so short of saying it in chat.
 - No cap on the number of questions: the stopping test is the only brake.
-- `decide-yesno`, `decide-choose` and `decide-bisect` are not on `PATH` on the author's machine (`command -v` finds
-  nothing); the skill says they run through `uv run` in a checkout or installed.
-- The link (decision 14) lives in the home folder, not in the repo: a new machine needs the one `ln -s` again. Linked
-  from another project, the skill says `uv run --project <checkout>` and nothing in it says where the checkout is, so
-  the screens run from there only if they are on `PATH` (Evidence: the run from `/tmp` found none and asked in chat).
-  Putting them there is a task of its own.
+- ~~`decide-yesno`, `decide-choose` and `decide-bisect` are not on `PATH` on the author's machine (`command -v` finds
+  nothing); the skill says they run through `uv run` in a checkout or installed.~~ Since 2026-12-15 (decision 19) all six
+  commands are on `PATH` there, and the skill says so.
+- The link (decision 14) lives in the home folder, not in the repo: a new machine needs the one `ln -s` again, and now
+  the one `uv tool install --editable .` too, both from the checkout (the README's Install). ~~Linked from another
+  project, the skill says `uv run --project <checkout>` and nothing in it says where the checkout is, so the screens run
+  from there only if they are on `PATH`.~~ They are (decision 19; Evidence, the run from `/tmp`).
+- A session whose `PATH` lacks uv's tool bin (`~/.local/bin`) still gets exit 127 and asks in chat: the pane gets the
+  caller's `PATH` (ADR 0011 decision 6), so it is no better placed. `uv tool update-shell` is the person's fix; the skill
+  does not offer it.
+- The editable install reads the checkout's `src/`, so moving or deleting the checkout breaks the commands until the same
+  command is run from the new place (expected from how an editable install works; not tried).
 - A halving drops half the list on a key. When both halves hold an option the person would take, they lose one (ADR
   0008); the skill names `u` and `s` and says nothing more about it, since a warning could lean.
 - In chat a halving repeats the whole list each turn: at most 3 turns for 8 options, 5 for 30. Not tried on a real
@@ -321,6 +348,8 @@ follows meant settling what the slogans left open:
   right, and falls back to chat on exit 3 as the text says. Not checked yet: no smoke run drove the new paragraph.
   *(2026-12-14, ADR 0024: the trial ran six screens through it, with the split supplied by the person; `uv run --project`
   was used right and every exit was 0. Still open: whether it reaches for it unprompted, and the fall back on exit 3.)*
+  *(2026-12-15, decision 19: the `uv run --project` line is gone from the skill, so the first half is moot; the screens
+  are on `PATH`.)*
 - Rank is built and published: a row in the table of screens, and the pictures paragraph (decision 13) can drop "the
   author's, not part of this repo" and go through the repo's own opener. (Bisect's rows are in: decisions 10 and 11.)
 - ~~The author wants their tool named in the skill after all.~~ Asked and answered yes on 2026-12-14 (decision 13).
@@ -499,3 +528,13 @@ follows meant settling what the slogans left open:
   - **The pictures paragraph needs no clause for `e`.** Read in `f.sort_human_tui` (not edited): `action_edit` returns
     when the pictures are drawn, and its key line shows `e` only for a text pair, so an image sort's `out.txt` holds
     only paths the skill sent.
+- After the screens were installed (2026-12-15, decision 19): `uv tool install --editable .` from the checkout built
+  `decide` 0.1.0 and put six executables in `~/.local/bin`; `command -v` finds all six, and none was found before. Run
+  from `/tmp` with a `PATH` of only `~/.local/bin:/usr/bin:/bin` (no checkout `.venv`), on a pty with a stand-in opener
+  that runs its last argument in the same terminal (a throwaway script, not in the repo): `decide-open --away-after inf --
+  decide-yesno in.txt --output answer.json`, then `y` after the screen's arm delay, exited 0 and wrote `"answer": "yes"`,
+  so the screen was found in the pane from the caller's `PATH`. Without the delay the key was lost and the run waited
+  (the arm delay, as `tests/test_opener.py` does). `decide-tree` and `decide-graph` on `tests/data/painters.toml` from
+  `/tmp` printed the JSON and the outline. `decide-yesno` with no `--output` from a plain call exits 2 (usage), not 127.
+  - **Not done.** No model was run on the changed text, in another project or elsewhere, and no real split helper opened a
+    pane from there: the pane was the stand-in.
