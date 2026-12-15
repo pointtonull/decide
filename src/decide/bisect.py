@@ -31,8 +31,13 @@ no. It ends by itself when every point is settled, or earlier when the person st
 
 The answer turns between `last_yes` and `first_no`. `last_yes` is null when no point is a yes, `first_no` is null when
 none is a no, and `undecided` lists the points between them that were not settled (empty when it ran to the end).
-`steps` are the points asked and what was answered, oldest first; a step that was undone is not there. The screen cannot
-tell an answer that contradicts an earlier one (a yes after a no further up the scale): undo is the way back.
+`steps` are the points asked and what was answered, oldest first; a step that was undone is not there.
+
+No answer can contradict an earlier one: a point the answers have settled is never asked (after a no at 1 week, 1 month
+is a no already). What the screen cannot see is a point it settles without asking: a yes at 2 weeks makes 1 week a yes
+unasked, so a person who would say no at 1 week (the scale does not run from yes to no for them), or a key pressed by
+mistake, gets a turn that agrees with every answer given and is still wrong, and nothing in the result says so. `steps`
+holds the points asked, not the ones settled by inference. Undo is the way back from a mistaken key.
 
 Keys, in both modes:
   u         undo the last step (shown only when there is one)

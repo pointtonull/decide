@@ -4,9 +4,18 @@ Project: Decide
 
 # Current
 
-- [ ] tree: try: use it on one real decision and record how it went in an ADR
-- [ ] skill: install: put the screens on PATH (uv tool install) so decide-together runs from any project, not only a checkout
-- [ ] tui: bisect: --help (module docstring) says the screen cannot tell a yes after a no above it, which cannot occur: say what it cannot see (ADR 0009)
+- [-] skill: install: put the screens on PATH (uv tool install) so decide-together runs from any project, not only a checkout
+- [-] tree: try: use it on one real decision and record how it went in an ADR
+- [ ] skill: decide-together: private decision: before the first file, ask where the tree file and the record go; the working folder only when it has no remote (ADR 0024)
+- [ ] skill: decide-together: 'give me options': look them up by every criterion given, the goal first, say source and sample size, leave out known failures (ADR 0024)
+- [ ] skill: decide-together: say in one chat line that a screen is opening and what it asks, before the call that waits on it (ADR 0024)
+- [ ] skill: decide-together: say the graph can be shown, paste decide-graph's output as it is, rerun with --only when it is too long
+- [x] tui: bisect: --help (module docstring) says the screen cannot tell a yes after a no above it, which cannot occur: say what it cannot see (ADR 0009)
+
+# Backlog
+
+# Tue 15 Dec 2026
+
 - [x] tree: decide-tree: add a plain CLI (ADR 0003 contract, no screen) that reads the tree file and writes the stop test, each open unknown's verdict and the next one by ADR 0014's ranking, as JSON
 - [x] tree: decide-tree: list the order questions (placement, pair) as candidates in the next-question ranking, one key with the unknowns (ADR 0020)
 - [x] tree: file: add an optional cost on [[unknown]] (lookup ... errand) that breaks ties, amending ADR 0019 d10 (ADR 0021)
@@ -16,13 +25,6 @@ Project: Decide
 - [x] tree: graph: draw the tree and each open unknown's verdict for the person, in the format the graphs ADR picks
 - [x] skill: decide-together: record the trial's own findings in an ADR (no rule for a private decision, 'give me options', 'should I?' as a request for a view, the 10-minute Bash cap on a screen)
 - [x] skill: decide-together: say the person can edit the question and options with [e], so an answer may be one the skill never sent
-
-# Backlog
-
-- [ ] skill: decide-together: say the graph can be shown, paste decide-graph's output as it is, rerun with --only when it is too long
-- [ ] skill: decide-together: private decision: before the first file, ask where the tree file and the record go; the working folder only when it has no remote (ADR 0024)
-- [ ] skill: decide-together: 'give me options': look them up by every criterion given, the goal first, say source and sample size, leave out known failures (ADR 0024)
-- [ ] skill: decide-together: say in one chat line that a screen is opening and what it asks, before the call that waits on it (ADR 0024)
 
 # Mon 14 Dec 2026
 

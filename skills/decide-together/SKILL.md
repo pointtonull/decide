@@ -60,8 +60,8 @@ not praise.
 
 ## Asking: screens, or chat
 
-Three screens exist, each a terminal program (`uv run` in a checkout of this repo, or installed) that takes its answer
-from the keys the person presses:
+Three screens exist, each a terminal program on `PATH` (installed with `uv tool install` from this repo's checkout, see
+its README) that takes its answer from the keys the person presses:
 
 | Command | For | Input text | Result `answer` |
 |---|---|---|---|
@@ -130,8 +130,7 @@ means the screen did not run (127: a command not found): ask in chat.
 
 A screen needs a terminal of its own, so a plain Bash call cannot run it (exit 3). `decide-open` runs it in a split pane
 next to the session, waits for the pane, and exits with the screen's own status, as above. The pane sees `decide-open`'s
-`PATH` and starts in its folder, so where the commands are not installed, run it as
-`uv run --project <checkout of this repo> decide-open -- decide-yesno ...` and the screen is found in the pane too.
+`PATH` and starts in its folder, so a screen on `PATH` is found in the pane too.
 
 It needs `DECIDE_SPLIT` (or `--split`): a command that takes a shell line as its last argument, runs it in a second pane
 and returns when the pane closes. That is the person's terminal setup and none ships here: never guess one. It opens
@@ -185,8 +184,7 @@ person to open the files and say which, and leave out how they look.
 
 A tree file is one decision written down: TOML, one file per decision, and the only state. You write it with Edit and
 Write; `decide-tree FILE` reads it and prints JSON, whether to stop and which question is next, counted from the file
-alone. Run it each turn. It is installed, or run `uv run --project <checkout of this repo> decide-tree FILE`; where it is
-not found (exit 127), go on without a file, by the rules above. The file holds the person's own words, so keep it where
+alone. Run it each turn; where it is not found (exit 127), go on without a file, by the rules above. The file holds the person's own words, so keep it where
 the record goes: the decision log's folder as `NNNN-slug.tree.toml`, or `decisions/` of the working folder when there is
 no log yet. Start it before the first question, from what the person said and what you looked up (made-up example,
 with an errand out):
