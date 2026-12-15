@@ -4,13 +4,13 @@ Project: Decide
 
 # Current
 
-- [-] skill: install: put the screens on PATH (uv tool install) so decide-together runs from any project, not only a checkout
 - [-] tree: try: use it on one real decision and record how it went in an ADR
 - [ ] skill: decide-together: private decision: before the first file, ask where the tree file and the record go; the working folder only when it has no remote (ADR 0024)
 - [ ] skill: decide-together: 'give me options': look them up by every criterion given, the goal first, say source and sample size, leave out known failures (ADR 0024)
 - [ ] skill: decide-together: say in one chat line that a screen is opening and what it asks, before the call that waits on it (ADR 0024)
 - [ ] skill: decide-together: say the graph can be shown, paste decide-graph's output as it is, rerun with --only when it is too long
 - [x] tui: bisect: --help (module docstring) says the screen cannot tell a yes after a no above it, which cannot occur: say what it cannot see (ADR 0009)
+- [x] skill: install: put the screens on PATH (uv tool install) so decide-together runs from any project, not only a checkout
 
 # Backlog
 

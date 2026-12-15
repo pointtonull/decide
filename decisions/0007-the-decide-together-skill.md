@@ -51,7 +51,8 @@ follows meant settling what the slogans left open:
 1. **The skill is `skills/decide-together/SKILL.md`**, about 100 lines and 6.6 KB (ADR 0001 faulted a 75 KB prompt);
    120 lines and 7.7 KB after the halving mode of bisect was added, 141 lines and 10.3 KB after its threshold mode
    (both 2026-12-13), 148 lines and 11.0 KB after the opener (decision 12), 180 lines and 13.7 KB after the pictures (decision 13), 355 lines and 24.6 KB after the tree file (decisions 15 to 17;
-   the new section is 9.9 KB, 2.3 KB of it the example), 375 lines and 26.6 KB after the edit key (decision 18, 2.0 KB).
+   the new section is 9.9 KB, 2.3 KB of it the example), 375 lines and 26.6 KB after the edit key (decision 18, 2.0 KB),
+   373 lines and 26.4 KB after the install (decision 19, which only removed text).
    How it gets installed: decision 14.
 2. **Four rules hold always**: one question per turn, with the question last in the reply; no recommendation until
    asked; facts are looked up and only judgments are asked; never answer for the person. When asked what Claude would
@@ -294,7 +295,8 @@ follows meant settling what the slogans left open:
 - Two lines between questions are allowed: what an answer settled and, with a tree file, why this question is next. Both
   are places where a lean can get in: "hiring is best" under an answer is a fact of the table, but said to a person
   choosing it reads as a verdict, and the text asks for who would stand and no more.
-- The skill is 375 lines and 26.6 KB (355 and 24.6 KB before decision 18), 1.8 times what it was before the tree file, and
+- The skill is 373 lines and 26.4 KB (375 and 26.6 KB before decision 19, 355 and 24.6 KB before decision 18), 1.9 times
+  what it was before the tree file, and
   most of the growth is one section the model reads every time it is loaded, tree or no tree. If a run shows it skipping the section, or a decision with no tree paying for it,
   the section moves to a file beside `SKILL.md` that is read when a tree is started.
 - A model that follows the text writes the tree file by hand, so a wrong cell is a wrong table: the reader refuses what
