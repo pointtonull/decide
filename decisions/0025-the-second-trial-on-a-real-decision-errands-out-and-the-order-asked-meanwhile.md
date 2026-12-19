@@ -63,16 +63,17 @@ the request goes out; do not ask it again.
 
 **What happened.** The ending "working for a new backer, with the next step to apply for again" got "depends", with the
 note that a rule about to change would lengthen the wait for that step. **The model had found that rule in its own
-look-up before the first question and wrote the ending's words without it**; the person caught what the words left out.
+look-up before the first screen and wrote the ending's words without it**; the person caught what the words left out.
 SKILL.md's step 1 of "Each turn" ("an outcome that splits in two: edit the cells it touches and say so in a step's `note`") covered it:
 two outcomes, one new unknown, two cells, the reader exited 0. The person then said yes to both halves, so the split cost two
 screens and moved no `standing`. Its unknown (which half applies) **moved nothing on `standing` at any point, not even
-with all 16 order rows in**: it ranked last of the five errands, and `decide-graph` marked it "the order does not say"
-to the end. It can matter only once other errands come back (with an offer and an endorsement both in, the half decides
-which of two options is better). After the twelfth order answer, the first to place the ten-year half below the ending
-that the five-year half had beaten, the model told the person the errand "now matters"; **the tree did not say that**,
-and the line was the model's own, not the ranking's. **Reading.** Nothing to change in the text. The fault was the wording
-of the ending, not the rule, and then a claim the ranking did not make.
+with all 16 order rows in**: `decide-tree` said both answers leave the same options standing, and `decide-graph` marked it
+"the order does not say" to the end. **The model's own expectation was wrong**: when it first read the graph, its log
+noted that this errand would move nothing "until the pair on the ten-year ending is answered"; that pair and two more
+were answered, and the final graph still said the same. **Reading.** Nothing to change in the text. The fault was the
+wording of the ending, not the rule. Why the unknown stays at zero is the model's reading, not checked in the reader:
+it matters only together with another unknown (an outside offer; the half decides which of two options is better once the
+offer is in), and each unknown is scored alone. Evidence for ADR 0014's ranking, noted (Revisit when).
 
 ### Finding 3: a look-up can end silent, and a first look-up can be second-hand
 
@@ -89,7 +90,7 @@ point an errand, with its request grouped with any other errand to the same part
 
 ### Finding 4: two of the errands are the options' own actions
 
-**What happened.** Of the five unknowns left out, two ("does anyone offer me this?", "does a body endorse this?") are what
+**What happened.** Of the five unknowns left waiting, two ("does anyone offer me this?", "does a body endorse this?") are what
 working on those options consists of, and one (an official decision already pending) can only be waited on. The send-now
 question (ADR 0021) was asked once and answered yes, after the 3-hour gap, so it started work on two options before the
 person had placed any ending. **Reading.** The skill's text handled it: an errand is asked once, sent as a request, and
@@ -99,32 +100,38 @@ yet shows it mattering.
 ### Finding 5: with no order said, every candidate tied, and nine pairs moved nothing
 
 **What happened.** The person said no order at the start, so all 25 candidates tied and `next` came by cost and then by
-the outcomes' place in the file. Seven placements came first, the first of them an ending anyone would accept. **One**
+the outcomes' place in the file. Eight placements came first, one of them an ending anyone would accept. **One**
 answer changed `standing` (the second "no" to a bad ending ruled an option out by dominance); **none of the nine pairs
-did**, and each run said so ("moves nothing yet", equal classes), as the skill says to, with the person told each time
-and offered the way out ("say so and I'll stop asking pairs"). They answered every one. **Three of the last four pairs
-were implied by the earlier answers** (a chain of four endings the person had ordered by three pair answers); the tree asks
-them anyway, since ADR 0019 decision 6 reads no transitive closure. The person was told the three followed and offered
-"take the chain"; they did not take it, and answered each screen in 14 to 47 seconds. **Reading.** Evidence for ADR 0019
-decision 6's and ADR 0020's closure measurements, on one real decision: 3 of 9 pairs. No change proposed (Revisit when).
+did**, and each run said so ("moves nothing yet"), as the skill says to. The person was told, and answered every
+pair. **Three of the nine pairs were implied by earlier
+answers** (each by a chain of two or three of them); the tree asks them anyway, since ADR 0019 decision 6 reads no
+transitive closure. The person was told each followed from the chain and offered "take the chain"; they did not take it
+and answered each of the three in under a minute. **The person's own tasks point the other way from "they accepted the
+screens".** Within minutes of the last pair, two tasks of theirs appeared in TODO.md, both about this skill and both
+in progress: one asks for a sorting screen in place of the a/b keystrokes for the order of preference
+(the pair screens), the other that the next question be prepared before the current answer is in, so that the flow feels
+more responsive. Whether the trial prompted them was not asked; the timing (an empty task line was committed 3 minutes
+after the last pair) is the only evidence. **Reading.** Evidence for ADR 0019 decision 6's and ADR 0020's closure
+measurements, on one real decision: 3 of 9 pairs. And, on timing alone, a hint that nine pair screens in a row felt slow
+or clumsy (the first task proposes a screen that takes the order at once). Both tasks exist; none is added here. No change proposed to the closure (Revisit when).
 
 ### Finding 6: a ruling-out rests on rows the person never saw
 
 **What happened.** An option ("leave") was ruled out once the person had said that both ways of ending up elsewhere were
 not acceptable: the tree read the two as one class, since the person had not ordered them, and found another option never
 worse and sometimes better. The endings' words and the cells that lead to them (that a "no" from an outside party leads to
-a forced departure) were the model's drawing, written into the file with a step's `note` saying so, and not shown to the
+a forced exit) were the model's drawing, written into the file with a step's `note` saying so, and not shown to the
 person. The skill's rule 5 was followed: the ruling, its reason and the invitation to correct it ("if being forced out is
 worse to you, say so and I'll replace the row") were in the chat; none came. The ruling's named dominator changed between
 two runs (it names one, the first it finds), so the line has to name the latest run's. **Reading.** The rule worked; the
-drawn cells are the model's reading, and a "no" to a bad ending took about 30 seconds and removed an option. Noted and
+drawn cells are the model's reading, and the "no" to a bad ending that removed an option took 11 seconds. Noted and
 left; revisit if a person disowns a ruling.
 
 ### Finding 7: `decide-graph` is not in the skill, and its output runs long
 
 **What happened.** The skill does not mention `decide-graph` (the open task `skill: decide-together: say the graph can be
 shown, ...` is about this). It was run twice, shown to the person as it came out, and read: the outline is 20 to 21 lines
-and 3.2 to 3.5 thousand characters, and **every branch repeats every option's name in full**, so lines run past 300
+and 3.2 to 3.5 thousand characters, and **every branch repeats every option's name in full**, so the longest line is 303
 characters. It showed what the chat had said less plainly: the ruled-out option with its dominator, what each errand's
 two answers would leave standing, and (the second time) that the order questions were all asked. **Reading.** Useful to the
 person as a state-of-play after the first order answers; the repeated names are the cost. No new task: this is evidence for
@@ -138,7 +145,8 @@ decision came as "what should I do about ...?", which ends in "?": under the aut
 answer, so the model answered read-only and did not start; the person then said "let's use this question to test the
 skill". That is ADR 0024 finding 3's "should I?" in other words, and the author's collision of ADR 0024's last bullet;
 the person's go-ahead resolved it without saying whether they wanted a view. (c) The 10-minute cap on a screen (ADR 0024
-finding 4) came back on the first screen, with the chat saying a pane was waiting. **Reading.** Nothing new beyond a second
+finding 4) came back on the first screen, although the chat had said a pane was opening and what it asked; the 3-hour
+gap was at night and is unexplained. **Reading.** Nothing new beyond a second
 occurrence; the staging (the person was asked for a decision to try) weighs on (a) and (b) as in ADR 0024.
 
 3. **Two follow-up tasks are added, for findings 1 and 3**, and a third to resume the trial when the errands return.
@@ -165,8 +173,8 @@ occurrence; the staging (the person was asked for a decision to try) weighs on (
   send-now question, the ruling-out and the split all behaved as the skill and the ADRs say, with one gap (finding 1)
   that sent the interview in a circle until the model made the unknown an errand.
 - A model that finishes the interview at `next` null with errands out leaves a private file with unanswered requests and no
-  record. The person has to send the requests (the model cannot) and bring the answers back; nothing in the skill says
-  how the second session finds the file (the person points to it, which the skill says).
+  record. The person has to send the requests (the model cannot) and bring the answers back, and the second session finds
+  the file only if the person points to it, as the skill says.
 - ADR 0007's revisit line on running the screens unprompted is partly answered: the model used `decide-open` with the
   split it was told, from `PATH`, and the 19 screens exited 0.
 
@@ -178,6 +186,8 @@ occurrence; the staging (the person was asked for a decision to try) weighs on (
 - A second real decision with a "depends" or "I don't know" on an unknown: whether finding 1's text is enough.
 - A second decision where the order is not given and an interview reaches its pairs: whether three implied in nine repeats,
   and so whether ADR 0019 decision 6 should close the order.
+- An unknown that matters only together with another keeps scoring zero (finding 2): read the reader on a second
+  decision where two errands are out, and see whether ADR 0014's ranking should look at pairs of unknowns.
 - A person disowns a ruling-out: show the cells to the person before the first one.
 - Findings 2 and 3 on a decision with no outside rule to read.
 
