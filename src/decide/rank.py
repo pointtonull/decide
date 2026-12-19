@@ -22,8 +22,9 @@ was said). `steps` are the pairs asked and what was answered (`left`, `right` or
 undone is not there. The left item is always the one that comes first in the list.
 
 What it cannot see: an item is compared with the first item of a tier, so one tied with several is placed by that first
-one, and answers that go in a circle (a over b, b over c, c over a) are not noticed: they give some order, and `steps`
-holds what was said. Undo is the way back from a mistaken key.
+one, and a taste that goes in a circle (a over b, b over c, c over a) is not noticed: the pair that would close the
+circle is never asked, so the order comes out as a, b, c and `steps` holds what was said. Undo is the way back from a
+mistaken key.
 
 Keys:
   h, left   the left item is better
@@ -66,6 +67,7 @@ from decide.common import (
     reattach_terminal,
     run_app,
 )
+
 
 class Ask(NamedTuple):
     """The pair to ask next: `left` comes before `right` in the list. `placed` items are in the tiers, and `span` tiers

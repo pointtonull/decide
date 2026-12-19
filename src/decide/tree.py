@@ -16,13 +16,13 @@ import argparse
 import json
 import sys
 from collections import defaultdict
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from fractions import Fraction
 from itertools import combinations, permutations, product
 from math import inf
 
 from decide.common import EXIT_ANSWERED, EXIT_INPUT, EXIT_OUTPUT, Unusable, check_output, write_result
-from decide.treefile import COSTS, load_file
+from decide.treefile import COSTS, Fact, OrderStatement, load_file
 
 ACCEPTABLE, NOT_ACCEPTABLE = "acceptable", "not_acceptable"
 RUNG = {name: rank for rank, name in enumerate(COSTS)}
@@ -244,6 +244,7 @@ class Question:
     inert: bool = False
     errand_out: bool = False
     extra: dict = field(default_factory=dict)
+    hypotheses: list = field(default_factory=list)  # an order question: per answer, the (kind, ids) statement it says
     judgements: list = field(default_factory=list)
     verdict: str = ""
     worst: int = 0
@@ -325,7 +326,9 @@ def order_questions(table, statements, order, base, first):
         scenarios = [(table.everything, Order([*statements, (*hypothesis, inf)])) for hypothesis in hypotheses]
         cost = PLACEMENT_COST if kind == "placement" else PAIR_COST
         questions.append(
-            Question(kind, ident, text, labels, says, scenarios, cost, first + len(questions), extra=extra)
+            Question(
+                kind, ident, text, labels, says, scenarios, cost, first + len(questions), extra=extra, hypotheses=hypotheses
+            )
         )
 
     for outcome in ids:
@@ -385,8 +388,9 @@ def contradictions(table, order):
     return found
 
 
-def evaluate(tree):
-    """The whole reading of a tree, as the JSON result."""
+def evaluate(tree, ahead=None):
+    """The whole reading of a tree, as the JSON result. `ahead` is the id of a question (or `next`) to read one answer
+    ahead of (ADR 0026): the result then holds an `ahead` key with the reading after each of its answers."""
     table = Table(tree)
     statements = [(order.kind, order.ids, order.step) for order in tree.orders]
     order = Order(statements)
@@ -418,7 +422,7 @@ def evaluate(tree):
     gaps = table.gaps()
     names = {option.id: option.name for option in tree.options}
     open_ids = {unknown.id for unknown in table.open}
-    return {
+    result = {
         "tool": "tree",
         "decision": tree.decision,
         "options": [{"id": option.id, "name": option.name} for option in table.options],
@@ -453,6 +457,45 @@ def evaluate(tree):
         },
         "waiting": [q.id for q in waiting] if not stop else [],
     }
+    if ahead is not None:
+        result["ahead"] = look_ahead(tree, result, questions, ahead)
+    return result
+
+
+def look_ahead(tree, result, questions, wanted):
+    """ADR 0026: the reading of this tree after each answer to one question, a level deep and never stored.
+
+    `wanted` is a question's id, or `next`. Each answer is added to a copy of the tree as the row the skill writes for it
+    (a fact for an unknown; a statement of the order, dated after every step, for a placement or a pair), and the copy is
+    read like the file. What it says is what the file would say once the answer is in, and the skill checks it by
+    running `decide-tree` on the real file."""
+    if wanted == "next":
+        if result["next"] is None:
+            raise Unusable(EXIT_INPUT, "--ahead next: there is no next question to read ahead of")
+        wanted = result["next"]["id"]
+    asked = next((q for q in questions if q.id == wanted), None)
+    if asked is None:
+        known = ", ".join(q.id for q in questions) or "none"
+        raise Unusable(EXIT_INPUT, f"--ahead {wanted}: not an open question of this tree (open: {known})")
+    step = max((s.number for s in tree.steps), default=0) + 1
+    then = []
+    for index, label in enumerate(asked.labels):
+        if asked.kind == "unknown":
+            changed = replace(tree, facts=[*tree.facts, Fact(asked.id, "(ahead)", answer=label)])
+        else:
+            kind, ids = asked.hypotheses[index]
+            changed = replace(tree, orders=[*tree.orders, OrderStatement(kind, ids, "(ahead)", step)])
+        after = evaluate(changed)
+        entry = {"answer": label}
+        if asked.says[index] is not None:
+            entry["says"] = asked.says[index]
+        entry.update({key: after[key] for key in ("stop", "best", "standing", "ruled_out", "contradictions", "waiting")})
+        entry["next"] = None
+        if after["next"] is not None:
+            candidate = next(c for c in after["candidates"] if c["id"] == after["next"]["id"])
+            entry["next"] = {**candidate, "passed_over": after["next"]["passed_over"]}
+        then.append(entry)
+    return {"id": asked.id, "kind": asked.kind, "question": asked.question, "then": then}
 
 
 def describe(question, ranked):
@@ -489,11 +532,21 @@ def parse_args(argv):
         epilog=(
             "Exit codes: 0 read, 2 the tree file is unusable (the message names the row), 3 the output is unusable. "
             "Result keys: stop, best, standing, ruled_out, settled, gaps, contradictions, candidates (every open unknown "
-            "and order question: verdict, rank, key, cost and who stands under each answer), next, waiting."
+            "and order question: verdict, rank, key, cost and who stands under each answer), next, waiting; with "
+            "--ahead, ahead (the reading after each answer to one question)."
         ),
     )
     parser.add_argument("tree", nargs="?", default="-", help="the tree file, TOML (default or '-': stdin)")
     parser.add_argument("-o", "--output", help="write the JSON to this file, replaced whole (default: stdout)")
+    parser.add_argument(
+        "--ahead",
+        metavar="ID",
+        help=(
+            "also read one answer ahead of the question ID (a candidate's id, or `next`): the result gains an `ahead` "
+            "key with, for each of its answers, the stop test, who stands and the next question after it (ADR 0026). "
+            "Nothing is written; the file is read as it is"
+        ),
+    )
     return parser.parse_args(argv)
 
 
@@ -505,7 +558,7 @@ def run(argv):
             raise Unusable(EXIT_INPUT, "no tree file: give a path, or pipe the file in")
         if args.output:
             check_output(args.output)
-        result = evaluate(load_file(args.tree))
+        result = evaluate(load_file(args.tree), ahead=args.ahead)
     except Unusable as error:
         print(f"decide-tree: {error}", file=sys.stderr)
         return error.code

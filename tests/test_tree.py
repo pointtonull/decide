@@ -643,3 +643,131 @@ def test_the_module_runs_as_a_command(tmp_path):
         [sys.executable, "-m", "decide.tree", str(tmp_path / "x")], capture_output=True, text=True, timeout=60
     )
     assert bad.returncode == EXIT_INPUT and bad.stdout == ""
+
+
+# ---- reading one answer ahead (ADR 0026) ----
+
+# a is good when u is y and bad when n; b is ok: u decides, and the order is said, so u is next and each answer stops
+AHEAD_CELLS = [("a", {"u": "y"}, "good"), ("a", {"u": "n"}, "bad"), ("b", {}, "ok")]
+AHEAD_ORDER = [("better", ["good", "ok", "bad"])]
+# a leads to good and b to bad, whatever happens: the pair (good, bad) is the one comparison the choice needs
+PAIR_CELLS = [("a", {}, "good"), ("b", {}, "bad")]
+
+READ = ("stop", "best", "standing", "ruled_out", "contradictions", "waiting")
+
+
+def ahead_text(**extra):
+    return make("ab", {"u": {}}, ["good", "ok", "bad"], AHEAD_CELLS, **extra)
+
+
+def pair_text(**extra):
+    return make("ab", {}, ["good", "bad"], PAIR_CELLS, **extra)
+
+
+def reading(result):
+    """What a branch of `ahead` promises and the real file's result delivers: the stop test, who stands, what is next."""
+    nxt = result["next"]
+    out = {key: result[key] for key in READ}
+    out["next"] = None if nxt is None else (nxt["id"], nxt["passed_over"], candidates(result)[nxt["id"]]["answers"])
+    return out
+
+
+def branch_reading(entry):
+    nxt = entry["next"]
+    out = {key: entry[key] for key in READ}
+    out["next"] = None if nxt is None else (nxt["id"], nxt["passed_over"], nxt["answers"])
+    return out
+
+
+def test_without_ahead_the_result_has_no_ahead_key_and_with_it_nothing_else_changes():
+    tree = load(painters(98))
+    plain = evaluate(tree)
+    assert "ahead" not in plain
+    with_ahead = evaluate(tree, ahead="next")
+    assert json.dumps({k: v for k, v in with_ahead.items() if k != "ahead"}) == json.dumps(plain)
+
+
+def test_ahead_of_an_unknown_reads_each_answer_as_the_fact_written():
+    result = evaluate(load(ahead_text(orders=AHEAD_ORDER)), ahead="next")
+    assert result["next"]["id"] == "u" and result["ahead"]["id"] == "u" and result["ahead"]["kind"] == "unknown"
+    assert [entry["answer"] for entry in result["ahead"]["then"]] == ["y", "n"]
+    for entry in result["ahead"]["then"]:
+        written = go(ahead_text(orders=AHEAD_ORDER, facts=[("u", entry["answer"])]))
+        assert branch_reading(entry) == reading(written), entry["answer"]
+    stops = {entry["answer"]: (entry["stop"], entry["best"]) for entry in result["ahead"]["then"]}
+    assert stops == {"y": (True, ["a"]), "n": (True, ["b"])}
+
+
+def test_ahead_of_a_placement_reads_yes_as_acceptable_and_no_as_not_acceptable():
+    text = pair_text()
+    result = evaluate(load(text), ahead="placement:good")
+    assert [(e["answer"], e["says"]) for e in result["ahead"]["then"]] == [
+        ("yes", "'good' is acceptable"),
+        ("no", "'good' is not acceptable"),
+    ]
+    for entry, kind in zip(result["ahead"]["then"], ("acceptable", "not_acceptable"), strict=True):
+        written = go(pair_text(orders=[(kind, ["good"], "q3")]))
+        assert branch_reading(entry) == reading(written), kind
+
+
+def test_ahead_of_a_pair_reads_better_worse_and_same_as_the_statements_written():
+    result = evaluate(load(pair_text()), ahead="next")
+    assert result["next"]["id"] == "pair:good:bad" and result["ahead"]["kind"] == "pair"
+    rows = {"better": ("better", ["good", "bad"]), "worse": ("better", ["bad", "good"]), "same": ("same", ["good", "bad"])}
+    assert [e["answer"] for e in result["ahead"]["then"]] == list(rows)
+    for entry in result["ahead"]["then"]:
+        kind, ids = rows[entry["answer"]]
+        written = go(pair_text(orders=[(kind, ids, "q3")]))
+        assert branch_reading(entry) == reading(written), entry["answer"]
+    stops = {e["answer"]: (e["stop"], e["best"]) for e in result["ahead"]["then"]}
+    assert stops == {"better": (True, ["a"]), "worse": (True, ["b"]), "same": (True, ["a", "b"])}
+
+
+def test_ahead_of_a_question_that_is_not_next_is_allowed_and_an_unknown_id_is_not():
+    result = evaluate(load(ahead_text()), ahead="placement:good")
+    assert result["next"]["id"] != "placement:good" and result["ahead"]["id"] == "placement:good"
+    with pytest.raises(Unusable) as error:
+        evaluate(load(ahead_text()), ahead="nothing")
+    assert error.value.code == EXIT_INPUT and "nothing" in str(error.value) and "placement:good" in str(error.value)
+
+
+def test_ahead_of_next_with_no_next_question_is_refused():
+    stopped = go(painters(1000))
+    assert stopped["next"] is None
+    with pytest.raises(Unusable) as error:
+        evaluate(load(painters(1000)), ahead="next")
+    assert error.value.code == EXIT_INPUT and "no next question" in str(error.value)
+
+
+def test_a_branch_names_the_question_after_it_with_the_answers_its_why_line_needs():
+    result = evaluate(load(painters(98)), ahead="next")
+    assert result["next"]["id"] == "quote"
+    after = {e["answer"]: e for e in result["ahead"]["then"]}["within"]
+    assert after["next"]["id"] == "weekend" and after["next"]["passed_over"] == []
+    assert [a["answer"] for a in after["next"]["answers"]] == ["free", "busy"]
+    assert all({"standing", "best", "classes"} <= a.keys() for a in after["next"]["answers"])
+
+
+def test_reading_ahead_leaves_the_tree_it_was_given_alone():
+    tree = load(ahead_text(orders=AHEAD_ORDER))
+    facts, orders = list(tree.facts), list(tree.orders)
+    first = json.dumps(evaluate(tree, ahead="next"))
+    assert tree.facts == facts and tree.orders == orders
+    assert json.dumps(evaluate(tree, ahead="next")) == first
+
+
+def test_run_with_ahead_prints_the_branches_and_refuses_an_unknown_question(tmp_path, capsys):
+    path = tmp_path / "tree.toml"
+    path.write_text(ahead_text(orders=AHEAD_ORDER))
+    assert run([str(path), "--ahead", "next"]) == 0
+    printed = json.loads(capsys.readouterr().out)
+    assert [e["answer"] for e in printed["ahead"]["then"]] == ["y", "n"]
+    assert run([str(path), "--ahead", "nothing"]) == EXIT_INPUT
+    captured = capsys.readouterr()
+    assert captured.out == "" and captured.err.startswith("decide-tree: --ahead nothing")
+
+
+def test_reading_ahead_of_a_big_table_stays_quick():
+    # ADR 0026: the work is one reading per answer, so the biggest table still takes about a second, not minutes
+    tree = load(make("ab", {f"u{n}": {} for n in range(12)}, ["good", "bad"], [("a", {}, "good"), ("b", {}, "bad")]))
+    assert evaluate(tree, ahead="next")["ahead"]["then"]
