@@ -4,7 +4,6 @@ Project: Decide
 
 # Current
 
-- [-] skill: decide-together: ui: rather than asking for a/b keystrokes use an ui like f.sort_human to sort the order of preference
 - [ ] skill: decide-together: private decision: before the first file, ask where the tree file and the record go; the working folder only when it has no remote (ADR 0024)
 - [ ] skill: decide-together: 'give me options': look them up by every criterion given, the goal first, say source and sample size, leave out known failures (ADR 0024)
 - [ ] skill: decide-together: say in one chat line that a screen is opening and what it asks, before the call that waits on it (ADR 0024)
@@ -13,6 +12,7 @@ Project: Decide
 - [x] skill: install: put the screens on PATH (uv tool install) so decide-together runs from any project, not only a checkout
 - [x] tree: try: use it on one real decision and record how it went in an ADR
 - [x] skill: decide-together: some effort should be made to make it async; pre-emptively prepare the next question before the answer for the current one is in; to make the decision flow feel more responsive
+- [x] skill: decide-together: ui: rather than asking for a/b keystrokes use an ui like f.sort_human to sort the order of preference
 
 # Backlog
 
