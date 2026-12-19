@@ -5,6 +5,7 @@ Project: Decide
 # Current
 
 - [-] tree: try: use it on one real decision and record how it went in an ADR
+- [ ] 
 - [ ] skill: decide-together: private decision: before the first file, ask where the tree file and the record go; the working folder only when it has no remote (ADR 0024)
 - [ ] skill: decide-together: 'give me options': look them up by every criterion given, the goal first, say source and sample size, leave out known failures (ADR 0024)
 - [ ] skill: decide-together: say in one chat line that a screen is opening and what it asks, before the call that waits on it (ADR 0024)
