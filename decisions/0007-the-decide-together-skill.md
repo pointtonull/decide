@@ -58,7 +58,9 @@ follows meant settling what the slogans left open:
    120 lines and 7.7 KB after the halving mode of bisect was added, 141 lines and 10.3 KB after its threshold mode
    (both 2026-12-13), 148 lines and 11.0 KB after the opener (decision 12), 180 lines and 13.7 KB after the pictures (decision 13), 355 lines and 24.6 KB after the tree file (decisions 15 to 17;
    the new section is 9.9 KB, 2.3 KB of it the example), 375 lines and 26.6 KB after the edit key (decision 18, 2.0 KB),
-   373 lines and 26.4 KB after the install (decision 19, which only removed text).
+   373 lines and 26.4 KB after the install (decision 19, which only removed text), 435 lines and 32.7 KB after the rank
+   screen and the look-ahead (decisions 20 and 21 together, measured 2026-12-19; the look-ahead's share is about 32
+   lines and 3.2 KB, 2.9 KB of it the new section).
    How it gets installed: decision 14.
 2. **Four rules hold always**: one question per turn, with the question last in the reply; no recommendation until
    asked; facts are looked up and only judgments are asked; never answer for the person. When asked what Claude would
@@ -306,6 +308,9 @@ follows meant settling what the slogans left open:
     - **Rows**: one step, `how = "sort"`, `reply` one string per tier; `same` for each tier of more than one outcome, and
       `better` once for every way to take one outcome from each tier (a `better` list is one statement, no closure across
       statements). `tests/test_skill_rank.py` reads them back.
+    - **Decision 19's list of installed commands grows by `decide-rank`**: the entry point is in `pyproject.toml` and
+      `uv tool install --editable .` was run again (tried: "Installed 7 executables", `command -v decide-rank` found it).
+      It also ran through the real `decide-open` with `sh -c` as the split command, on a pty: exit 0, the tiers written.
     - **Unchanged**: decision 16's placement bullet (`decide-yesno`), its "no ranking of everything first", and every
       other decision.
 21. **The skill runs a screen as a background call when there is a tree file, and prepares the next question while it is
@@ -320,7 +325,9 @@ follows meant settling what the slogans left open:
       screen's input and two lines per answer, for an unknown or a placement on `decide-yesno` or `decide-choose` only,
       never for a pair, a stop or an errand; at the notice, check the exit status, `question` and `answer`, write the
       rows, run `--ahead next`, and open the prepared screen only if the question to ask is the prepared one; chat typed
-      meanwhile is a turn of its own). It adds about 28 lines and 2.6 KB to the skill.
+      meanwhile is a turn of its own). The first screen of a session runs in the foreground, so a missing pane shows at
+      once, and a status other than 0 at a notice goes by the exit-status paragraph. It adds about 32 lines and 3.2 KB to
+      the skill.
     - **Rules 1 and 4 hold:** one pane is open at a time, and no row is written for an answer not given.
     - **Not tried with a model.** ADR 0026's Revisit lines say what a trial reads.
 
@@ -331,8 +338,8 @@ follows meant settling what the slogans left open:
 - Two lines between questions are allowed: what an answer settled and, with a tree file, why this question is next. Both
   are places where a lean can get in: "hiring is best" under an answer is a fact of the table, but said to a person
   choosing it reads as a verdict, and the text asks for who would stand and no more.
-- The skill is 373 lines and 26.4 KB (375 and 26.6 KB before decision 19, 355 and 24.6 KB before decision 18), 1.9 times
-  what it was before the tree file, and
+- The skill is 435 lines and 32.7 KB (373 and 26.4 KB before decisions 20 and 21, 375 and 26.6 KB before decision 19,
+  355 and 24.6 KB before decision 18), 2.4 times what it was before the tree file, and
   most of the growth is one section the model reads every time it is loaded, tree or no tree. If a run shows it skipping the section, or a decision with no tree paying for it,
   the section moves to a file beside `SKILL.md` that is read when a tree is started.
 - A model that follows the text writes the tree file by hand, so a wrong cell is a wrong table: the reader refuses what

@@ -114,5 +114,8 @@ its code:
   the arm guard and double taps, the editor (answers kept, dropped, ending by itself), bad input, and the real command on
   a pty (a question file, a pipe, a cancel, a fake editor). `tests/test_skill_rank.py` (15): the rows read back as the
   tiers say for every pair, and a run with a row left out fails.
-- **Not tried**: a real decision, and a real split pane through `decide-open` (the pty tests start `python -m decide.rank`
-  in a terminal of their own). The look at the screen's layout is the pilot's, at 80x24, not a person's.
+- **Run through the opener**: `decide-open --split "sh -c" -- decide-rank in.txt --output out.json` on a pty, three
+  answers: exit 0 and `[["painted by me", "hired out"], ["old colour stays"]]` written. The layout was read from the
+  pilot's widget regions at 80x24 and 50x20 (cards side by side, the keys line inside the screen).
+- **Not tried**: a real decision, and the author's own split helper (the opener's generic path was run with `sh -c`, not
+  a pane). Nobody has looked at the screen but the pilot.

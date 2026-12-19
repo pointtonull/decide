@@ -152,7 +152,7 @@ def parser():
     p = argparse.ArgumentParser(
         prog="decide-open",
         usage="decide-open [--split CMD] [--away-after SECONDS] -- SCREEN [ARGS...]",
-        description="Run a screen (decide-yesno, decide-choose, decide-bisect) in a split pane and wait for it. "
+        description="Run a screen (decide-yesno, decide-choose, decide-bisect, decide-rank) in a split pane and wait for it. "
         "Exits with the screen's own status: 0 answered, 1 cancelled (or the pane was closed), 2 the input is "
         "unusable, 3 nothing was asked (no way to open a pane, the person is away, no terminal).",
         epilog="The screen's answer is in the file given to its --output. The pane sees this command's PATH, locale and "

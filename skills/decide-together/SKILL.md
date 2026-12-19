@@ -152,9 +152,9 @@ It needs `DECIDE_SPLIT` (or `--split`): a command that takes a shell line as its
 and returns when the pane closes. That is the person's terminal setup and none ships here: never guess one. It opens
 nothing, and exits 3 with the reason on stderr, when `DECIDE_SPLIT` is unset or the person has been away from the
 keyboard for five minutes. A wait can take minutes, and the notice of a call that moves to the background is the one to
-wait for: never poll or ask again. With a tree file, run the screen as a background call (`run_in_background`) and
-prepare the next question while it is open ("While a screen is open", under "The tree file"). Without one, use the
-longest Bash timeout.
+wait for: never poll or ask again. With a tree file, run each screen after the first as a background call
+(`run_in_background`) and prepare the next question while it is open ("While a screen is open", under "The tree
+file"). Otherwise use the longest Bash timeout.
 
 **Without a pane** (`DECIDE_SPLIT` unset (say so once), exit 3, the command is not found, the person is away), ask the same thing in chat, with the same rules: yes/no as
 "yes / no / depends (on what?)", a pick as lettered options, a halving as one turn per step: the two halves lettered
@@ -382,16 +382,19 @@ interview.
 few labels, so `ahead` in the result reads the file once for each: `then` has, per answer, the `stop`, `best`,
 `standing`, `ruled_out`, `contradictions`, `waiting` and `next` that the file would give if that answer were written (an
 unknown's answers; `yes` or `no` for a placement). A screen whose answer is no one label (`decide-rank`, `decide-bisect`)
-has nothing to read ahead. Launch the screen as a background call, then, for each answer whose `next` is an unknown or a
-placement you would put on `decide-yesno` or `decide-choose` (not a `stop`, a contradiction, a null `next`, an errand, a
-look-up, a threshold, a ranking or a pair: a rank run's list needs candidates `ahead` does not hold), write what you will
-need: `$dir/<answer>.in.txt` is that screen's input and `$dir/<answer>.say.txt` the two lines of step 4 and 5, from that
-branch's `ruled_out`, `standing` and `next`. Every other answer gets nothing and a full turn. End the reply there: the
-screen is the question. At its notice, which carries only the exit status:
+has nothing to read ahead. Run the session's first screen in the foreground, so a missing pane shows at once (exit 3, see
+"Without a pane"); once a screen has opened, launch each next one as a background call, then, for each answer whose
+`next` is an unknown or a placement you would put on `decide-yesno` or `decide-choose` (not a `stop`, a contradiction, a
+null `next`, an errand, a look-up, a threshold, a ranking or a pair: a rank run's list needs candidates `ahead` does not
+hold), write what you will need, all of it in one call: `$dir/<answer>.in.txt` is that screen's input and
+`$dir/<answer>.say.txt` the two lines of step 4 and 5, from that branch's `ruled_out`, `standing` and `next`. Every
+other answer gets nothing and a full turn. End the reply there: the screen is the question. At its notice, which carries
+only the exit status:
 
 1. Read `answer.json`. Exit status 0, `question` the one you sent and `answer` one of the answers in `then` (read as
-   step 4 and "A placement" read them), else nothing prepared is used: go by "The person can edit what you asked" and
-   "A cancel", and a "depends" is a full turn.
+   step 4 and "A placement" read them), else nothing prepared is used: for any other status go by the exit-status
+   paragraph above (the person may have gone away: exit 3, ask in chat), by "The person can edit what you asked" and
+   "A cancel"; a "depends" is a full turn.
 2. Do steps 1 and 2 as always: write the step and rows for that answer, run `decide-tree FILE --ahead next`.
 3. When `stop` is false, nothing contradicts, and the question you would ask has the id that was prepared for that
    answer, say its two lines and open its screen the same way, preparing from this run's `ahead`. Else go on from step 3
@@ -401,8 +404,9 @@ The reading is derived: never write it to the file, and never a row for an answe
 time. What the person types in chat while the pane is open is a turn of its own: answer it in a line and open no
 screen; if it changes the file (an option, a constraint, an order), nothing prepared is used. What this saves is the
 time you take to compose the next screen, not the calls, and only when the answer is the usual one: step 3 decides, so
-the next question is never taken as known. With no tree file there is nothing to read ahead: run the screen in the
-foreground.
+the next question is never taken as known. A person who answers before you are done has waited for all of it, so keep
+it short. With no tree file there is nothing to read ahead, and where a call cannot run in the background, or the person
+asks, the screen runs in the foreground and nothing is prepared.
 
 ## Stopping
 
