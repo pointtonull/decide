@@ -14,13 +14,14 @@ person answers in a TUI, and neither side knows the answer up front. Started 202
   `PATH` with `uv tool install --editable .` (ADR 0007 decision 19): code edits are live, but a new or renamed entry
   point needs that command run again.
 - `src/decide/`: `common.py` (the contract every screen shares: ADR 0003) and one module per screen (`yesno.py`,
-  `choose.py`, `bisect.py`). `treefile.py` reads the tree file (ADR 0019) and `tree.py` is `decide-tree`, a plain CLI
-  with no screen: the stop test, the verdicts and the next question, as JSON (ADRs 0014, 0020, 0021, 0022). `graph.py`
+  `choose.py`, `bisect.py`, `rank.py`). `treefile.py` reads the tree file (ADR 0019) and `tree.py` is `decide-tree`, a plain CLI
+  with no screen: the stop test, the verdicts and the next question, as JSON (ADRs 0014, 0020, 0021, 0022; `--ahead`
+  reads one answer ahead, ADR 0026). `graph.py`
   is `decide-graph`, also a plain CLI: it draws the tree file as text for the person, the outline or the outcomes
   (ADRs 0015, 0023).
 - `tests/`: one test file per screen, Textual pilot plus a few runs on a pty; `test_treefile.py`, `test_tree.py` and
   `test_graph.py` for the tree reader, `decide-tree` and `decide-graph`, with `data/painters.toml` (ADR 0019's
-  example). `uv run pytest`.
+  example); `test_skill.py` and `test_skill_rank.py` check the rows the skill's text tells it to write. `uv run pytest`.
 - `skills/decide-together/SKILL.md`: the skill (a draft, ADR 0007). `~/.claude/skills/decide-together` is a symlink to
   its folder (ADR 0007 decision 14), so an edit to it is live in every project at once.
 

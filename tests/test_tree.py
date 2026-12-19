@@ -742,7 +742,9 @@ def test_ahead_of_next_with_no_next_question_is_refused():
 def test_a_branch_names_the_question_after_it_with_the_answers_its_why_line_needs():
     result = evaluate(load(painters(98)), ahead="next")
     assert result["next"]["id"] == "quote"
-    after = {e["answer"]: e for e in result["ahead"]["then"]}["within"]
+    branches = {e["answer"]: e for e in result["ahead"]["then"]}
+    assert branches["within"]["stop"] is True and branches["within"]["next"] is None  # nothing left to ask
+    after = branches["over"]
     assert after["next"]["id"] == "weekend" and after["next"]["passed_over"] == []
     assert [a["answer"] for a in after["next"]["answers"]] == ["free", "busy"]
     assert all({"standing", "best", "classes"} <= a.keys() for a in after["next"]["answers"])
@@ -767,7 +769,7 @@ def test_run_with_ahead_prints_the_branches_and_refuses_an_unknown_question(tmp_
     assert captured.out == "" and captured.err.startswith("decide-tree: --ahead nothing")
 
 
-def test_reading_ahead_of_a_big_table_stays_quick():
-    # ADR 0026: the work is one reading per answer, so the biggest table still takes about a second, not minutes
+def test_reading_ahead_works_on_a_table_of_twelve_unknowns():
+    # ADR 0026: the work is one reading per answer (0.3 s for these 4096 states, against 0.14 s without `ahead`)
     tree = load(make("ab", {f"u{n}": {} for n in range(12)}, ["good", "bad"], [("a", {}, "good"), ("b", {}, "bad")]))
     assert evaluate(tree, ahead="next")["ahead"]["then"]

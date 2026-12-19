@@ -21,6 +21,8 @@ printf 'Which name?\n- Aurora\n- Borealis\n- Cirrus\n- Drift\n' | uv run decide-
 cat narrowed.json
 printf 'Is the wait acceptable?\n- 1 day\n- 3 days\n- 1 week\n- 2 weeks\n- 1 month\n' | uv run decide-bisect --mode threshold --output turn.json   # y, n, u or s
 cat turn.json
+printf 'Which ending is better?\n- painted by me\n- old colour stays\n- hired out\n' | uv run decide-rank --output order.json   # h, l, s or u
+cat order.json
 ```
 
 `decide-tree` is not a screen: it reads a decision's tree file (`decisions/0019-*.md`) and prints, as JSON, whether
@@ -30,6 +32,9 @@ the interview can stop, each open question's verdict and the next one to ask (`d
 ```sh
 uv run decide-tree tests/data/painters.toml   # or a tree file on stdin; --output result.json to write a file
 ```
+
+`--ahead next` (or a question's id) adds an `ahead` key: the reading after each answer to that question, so the skill can
+make the next screen ready while the person is answering (`decisions/0026-*.md`).
 
 `decide-graph` draws the same file as text for the person (`decisions/0015-*.md`, `0023`): where things stand, or with
 `--view outcomes` the tree the verdicts rest on (`--only ID` draws one option or unknown when it is too long):
@@ -95,7 +100,7 @@ nothing down. The built-in multiple-choice prompt has no ranking, no bisection a
 
 | Tool | You do | Result |
 |---|---|---|
-| rank | compare two options at a time | an ordered list |
+| rank | say which of two is better (left, right or the same), until every item has its place | the items in tiers, best first, ties together (`decide-rank`, built) |
 | yes/no | answer y, n or "depends" (and say on what) | one answer (`decide-yesno`, built) |
 | choose | pick one of up to 24 options with one letter | one option (`decide-choose`, built) |
 | bisect | halve the options (keep the first or the second half, any number of options), or narrow an ordered scale ("acceptable at X?": yes or no at the middle point, until it turns) | a shortlist or one option, or a threshold (`decide-bisect`, `--mode halving` or `--mode threshold`, built) |

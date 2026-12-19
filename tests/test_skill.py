@@ -1,6 +1,7 @@
 """The tree file in SKILL.md (ADR 0007 decisions 15 to 17): its example loads, and each step the text tells the skill to
 write (an errand sent and answered, a placement, a pair, a "depends") gives the reading the text says it gives."""
 
+import json
 import re
 from pathlib import Path
 
@@ -384,3 +385,104 @@ def test_with_no_order_at_all_every_question_is_inert_and_the_errand_ties_the_we
     assert result["next"]["id"] == "weekend"
     quote, weekend = by_id(result)["quote"], by_id(result)["weekend"]
     assert quote["errand"] and not quote["errand_out"] and quote["key"] == weekend["key"]
+
+
+# ---- reading one answer ahead (ADR 0026) ----
+# The skill prepares the next question from `decide-tree --ahead`, so each branch must equal what the real file says once
+# the rows the text tells it to write for that answer are in. If they drift, a prepared screen asks the wrong question.
+
+READ = ("stop", "best", "standing", "ruled_out", "contradictions", "waiting")
+
+
+def rows(step, how, reply, row):
+    """The step and the row the text says to append for one answer."""
+    return f'\n[[step]]\nid = "{step}"\nhow = "{how}"\nquestion = "asked"\nreply = {json.dumps(reply)}\n\n{row}\n'
+
+
+def fact(unknown, answer, step="q4"):
+    return f'[[fact]]\nunknown = "{unknown}"\nanswer = "{answer}"\nby = "{step}"'
+
+
+def order(kind, ids, step="q4"):
+    return f'[[order]]\n{kind} = [{", ".join(f"{i!r}" for i in ids)}]\nby = "{step}"'.replace("'", '"')
+
+
+def what_it_says(result):
+    nxt = result["next"]
+    out = {key: result[key] for key in READ}
+    out["next"] = None if nxt is None else (nxt["id"], nxt["passed_over"], by_id(result)[nxt["id"]]["answers"])
+    return out
+
+
+def what_a_branch_says(entry):
+    nxt = entry["next"]
+    out = {key: entry[key] for key in READ}
+    out["next"] = None if nxt is None else (nxt["id"], nxt["passed_over"], nxt["answers"])
+    return out
+
+
+NO_ORDER = re.sub(r"\[\[order\]\].*?by = \"q2\".*?\n", "", EXAMPLE, flags=re.S)
+PAIR_STATE = EXAMPLE + PLACED_TOGETHER
+
+# (the state's tree text, the question, each answer with the rows the text says to write for it)
+AHEAD_CASES = {
+    "weekend, the order known": (
+        EXAMPLE,
+        "weekend",
+        {
+            "free": rows("q4", "yesno", "yes", fact("weekend", "free")),
+            "busy": rows("q4", "yesno", "no", fact("weekend", "busy")),
+        },
+    ),
+    "weekend, no order yet": (
+        NO_ORDER,
+        "weekend",
+        {
+            "free": rows("q4", "yesno", "yes", fact("weekend", "free")),
+            "busy": rows("q4", "yesno", "no", fact("weekend", "busy")),
+        },
+    ),
+    "a placement": (
+        EXAMPLE,
+        "placement:diy_done",
+        {
+            "yes": rows("q4", "yesno", "yes", order("acceptable", ["diy_done"])),
+            "no": rows("q4", "yesno", "no", order("not_acceptable", ["diy_done"])),
+        },
+    ),
+    # A pair is a `decide-rank` run (ADR 0007 decision 20), and the skill prepares nothing for it. For a list of just the
+    # two outcomes its rows are these, so the tool's reading of a pair holds for that run all the same.
+    "a pair, as a rank run of two": (
+        PAIR_STATE,
+        "pair:hire_in:diy_done",
+        {
+            "better": rows("q5", "sort", ["hire_in", "diy_done"], order("better", ["hire_in", "diy_done"], "q5")),
+            "worse": rows("q5", "sort", ["diy_done", "hire_in"], order("better", ["diy_done", "hire_in"], "q5")),
+            "same": rows("q5", "sort", ["hire_in = diy_done"], order("same", ["hire_in", "diy_done"], "q5")),
+        },
+    ),
+}
+
+
+def test_every_branch_of_the_look_ahead_equals_the_file_with_that_answer_written():
+    assert "[[order]]" not in NO_ORDER  # the state with no order really has none
+    for name, (state, question, answers) in AHEAD_CASES.items():
+        ahead = evaluate(load(state), ahead=question)["ahead"]
+        assert ahead["id"] == question, name
+        assert [e["answer"] for e in ahead["then"]] == list(answers), name
+        for entry in ahead["then"]:
+            written = evaluate(load(state + answers[entry["answer"]]))
+            assert what_a_branch_says(entry) == what_it_says(written), (name, entry["answer"])
+
+
+def test_the_look_ahead_of_next_is_the_look_ahead_of_its_id():
+    result = evaluate(load(EXAMPLE), ahead="next")
+    assert result["next"]["id"] == "weekend"
+    assert result["ahead"] == evaluate(load(EXAMPLE), ahead="weekend")["ahead"]
+
+
+def test_the_branches_the_text_says_to_use_and_the_ones_it_says_to_skip_both_exist_in_the_example():
+    # the text prepares a screen only for a branch with a next question that is neither an errand nor a look-up, and no stop
+    free, busy = evaluate(load(EXAMPLE), ahead="next")["ahead"]["then"]
+    assert busy["stop"] is True and busy["next"] is None  # nothing to prepare: the stop is a full turn
+    assert free["stop"] is False and free["next"]["kind"] == "placement" and free["next"]["cost"] == "yesno"

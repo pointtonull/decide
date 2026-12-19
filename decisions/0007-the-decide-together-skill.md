@@ -28,7 +28,13 @@ so a result may answer something it never sent (decision 18); TODO task: `skill:
 the question and options with [e], so an answer may be one the skill never sent`. The trial's findings are ADR 0024's.
 Amended a ninth time 2026-12-15: the screens are installed on `PATH`, and the skill stops naming `uv run --project`
 (decision 19); TODO task: `skill: install: put the screens on PATH (uv tool install) so decide-together runs from any
-project, not only a checkout`.
+project, not only a checkout`. Amended a tenth time 2026-12-19: a pair is asked with `decide-rank`, one run for the pairs
+of a list, in place of a `decide-choose` per pair (decision 20, ADR 0027); TODO task: `skill: decide-together: ui: rather
+than asking for a/b keystrokes use an ui like f.sort_human to sort the order of preference`. Amended an eleventh time
+the same day: the skill runs a screen in the background when there is a tree file and prepares the next question while it
+is open (decision 21, ADR 0026); TODO task: `skill: decide-together: some effort should be made to make it async;
+pre-emptively prepare the next question before the answer for the current one is in; to make the decision flow feel more
+responsive`.
 
 ## Context
 
@@ -217,7 +223,8 @@ follows meant settling what the slogans left open:
       `not_acceptable`, "depends" is a step with its `note` and no row.
     - **A pair** is `decide-choose` with the two outcomes in rule 2's order and "They are equally good to me" last; a
       pick is `better = [picked, other]`, the last option `same`. (A third screen, to place several outcomes on one scale
-      at once, is not built; the placements go one by one.)
+      at once, is not built; the placements go one by one.) *Replaced 2026-12-19 by decision 20: a pair is a
+      `decide-rank` run, which does take several outcomes at once; the placements still go one by one.*
     - **What the person says unasked** about outcomes is written the same way, `by` the step where they said it, and no
       more than they said. Nothing comes from a look-up, from how the options are listed or from what seems obvious.
     - **No ranking of everything first**: most of the comparisons move nothing (ADR 0020), and the key puts them last.
@@ -287,6 +294,35 @@ follows meant settling what the slogans left open:
       session where the commands are missing says so and asks in chat.
     - **Not taken**: a copy, `uv tool install .` without `--editable` (a snapshot that drifts from the checkout, the
       reason decision 14 links the skill and does not copy it).
+20. **A pair is a `decide-rank` run, and the skill names four screens** (2026-12-19; ADR 0027, which has the reasons and
+    what was not taken). `decide-rank` is a screen of this repo with `f.sort_human`'s keys (`h`, `l`, `s`, `u`), so the
+    skill still does not name the author's tool for outcomes (decision 9).
+    - **What the skill says changed in four places**: the table has a `decide-rank` row and a paragraph on it ("Three
+      screens exist" is "Four"); the editing paragraph has a Rank bullet (an item added is an `[[outcome]]` no cell
+      reaches, an item taken out gets no row); the chat fallback asks an order as one turn; and the pair bullet of "The
+      person's order of the outcomes" is the run, with the rows it writes.
+    - **When `next` is a pair**, the items are that candidate's two outcomes and those of every other `pair` candidate that
+      touches the list, in the order of the `[[outcome]]` rows. One run is the turn's one question.
+    - **Rows**: one step, `how = "sort"`, `reply` one string per tier; `same` for each tier of more than one outcome, and
+      `better` once for every way to take one outcome from each tier (a `better` list is one statement, no closure across
+      statements). `tests/test_skill_rank.py` reads them back.
+    - **Unchanged**: decision 16's placement bullet (`decide-yesno`), its "no ranking of everything first", and every
+      other decision.
+21. **The skill runs a screen as a background call when there is a tree file, and prepares the next question while it is
+    open** (2026-12-19; ADR 0026, which has the reasons, the alternatives and the evidence; TODO task: `skill:
+    decide-together: some effort should be made to make it async; pre-emptively prepare the next question before the
+    answer for the current one is in; to make the decision flow feel more responsive`).
+    - **The tool:** `decide-tree FILE --ahead ID|next` adds `ahead`: for each answer of that question, the stop test, who
+      stands, and the next question the file would give once the answer is written. Derived, never stored (ADR 0015
+      decision 1).
+    - **The text, in three places:** the screens paragraph (a background call with a tree file, the longest Bash timeout
+      without one); step 2 of each turn (`--ahead next`); and a section "While a screen is open" (prepare the next
+      screen's input and two lines per answer, for an unknown or a placement on `decide-yesno` or `decide-choose` only,
+      never for a pair, a stop or an errand; at the notice, check the exit status, `question` and `answer`, write the
+      rows, run `--ahead next`, and open the prepared screen only if the question to ask is the prepared one; chat typed
+      meanwhile is a turn of its own). It adds about 28 lines and 2.6 KB to the skill.
+    - **Rules 1 and 4 hold:** one pane is open at a time, and no row is written for an answer not given.
+    - **Not tried with a model.** ADR 0026's Revisit lines say what a trial reads.
 
 ## Consequences
 

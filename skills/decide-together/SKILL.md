@@ -60,7 +60,7 @@ not praise.
 
 ## Asking: screens, or chat
 
-Three screens exist, each a terminal program on `PATH` (installed with `uv tool install` from this repo's checkout, see
+Four screens exist, each a terminal program on `PATH` (installed with `uv tool install` from this repo's checkout, see
 its README) that takes its answer from the keys the person presses:
 
 | Command | For | Input text | Result `answer` |
@@ -69,8 +69,20 @@ its README) that takes its answer from the keys the person presses:
 | `decide-choose` | one of 2 to 24 options | first line the question, each `- ` line an option, other lines context | the option's text |
 | `decide-bisect` (halving, its default mode) | a list too long for `decide-choose`, cut to a shortlist | as `decide-choose`, with no cap on the options | a list: the options left, in the order given (one if it ran to the end) |
 | `decide-bisect --mode threshold` | where "acceptable?" turns from yes to no along a scale | first line the question, each `- ` line a point of the scale, yes end first and no end last, other lines context | an object: `last_yes`, `first_no` (null at an end the answers did not pass) and `undecided`, the points left open |
+| `decide-rank` | the person's own order of 2 or more items, which is better, two at a time | as `decide-bisect`, with no cap on the items | a list of tiers, best first, each a list of the items the person called the same |
 
 Context is for facts the person needs to answer, never for arguments.
+
+`decide-rank` shows two items side by side and the person says `h` (the left one is better), `l` (the right one) or `s`
+(the same); `u` undoes. The items are placed one at a time, each by comparing it with the first item of the middle tier
+of those placed (then of a tier above or below), so a pair that earlier answers settle is never asked, and the screen
+ends by itself when every item is placed. It asks about n log n pairs at most, not all of them (seven items: at most 14
+answers, not 21; the status line says how many are left), and the left item is always the earlier one in your list, so
+keep rule 2's order. The whole run is your one question for the turn (rule 1): the first line says the criterion in one neutral
+line ("Which ending is better?"). `answer` is the tiers, best first; `steps` holds each pair asked and what was said
+(`left`, `right` or `same`), oldest first. It does not notice a taste that goes in a circle, because the pair that
+would close it is not asked. A cancel (`q`) writes nothing and the answers given are lost, so use it for the few items a
+question compares, not for a long list: that is cut by halves first (`decide-bisect`).
 
 `decide-bisect` shows the options still standing in two halves, `a` and `b`, in the order given. A key keeps that half
 and drops the other, until one option is left or the person presses `s` to stop with the ones left; `u` undoes a step.
@@ -109,6 +121,10 @@ sent. Read its `question` and `answer` against what you sent before you use eith
   may be options you never sent, added or reworded by the person. That is theirs, not a mistake: it joins the options
   after the ones already there (rule 2), and in a tree file it is an `[[option]]` `by` that step, with its cells left as
   gaps to ask, never filled. A pick outside your list is still the pick, and at the final question it is the Decision.
+- **Rank.** The tiers of a `decide-rank` `answer` may hold an item you never sent, and may lack one you sent (the
+  person took it out of the list). An item added is theirs: in a tree file an `[[outcome]]` with the item as its
+  `words`, which no cell reaches, and the step's `note` says it was added. An item taken out gets no row, and the
+  `note` says so; it is not an answer about that outcome.
 - **Bisect.** The result does not say an edit happened. A halving's editor holds the options still standing, so an
   option dropped earlier does not come back, and the `steps` before the edit are about the lists before it: they say what
   was ruled out, not a path to `answer`. A threshold's editor holds the whole scale, so a point the person adds is theirs
@@ -135,14 +151,18 @@ next to the session, waits for the pane, and exits with the screen's own status,
 It needs `DECIDE_SPLIT` (or `--split`): a command that takes a shell line as its last argument, runs it in a second pane
 and returns when the pane closes. That is the person's terminal setup and none ships here: never guess one. It opens
 nothing, and exits 3 with the reason on stderr, when `DECIDE_SPLIT` is unset or the person has been away from the
-keyboard for five minutes. A wait can take minutes: use the longest Bash timeout, and if the call moves to the
-background, wait for its notice rather than polling or asking again.
+keyboard for five minutes. A wait can take minutes, and the notice of a call that moves to the background is the one to
+wait for: never poll or ask again. With a tree file, run the screen as a background call (`run_in_background`) and
+prepare the next question while it is open ("While a screen is open", under "The tree file"). Without one, use the
+longest Bash timeout.
 
 **Without a pane** (`DECIDE_SPLIT` unset (say so once), exit 3, the command is not found, the person is away), ask the same thing in chat, with the same rules: yes/no as
 "yes / no / depends (on what?)", a pick as lettered options, a halving as one turn per step: the two halves lettered
 a and b, and "stop here" as a third, a threshold as one turn per point ("At <the middle of the points still
 undecided>: yes or no?"), narrowing by each answer, with the points shown in the first turn. Yes or no only there:
-a "depends" ends the search as `s` does, with the range left open, and the next question asks what it depends on. If you use a question tool such as AskUserQuestion, do not
+a "depends" ends the search as `s` does, with the range left open, and the next question asks what it depends on. An
+order as one turn for the whole list, not one per pair: the items lettered, "Best first, how would you rank these? Say
+which are the same.", read as the tiers a run gives. If you use a question tool such as AskUserQuestion, do not
 mark an option "(Recommended)" and do not move one first. Things only the person can say in words (a new option, a
 constraint) are asked in chat, plainly.
 
@@ -293,7 +313,8 @@ log's folder):
    what they said about outcomes. Steps, facts and orders are appended and a step is never rewritten; what the person
    says again about an outcome replaces what they said before, so append the new row. When the model grows (a new
    unknown, an outcome that splits in two), edit the cells it touches and say so in a step's `note`.
-2. **Run `decide-tree FILE`.**
+2. **Run `decide-tree FILE --ahead next`.** `--ahead ID` instead when the screen will ask another question than `next`
+   (see "Ask the rest first"); no `--ahead` when you will not open a screen (see "While a screen is open").
 3. **Read it.** `stop` true: see Stopping. `contradictions` lists what the person said that cannot all hold: ask again,
    the question is among `candidates`. `next` is the question to ask, and its entry in `candidates` has the `answers`,
    with who would be `best` and who would be `standing` under each. `next` null with `waiting` set: say what you wait for
@@ -308,7 +329,8 @@ log's folder):
    asked ("the landlord's answer moves nothing: both options end the same"). When every answer to `next` leaves the same
    `standing`, it moves nothing yet and the ranking put it last: it is still asked, an errand out or not, because the
    person's order is what the answers will be read against; say so, so the person can call it noise. Ask an
-   unknown on the screen its `cost` names (`decide-yesno` for a yes/no, `decide-choose` for a pick of its answers) and
+   unknown on the screen its `cost` names (`decide-yesno` for a yes/no, `decide-choose` for a pick of its answers; a
+   pair and a placement are asked as below) and
    write the answer as the file spells it ("yes" to the weekend is `free`). A "depends" gives no fact: a step with its
    `note`. A `next` whose `cost` is `lookup` is yours to look up: append the step and the fact, and run again.
 5. **Say what was ruled out.** When `ruled_out` gains an option, the first line says so, with the option that beats it
@@ -323,8 +345,18 @@ person to rank everything first (most of it moves nothing). With the screens abo
 - **A placement** ("is this ending acceptable?") is `decide-yesno`, first line "Is <the outcome's words> acceptable to
   you?". Yes is `acceptable = ["id"]`, no is `not_acceptable = ["id"]`. "Depends" says nothing: a step with its `note` and
   no row; what it depends on is the next thing to ask.
-- **A pair** ("which is better?") is `decide-choose` with the two outcomes' words in rule 2's order and "They are
-  equally good to me" as the last option. A pick is `better = ["picked", "other"]`, the last option `same = ["a", "b"]`.
+- **A pair** ("which is better?") is a `decide-rank` run, not a `decide-choose` per pair. When `next` is a pair, the
+  items are the words of its two outcomes and of every other `pair` candidate's outcomes that touch the list so far
+  (repeat until none is added), in the order of the `[[outcome]]` rows (rule 2). One run is the turn's one question
+  and settles the pairs of that list together. It may ask again a pair the file already answers: the newest statement
+  wins (step 1). Write one step, `how = "sort"`, its `reply` one string per tier, best first, tied items joined with
+  " = ", and these rows, each `by` it:
+  - `same = [...]` with the ids of each tier that holds more than one outcome;
+  - `better = [...]` with one id per tier, best tier first, once for every way to take one outcome from each tier: one
+    row when nothing is tied. A `better` list is one statement with no closure across statements, so a pair in two
+    tiers is only read when some row holds both of them. No row for an outcome the person took out of the list.
+  The screen's items are the outcomes' `words`: read each back to its id by them. One that matches no `words` is
+  theirs (see "The person can edit what you asked"). A cancel is asked once in chat, as for any screen, and writes no row.
 - What the person says about outcomes unasked ("I'd never accept B"), or in their opening words, is written the same
   way, `by` the step where they said it, and no more than they said.
 
@@ -345,6 +377,32 @@ interview.
   The person can say "send it" at any turn; when what is left moves nothing yet, the second line says so.
 - **When it comes back**, append its step and fact and run again. If `stop` is true while one is out, say it was not
   needed ("the answers so far settle it"); `waiting` is empty then, so go by the step you wrote.
+
+**While a screen is open**, the next question can be made ready. A yes/no, or a pick among an unknown's answers, has a
+few labels, so `ahead` in the result reads the file once for each: `then` has, per answer, the `stop`, `best`,
+`standing`, `ruled_out`, `contradictions`, `waiting` and `next` that the file would give if that answer were written (an
+unknown's answers; `yes` or `no` for a placement). A screen whose answer is no one label (`decide-rank`, `decide-bisect`)
+has nothing to read ahead. Launch the screen as a background call, then, for each answer whose `next` is an unknown or a
+placement you would put on `decide-yesno` or `decide-choose` (not a `stop`, a contradiction, a null `next`, an errand, a
+look-up, a threshold, a ranking or a pair: a rank run's list needs candidates `ahead` does not hold), write what you will
+need: `$dir/<answer>.in.txt` is that screen's input and `$dir/<answer>.say.txt` the two lines of step 4 and 5, from that
+branch's `ruled_out`, `standing` and `next`. Every other answer gets nothing and a full turn. End the reply there: the
+screen is the question. At its notice, which carries only the exit status:
+
+1. Read `answer.json`. Exit status 0, `question` the one you sent and `answer` one of the answers in `then` (read as
+   step 4 and "A placement" read them), else nothing prepared is used: go by "The person can edit what you asked" and
+   "A cancel", and a "depends" is a full turn.
+2. Do steps 1 and 2 as always: write the step and rows for that answer, run `decide-tree FILE --ahead next`.
+3. When `stop` is false, nothing contradicts, and the question you would ask has the id that was prepared for that
+   answer, say its two lines and open its screen the same way, preparing from this run's `ahead`. Else go on from step 3
+   with the run's result as a full turn.
+
+The reading is derived: never write it to the file, and never a row for an answer not given (rule 4). One pane at a
+time. What the person types in chat while the pane is open is a turn of its own: answer it in a line and open no
+screen; if it changes the file (an option, a constraint, an order), nothing prepared is used. What this saves is the
+time you take to compose the next screen, not the calls, and only when the answer is the usual one: step 3 decides, so
+the next question is never taken as known. With no tree file there is nothing to read ahead: run the screen in the
+foreground.
 
 ## Stopping
 
