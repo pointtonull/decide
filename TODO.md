@@ -6,13 +6,15 @@ Project: Decide
 
 - [b] tree: resume: when the trial decision's errands return, run it to the stop test, the final question and the record, in a new session (ADR 0025)
 - [-] skill: decide-together: for a fact the choice turns on, read the rule's own text and say the source; a look-up that stays silent becomes an errand (ADR 0025)
-- [-] skill: decide-together: private decision: before the first file, ask where the tree file and the record go; the working folder only when it has no remote (ADR 0024)
 - [-] skill: decide-together: make an unknown the person cannot answer ("depends", "I don't know") an errand, or the tree asks it again (ADR 0025)
-- [-] skill: decide-together: say the graph can be shown, paste decide-graph's output as it is, rerun with --only when it is too long
 - [x] skill: decide-together: say in one chat line that a screen is opening and what it asks, before the call that waits on it (ADR 0024)
 - [x] skill: decide-together: 'give me options': look them up by every criterion given, the goal first, say source and sample size, leave out known failures (ADR 0024)
+- [x] skill: decide-together: say the graph can be shown, paste decide-graph's output as it is, rerun with --only when it is too long
+- [x] skill: decide-together: private decision: before the first file, ask where the tree file and the record go; the working folder only when it has no remote (ADR 0024)
 
 # Backlog
+
+- [ ] tree: ruff format: src/decide/tree.py and tests/test_tree.py fail 'uv run ruff format --check'
 
 # Sun 20 Dec 2026
 

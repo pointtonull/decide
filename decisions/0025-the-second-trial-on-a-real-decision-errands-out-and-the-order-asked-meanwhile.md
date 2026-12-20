@@ -22,7 +22,7 @@ How the trial was run:
 - **Setup was one form, the model's own step.** Before the first question, the author's form tool asked three things:
   which decision, where the files go, and whether to use the author's split helper. The skill has no such step (ADR 0024
   finding 1, whose task is open). The decision's name was to come in the form's free-text box, which was left empty, so a
-  second chat turn was needed to get it.
+  second chat turn was needed to get it. *(2026-12-20: the step is in the skill, ADR 0007 decision 26.)*
 - **The person's words, in order:** the task as handed over; a correction that the skill, not they, should help find
   options when none are given; the decision, in a sentence ending in "?"; a go-ahead to use that sentence for the trial.
 - **19 screens in the pane, 22 `decide-tree` runs.** One send-now yes/no, one unknown asked as a yes/no, seven

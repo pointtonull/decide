@@ -43,7 +43,8 @@ Amended a fourteenth time the same day: the skill says the graph can be shown an
 (decision 24); TODO task: `skill: decide-together: say the graph can be shown, paste decide-graph's output as it is, rerun
 with --only when it is too long`. Amended a fifteenth time the same day: an unknown the person cannot answer becomes an
 errand (decision 25); TODO task: `skill: decide-together: make an unknown the person cannot answer ("depends", "I don't
-know") an errand, or the tree asks it again (ADR 0025)`.
+know") an errand, or the tree asks it again (ADR 0025)`. Amended a sixteenth time the same day: where the tree file and
+the record go is settled before the first of them is written, and a folder with a remote is not the default (decision 26).
 
 ## Context
 
@@ -95,7 +96,7 @@ follows meant settling what the slogans left open:
    asks once where it goes and suggests `decisions/NNNN-slug.md` in the working folder. Sections: context, options,
    decision, consequences, revisit when, evidence. Evidence holds the questions and answers verbatim, the facts looked
    up and whether a recommendation was asked for and given. The reply shows the path and the Decision line; nothing is
-   committed unless asked.
+   committed unless asked. *(2026-12-20: where it goes is settled before the first file, not at the ending: decision 26.)*
 8. **Screens or chat.** The skill names the screens that exist (`decide-yesno`, `decide-choose`; `decide-bisect` since
    2026-12-13, decision 10) with the contract of ADR 0003 (text in, `--output`, exit 0 to 3, a fresh folder per
    question) and says they need a pane of their own. It did not say how to open one at first: that was the opener task (decision 12 says it now). Without
@@ -205,7 +206,8 @@ follows meant settling what the slogans left open:
     options lead to outcomes that depend on something not yet known gets a file; a reversible one gets none. What the
     section says:
     - **Where**: beside the decision log as `NNNN-slug.tree.toml`, or in `decisions/` of the working folder with no log
-      yet. My choice, not an ADR's: the file holds the person's words, so it sits where the record does.
+      yet. My choice, not an ADR's: the file holds the person's words, so it sits where the record does. *(2026-12-20:
+      it still sits there, but that place is no longer the working folder by default: decision 26.)*
     - **One made-up example, the painters, in the text**, a whole valid file with an errand out and a comment on each
       key. A test loads that block with the reader (`tests/test_skill.py`), so the text cannot drift from the schema.
     - **The loop**: write what was said (a step, then the rows it gives, each `by` that step), run `decide-tree FILE`,
@@ -411,6 +413,28 @@ follows meant settling what the slogans left open:
       placement answered "I don't know" still comes back (`test_a_depends_leaves_the_placement_open`).
     - **Evidence:** four tests in `tests/test_skill.py` on the painters' example: the same question handed back, the
       errand passed over when the rest is asked first, a sent request in `waiting`, and a named fact taking the cells.
+26. **Where the tree file and the record go is settled before the first of them is written** (2026-12-20; ADR 0024
+    finding 1, which has what happened; TODO task: `skill: decide-together: private decision: before the first file, ask
+    where the tree file and the record go; the working folder only when it has no remote`). A section, "Where the files
+    go", closes "Before the first question"; "The tree file" and "Ending" point to it instead of each defaulting to the
+    working folder's `decisions/`.
+    - **Not asked when already settled:** a place the person or their instructions name, a tree file they point to or
+      one already kept for this decision, or a decision log of a working folder that has no remote.
+    - **Else asked in chat, as the interview's first question**, for every decision, tree file or not. It replaces the
+      question the Ending asked with no log, so it costs no extra turn. Its answer is no step of the tree file.
+    - **The remote is looked up** (`git -C <folder> remote`, rule 3). Claude does not judge whether the decision is
+      private: the person picks the place, knowing whether it can be pushed.
+    - **Suggested:** the working folder's `decisions/` with no remote; with one, a folder that has none, such as
+      `~/decisions/`, and the working folder is used only if the person names it.
+    - **Mine, where ADR 0024's proposed text was silent:** a log inside a folder with a remote does not count as the
+      person's own log, so it is asked about (the first trial ran in a published repo that keeps one); and the name
+      `~/decisions/`.
+    - **Evidence:** the skill run headless on 2026-12-20 (`claude -p "/decide-together ..."`, a made-up repainting
+      decision, `DECIDE_SPLIT` unset, one run each, first reply only). A repository with a remote and a `decisions/`: it
+      ran `git remote`, asked, said there was a remote, suggested `~/decisions/` and wrote nothing. A folder that is no
+      repository: it asked and suggested its `decisions/`. A repository with a `decisions/` and no remote: it did not
+      ask, and tried to write the tree file there (the run had no write permission). The answer's turn and the record
+      were not run.
 
 ## Consequences
 
@@ -512,6 +536,8 @@ follows meant settling what the slogans left open:
   written into the tree file as asking the same unknown only when it does. Nothing was run with a model on this text.
 - The skill needs to know that the context was edited, or to read it (ADR 0010's first revisit line, ADR 0012's fourth):
   an `edited` field or the context in the result. Decision 18 says the skill cannot see it today.
+- A private decision lands in the log of a folder with no remote that is later pushed (decision 26 takes that log without
+  asking, and a remote added afterwards is not seen): ask there too.
 
 ## Evidence
 

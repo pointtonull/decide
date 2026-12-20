@@ -70,6 +70,7 @@ judgment, so it is asked (rule 3); whether the folder is a repository with a rem
 **Proposed text.** Before the first file of a decision is written (the tree file included), and when the person has no
 decision log of their own, ask once, in chat, where the tree file and the record go. Suggest the working folder only when
 it is not a repository with a remote. The question is the first one of the interview, so the turn after it asks as usual.
+*(2026-12-20: in the skill, ADR 0007 decision 26, which also asks when the log found is in a folder with a remote.)*
 
 ### Finding 2: "give me options" has no rule
 
