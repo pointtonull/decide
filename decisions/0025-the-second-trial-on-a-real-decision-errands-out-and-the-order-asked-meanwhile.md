@@ -5,8 +5,6 @@ or test changed here. Follows ADR 0024 (the first trial, which ran before the tr
 and ADRs 0014 to 0023 (the tree, its ranking, its errands, `decide-tree` and `decide-graph`). TODO task: `tree: try: use it
 on one real decision and record how it went in an ADR`.
 
-Note (2026-12-20): finding 3's proposed text is in the skill (ADR 0007 decision 27), tried once on a made-up case.
-
 ## Context
 
 The skill was tried a second time on a real decision, on the night of 2026-12-18 to 19, this time with a tree file kept
@@ -91,7 +89,8 @@ one message with another errand to the same adviser.
 **Reading.** Rule 3 says facts are looked up, not from where, and not what a look-up that does not answer becomes.
 **Proposed text.** For a fact the choice turns on, read the rule's own text and say whether the source is first-hand or
 commentary; when it is silent on what the choice turns on, write it as a look-up whose `note` says so and make the open
-point an errand, with its request grouped with any other errand to the same party.
+point an errand, with its request grouped with any other errand to the same party. *(2026-12-20: in the skill, ADR 0007
+decision 27, tried once on a made-up case.)*
 
 ### Finding 4: two of the errands are the options' own actions
 
