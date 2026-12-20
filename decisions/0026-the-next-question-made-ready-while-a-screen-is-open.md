@@ -94,8 +94,9 @@ code 0") and **not the command's output**, so the answer has to be read from `an
 - **"Ask the rest first" prepares nothing.** `ahead` gives each branch's `next`, which in that mode is the unsent errand
   again, not the first question that is not an errand, so the text finds nothing to prepare and the turns go as before.
 - **Overlap with an open task** (`say in one chat line that a screen is opening and what it asks, before the call that
-  opens it`): that line is the reply's end, which this text also ends with the call. Nothing here decides it, and the task
-  stays as it is.
+  opens it`): that line is the reply's end, which this text also ends with the call. ~~Nothing here decides it, and the
+  task stays as it is.~~ Decided on 2026-12-20 (ADR 0007 decision 22): the line comes just before the call, and a prepared
+  screen's `say.txt` ends with it.
 
 ## Revisit when
 

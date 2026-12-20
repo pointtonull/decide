@@ -4,7 +4,7 @@ Project: Decide
 
 # Current
 
-- [-] tree: resume: when the trial decision's errands return, run it to the stop test, the final question and the record, in a new session (ADR 0025)
+- [b] tree: resume: when the trial decision's errands return, run it to the stop test, the final question and the record, in a new session (ADR 0025)
 - [-] skill: decide-together: for a fact the choice turns on, read the rule's own text and say the source; a look-up that stays silent becomes an errand (ADR 0025)
 - [-] skill: decide-together: private decision: before the first file, ask where the tree file and the record go; the working folder only when it has no remote (ADR 0024)
 - [-] skill: decide-together: make an unknown the person cannot answer ("depends", "I don't know") an errand, or the tree asks it again (ADR 0025)

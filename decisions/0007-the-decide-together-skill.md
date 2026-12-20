@@ -34,7 +34,11 @@ than asking for a/b keystrokes use an ui like f.sort_human to sort the order of 
 the same day: the skill runs a screen in the background when there is a tree file and prepares the next question while it
 is open (decision 21, ADR 0026); TODO task: `skill: decide-together: some effort should be made to make it async;
 pre-emptively prepare the next question before the answer for the current one is in; to make the decision flow feel more
-responsive`.
+responsive`. Amended a twelfth time 2026-12-20: the skill says in one chat line that a screen is opening and what it asks,
+before the call that opens it (decision 22); TODO task: `skill: decide-together: say in one chat line that a screen is
+opening and what it asks, before the call that waits on it (ADR 0024)`. Amended a thirteenth time the same day: options
+the person asks for, or has none of, are a look-up (decision 23); TODO task: `skill: decide-together: 'give me options':
+look them up by every criterion given, the goal first, say source and sample size, leave out known failures (ADR 0024)`.
 
 ## Context
 
@@ -330,6 +334,40 @@ follows meant settling what the slogans left open:
       the skill.
     - **Rules 1 and 4 hold:** one pane is open at a time, and no row is written for an answer not given.
     - **Not tried with a model.** ADR 0026's Revisit lines say what a trial reads.
+22. **The skill says in one chat line that a screen is opening, and what it asks, before the call that opens it**
+    (2026-12-20; ADR 0024 finding 4, which has what happened; the task named in the header).
+    - **Every call that opens a screen:** the session's first, a prepared one (its `say.txt` ends with the line) and the
+      final question. The criterion line of a picture run (decision 13) is this line, not a second one.
+    - **The screen's first line, word for word.** A paraphrase can lean (rule 2) and would differ from the `question`
+      decision 18 reads back.
+    - **Rules 1 and 2 hold:** it is the screen's question said once more, not a second one, nothing follows it but the
+      call, and it is not one of the two lines between questions.
+    - **A cheap habit, not a fix for the 10-minute cap.** In the second trial the chat had said a pane was opening and
+      what it asked, and the cap came back on the first screen (ADR 0025 finding 8).
+    - **It adds 6 lines and 0.8 KB to the skill.** No test: it is text for the model that no code reads. Not tried with a
+      model.
+23. **Options the person asks for, or has none of, are a look-up** (2026-12-20; ADR 0024 finding 2, which has what
+    happened, and ADR 0025 finding 8, where it came up again; TODO task: `skill: decide-together: 'give me options':
+    look them up by every criterion given, the goal first, say source and sample size, leave out known failures (ADR
+    0024)`). A new section, "When the options are yours to find", after "Before the first question":
+    - **Also with none to choose between**, asked or not (ADR 0025: the person said the skill, not they, should find
+      options when none are given), and whatever the class: "do not research" a cheap decision does not cover finding
+      what there is to choose from.
+    - **The person's criteria only**, the goal that started the decision first. A candidate the search shows failing one
+      is left out, named with the criterion, so the person can bring it back; one the source cannot judge stays, with
+      the unchecked criterion said.
+    - **What the list is:** the criteria, the source, that it is a sample, how many were found and kept. It goes with
+      the list and is not one of the two lines between questions.
+    - **"None of these" is last where they pick from the list**, and is no option of the decision: on it the skill asks
+      what they miss and searches again. The first half is ADR 0024's proposed text; the second is mine.
+    - **In a tree file** the search is a `lookup` step with its `source` and each kept one an `[[option]]` `by` it; the
+      left-out ones are in the step's `reply`, not rows (`tests/test_skill.py` loads such rows).
+    - **Evidence:** one headless turn (`claude -p`, `--tools WebSearch --strict-mcp-config`, the skill appended to the
+      system prompt) on a made-up decision: move to another note app, because syncing became paid; it must run on Linux
+      and Android; "Give me options." It made 14 searches, the first on all three criteria, checked 12 and kept 10 in
+      alphabetical order, named the 2 left out with what each failed, said it was a sample, mostly from third-party
+      sites, linked them, and ended on one question with no recommendation. One run, one turn: not seen are a screen,
+      "none of these", a tree file and options asked for mid-interview.
 
 ## Consequences
 
@@ -338,7 +376,8 @@ follows meant settling what the slogans left open:
 - Two lines between questions are allowed: what an answer settled and, with a tree file, why this question is next. Both
   are places where a lean can get in: "hiring is best" under an answer is a fact of the table, but said to a person
   choosing it reads as a verdict, and the text asks for who would stand and no more.
-- The skill is 435 lines and 32.7 KB (373 and 26.4 KB before decisions 20 and 21, 375 and 26.6 KB before decision 19,
+- The skill is 441 lines and 33.5 KB with decision 22 (435 and 32.7 KB before it, 373 and 26.4 KB before decisions 20
+  and 21, 375 and 26.6 KB before decision 19,
   355 and 24.6 KB before decision 18), 2.4 times what it was before the tree file, and
   most of the growth is one section the model reads every time it is loaded, tree or no tree. If a run shows it skipping the section, or a decision with no tree paying for it,
   the section moves to a file beside `SKILL.md` that is read when a tree is started.

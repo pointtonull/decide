@@ -506,3 +506,66 @@ by = "q4"
     )
     assert "crew" in result["standing"]
     assert result["gaps"]["count"] > read()["gaps"]["count"]
+
+
+# ---- a fact the person does not know (ADR 0025 finding 1, ADR 0007) ----
+
+DO_NOT_KNOW = """
+[[step]]
+id = "q4"
+how = "yesno"
+question = "Is the weekend free to paint?"
+reply = "depends"
+note = "I don't know; now an errand"
+"""
+
+ASKED_FOR_THE_WEEKEND = """
+[[step]]
+id = "q5"
+how = "chat"
+question = "Find out whether the weekend is free."
+for = ["weekend"]
+"""
+
+
+def weekend_an_errand(text):
+    changed = text.replace('cost = "yesno"', 'cost = "errand"')
+    assert changed != text
+    return changed
+
+
+def test_a_depends_on_an_unknown_alone_gets_the_same_question_back():
+    # the loop the text's rule is for: no fact, so the reading does not move
+    assert evaluate(load(UNSENT + DO_NOT_KNOW))["next"]["id"] == "weekend"
+
+
+def test_the_unknown_made_an_errand_is_passed_over_by_asking_the_rest_first():
+    result = evaluate(load(weekend_an_errand(UNSENT) + DO_NOT_KNOW))
+    ranked = [c for c in result["candidates"] if c["rank"] is not None]
+    assert by_id(result)["weekend"]["errand"]
+    assert [c["id"] for c in ranked if not c["errand"]][0] != "weekend"
+
+
+def test_the_unknown_sent_as_an_errand_waits_and_another_question_is_next():
+    result = evaluate(load(weekend_an_errand(EXAMPLE) + DO_NOT_KNOW + ASKED_FOR_THE_WEEKEND))
+    assert result["waiting"] == ["quote", "weekend"]
+    assert result["next"]["id"] != "weekend"
+
+
+VISIT = """
+[[unknown]]
+id = "visit"
+question = "is the family visit on?"
+answers = ["on", "off"]
+cost = "yesno"
+"""
+
+
+def test_a_named_fact_takes_over_the_cells_so_the_old_unknown_is_not_asked():
+    added_only = evaluate(load(UNSENT + DO_NOT_KNOW + VISIT))
+    assert added_only["next"]["id"] == "weekend"  # why the text says to edit the cells too
+    moved = UNSENT.replace('when = { weekend = "free" }', 'when = { visit = "off" }')
+    moved = moved.replace('when = { weekend = "busy" }', 'when = { visit = "on" }')
+    result = evaluate(load(moved + DO_NOT_KNOW + VISIT))
+    assert result["next"]["id"] == "visit"
+    assert by_id(result)["weekend"]["verdict"] == "zero"

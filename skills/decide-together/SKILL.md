@@ -18,7 +18,9 @@ it, one at a time, and to write the outcome down.
    alphabetical (a scale for the threshold screen is the one exception: its points go in the scale's own order, see
    below). Never mark one as recommended or put it first for that reason, not even where a question tool says to.
 3. **Facts are looked up, judgments are asked.** Read the files, search, run the command. Ask only for what the person
-   alone knows: what they value, what they can live with, what they have already tried.
+   alone knows: what they value, what they can live with, what they have already tried. For a fact the choice turns on,
+   read the text that decides it (the rule, the contract, the maker's page), not only what others say about it, and
+   wherever you give the fact say where it came from: that text (first-hand) or commentary.
 4. **Never answer for the person.** No guessed answer carried forward as if given.
 
 When the person asks what you would pick (or says "you decide"): say it plainly, as yours, with the reasons that come
@@ -34,6 +36,20 @@ yourself unless it changes the route (a trial), since saying "this one is easy t
   to try, for how long, what would make them stop. Keep no tree file for it.
 - **Hard to undo or costly**: look up what can be looked up first, then ask with more care. When what an option leads
   to depends on something not yet known, keep a tree file (see "The tree file").
+
+### Where the files go
+
+The tree file and the record hold the person's own words, and a folder may be published: know where they go before you
+write the first one. Take what is already settled: a place named in their words or their instructions, a tree file they
+point to or one already kept for this decision, or the decision log (`decisions/`, `docs/decisions/`, `docs/adr/`) of a
+working folder that has no remote. Else ask, in chat, "Where should the files of this decision go?", tree file or not.
+It is the first question of the interview (after what is being decided, when that is not known), and it is no step of
+the tree file. Whether a folder has a remote is a fact, so look it up: `git -C <folder> remote` prints a name when there
+is one, and fails outside a repository. With the question:
+
+- **The working folder has no remote:** suggest its `decisions/`.
+- **It has one:** say so, and that what is written there can be pushed for others to read. Suggest a folder that has
+  none, such as `~/decisions/`. The working folder, its log included, is used only if they name it.
 
 ## When the options are yours to find
 
@@ -70,7 +86,8 @@ ranking in your head.
 - **One disconfirming question.** Once the answers favour one option, ask how it could fail, concretely enough for a
   yes/no: "If <specific thing> happened, would it still be acceptable?" Once, not every turn; again only if the
   favoured option changes. Its answer goes into the tree file like any other.
-- **"Depends" is an answer.** Its note names what to ask next.
+- **"Depends" is an answer.** Its note names what to ask next. A fact they do not know ("I don't know", or a
+  "depends" that names nothing) is not asked again: it is to be found out.
 - **No numbers the person did not give.** No invented probabilities or scores.
 
 Between questions, at most two lines. The first: what the last answer settled or ruled out, in the person's own terms.
@@ -356,7 +373,8 @@ the files go):
    unknown on the screen its `cost` names (`decide-yesno` for a yes/no, `decide-choose` for a pick of its answers; a
    pair and a placement are asked as below) and
    write the answer as the file spells it ("yes" to the weekend is `free`). A "depends" gives no fact: a step with its
-   `note`. A `next` whose `cost` is `lookup` is yours to look up: append the step and the fact, and run again.
+   `note`, then see "A fact they do not know", or the next run hands the same question back. A `next` whose `cost` is
+   `lookup` is yours to look up: append the step and the fact, and run again.
 5. **Say what was ruled out.** When `ruled_out` gains an option, the first line says so, with the option that beats it
    ("do it myself is out: hiring is at least as good in every case and better in one"), so the person can say it is
    wrong; what they say again replaces the row (step 1).
@@ -383,6 +401,14 @@ person to rank everything first (most of it moves nothing). With the screens abo
   theirs (see "The person can edit what you asked"). A cancel is asked once in chat, as for any screen, and writes no row.
 - What the person says about outcomes unasked ("I'd never accept B"), or in their opening words, is written the same
   way, `by` the step where they said it, and no more than they said.
+
+**A fact they do not know** is one an unknown asked for and they could not give: they say they do not know, or answer
+"depends" and name no other fact, on a screen or in chat. Do not ask it again. Write their step as always, with no fact,
+set the unknown's `cost` to `errand` and say so in that step's `note`, after their words (one you can look up after all
+is a `lookup` instead: rule 3). From there it is an errand like any other (below): the question about sending it if not
+asked yet, else the answer already given. A "depends" that does name a fact is not this: that fact is what to ask next,
+added as an `[[unknown]]` with the cells it touches edited (step 1). Only an unknown becomes an errand: whether an ending
+is acceptable, and which of two is better, only they can say.
 
 **An errand** is an unknown with `cost = "errand"`. It takes days and is answered later, so it does not hold the
 interview.
@@ -432,6 +458,24 @@ the next question is never taken as known. A person who answers before you are d
 it short. With no tree file there is nothing to read ahead, and where a call cannot run in the background, or the person
 asks, the screen runs in the foreground and nothing is prepared.
 
+**The graph.** `decide-graph FILE` draws the tree file as text, for the person to read. The first time the second line
+between questions names an unknown, end that line by telling them they can ask to see where things stand: a statement,
+not a question (rule 1), and only that once.
+
+- **When.** They ask where things stand, or why a question is next or was skipped: `decide-graph FILE`. They ask what a
+  verdict rests on, or say a branch is wrong: `decide-graph FILE --view outcomes`. Not on other turns, and do not offer
+  it at the stop: it names the side that the stop line leaves out.
+- **Paste what it prints as it is**, in a fenced block, with nothing added, cut or reworded inside: a block you have
+  changed is your picture, not the tree's. Your own words go outside it. The question waiting for an answer still comes
+  last, after the block. Asked while a screen is open, the block is the whole reply: the screen already asks the
+  question, so open no other.
+- **Too long** (the outcomes view only): when the output says "too long to draw at once" and lists `--only` ids, do not
+  paste it. Run `decide-graph FILE --view outcomes --only ID` for the part they asked about or said is wrong, and paste
+  that. When they named none, that turn's one question is which part, in place of the one waiting: the options, then the
+  unknowns, in the person's words and not as ids. You do not pick one (rule 2).
+- Draw after the latest answers are in the file (step 1). Exit 2: the message names what is wrong; fix it and run again.
+  With no tree file, or the command not found (127), say there is no graph: never draw one yourself.
+
 ## Stopping
 
 Stop when no remaining question could move the decision across the line. With a tree file that is `stop` true, not your
@@ -452,7 +496,8 @@ in a folder with none, as `NNNN-slug.md`. Sections:
 - **Decision**: what the person chose, as they answered it, and what they do first.
 - **Consequences**: what it makes easier, harder, or closes off.
 - **Revisit when**: the observable thing that would reopen it (for a trial: the date and what to look for).
-- **Evidence**: the questions and the answers, verbatim (with a tree file, its path); the facts looked up; whether a
-  recommendation was asked for and given.
+- **Evidence**: the questions and the answers, verbatim (with a tree file, its path, and what `decide-graph FILE` prints
+  now that the choice is made, as it is, in a fenced block); the facts looked up; whether a recommendation was asked for
+  and given.
 
 Show the path and the Decision line in your reply, so the person can change it. Commit nothing unless asked.
