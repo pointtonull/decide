@@ -41,7 +41,9 @@ the person asks for, or has none of, are a look-up (decision 23); TODO task: `sk
 look them up by every criterion given, the goal first, say source and sample size, leave out known failures (ADR 0024)`.
 Amended a fourteenth time the same day: the skill says the graph can be shown and pastes what `decide-graph` prints
 (decision 24); TODO task: `skill: decide-together: say the graph can be shown, paste decide-graph's output as it is, rerun
-with --only when it is too long`.
+with --only when it is too long`. Amended a fifteenth time the same day: an unknown the person cannot answer becomes an
+errand (decision 25); TODO task: `skill: decide-together: make an unknown the person cannot answer ("depends", "I don't
+know") an errand, or the tree asks it again (ADR 0025)`.
 
 ## Context
 
@@ -343,8 +345,9 @@ follows meant settling what the slogans left open:
       final question. The criterion line of a picture run (decision 13) is this line, not a second one.
     - **The screen's first line, word for word.** A paraphrase can lean (rule 2) and would differ from the `question`
       decision 18 reads back.
-    - **Rules 1 and 2 hold:** it is the screen's question said once more, not a second one, nothing follows it but the
-      call, and it is not one of the two lines between questions.
+    - **Rules 1 and 2 hold:** it is the screen's question said once more, not a second one, and it is not one of the two
+      lines between questions. Nothing more is said after it: the call comes next, and with a tree file the preparing of
+      decision 21.
     - **A cheap habit, not a fix for the 10-minute cap.** In the second trial the chat had said a pane was opening and
       what it asked, and the cap came back on the first screen (ADR 0025 finding 8).
     - **It adds 6 lines and 0.8 KB to the skill.** No test: it is text for the model that no code reads. Not tried with a
@@ -390,6 +393,24 @@ follows meant settling what the slogans left open:
       part named, it pasted nothing and ended on which part, options then unknowns. On a first turn it ended the second
       line with "You can ask to see where things stand." One run each: not seen are the offer staying unrepeated, a
       request while a screen is open, the record, and a branch said to be wrong.
+25. **An unknown the person cannot answer becomes an errand** (2026-12-20; ADR 0025 finding 1; TODO task: `skill:
+    decide-together: make an unknown the person cannot answer ("depends", "I don't know") an errand, or the tree asks it
+    again`). A "depends" step holds no fact, so `decide-tree` handed the same question back. A paragraph before the
+    errand's, "A fact they do not know", says what to do, and "Each turn" step 4 and "Choosing the next question" point
+    to it:
+    - **When:** "I don't know", or a "depends" that names no other fact, on a screen or in chat.
+    - **What:** the step is written with no fact, the unknown's `cost` becomes `errand` and the step's `note` says so.
+      One Claude can look up is a `lookup` instead (rule 3).
+    - **Sending follows the errand rules**, not ADR 0025's "the request goes out": the send-now question if not asked
+      yet, else the answer already given (ADR 0021 decision 4: no errand is sent unasked). No code change: `cost` alone
+      is only a tie-break to `decide-tree`; what stops the loop is asking the rest first, or a sent request, which puts
+      the unknown in `waiting`.
+    - **A "depends" that names a fact** is not this: that fact is a new unknown, with the cells it touches edited. The old
+      one then changes nothing and is not asked.
+    - **Only an unknown.** Whether an ending is acceptable, and which of two is better, only the person can say. A
+      placement answered "I don't know" still comes back (`test_a_depends_leaves_the_placement_open`).
+    - **Evidence:** four tests in `tests/test_skill.py` on the painters' example: the same question handed back, the
+      errand passed over when the rest is asked first, a sent request in `waiting`, and a named fact taking the cells.
 
 ## Consequences
 
@@ -398,9 +419,9 @@ follows meant settling what the slogans left open:
 - Two lines between questions are allowed: what an answer settled and, with a tree file, why this question is next. Both
   are places where a lean can get in: "hiring is best" under an answer is a fact of the table, but said to a person
   choosing it reads as a verdict, and the text asks for who would stand and no more.
-- The skill is 441 lines and 33.5 KB with decision 22 (435 and 32.7 KB before it, 373 and 26.4 KB before decisions 20
-  and 21, 375 and 26.6 KB before decision 19,
-  355 and 24.6 KB before decision 18), 2.4 times what it was before the tree file, and
+- The skill is 518 lines and 40.0 KB on 2026-12-20, after that day's decisions (435 and 32.7 KB before them, 373 and
+  26.4 KB before decisions 20 and 21, 375 and 26.6 KB before decision 19,
+  355 and 24.6 KB before decision 18), 2.9 times what it was before the tree file, and
   most of the growth is one section the model reads every time it is loaded, tree or no tree. If a run shows it skipping the section, or a decision with no tree paying for it,
   the section moves to a file beside `SKILL.md` that is read when a tree is started.
 - A model that follows the text writes the tree file by hand, so a wrong cell is a wrong table: the reader refuses what

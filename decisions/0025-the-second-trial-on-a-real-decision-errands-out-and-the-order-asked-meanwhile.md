@@ -59,6 +59,9 @@ a request; the next run listed it in `waiting` and moved on. **Proposed text.** 
 ("I don't know", or a "depends" whose note names no other fact), its `cost` becomes `errand`, a step's `note` says so, and
 the request goes out; do not ask it again.
 
+Note (2026-12-20): the skill text is changed (ADR 0007 decision 25). It sends the request by the errand rules, so the
+send-now question still comes first when it has not been asked (ADR 0021 decision 4).
+
 ### Finding 2: a "depends" that names a fact splits an ending, and it worked as written
 
 **What happened.** The ending "working for a new backer, with the next step to apply for again" got "depends", with the

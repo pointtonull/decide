@@ -196,7 +196,8 @@ file"). Otherwise use the longest Bash timeout.
 final question included, write one line in chat: that a screen is opening in a pane beside the session, and what it asks,
 in the screen's first line word for word ("A screen is opening beside this session, asking: Is a week enough to try
 it?"). A paraphrase can lean (rule 2) and drifts from the `question` you read back in the result. It is the screen's
-question, not a second one (rule 1): after it comes only the call.
+question, not a second one (rule 1): say nothing more after it. Next comes the call, and with a tree file the preparing
+that goes on while the screen is open.
 
 **Without a pane** (`DECIDE_SPLIT` unset (say so once), exit 3, the command is not found, the person is away), ask the same thing in chat, with the same rules: yes/no as
 "yes / no / depends (on what?)", a pick as lettered options, a halving as one turn per step: the two halves lettered
@@ -452,8 +453,8 @@ has nothing to read ahead. Run the session's first screen in the foreground, so 
 null `next`, an errand, a look-up, a threshold, a ranking or a pair: a rank run's list needs candidates `ahead` does not
 hold), write what you will need, all of it in one call: `$dir/<answer>.in.txt` is that screen's input and
 `$dir/<answer>.say.txt` the two lines of step 4 and 5, from that branch's `ruled_out`, `standing` and `next`, then the
-line that says its screen is opening. Every other answer gets nothing and a full turn. End the reply on the open screen's
-call: the screen is the question. At its notice, which carries only the exit status:
+line that says its screen is opening. Every other answer gets nothing and a full turn. End the reply there: the screen is
+the question. At its notice, which carries only the exit status:
 
 1. Read `answer.json`. Exit status 0, `question` the one you sent and `answer` one of the answers in `then` (read as
    step 4 and "A placement" read them), else nothing prepared is used: for any other status go by the exit-status
