@@ -35,6 +35,25 @@ yourself unless it changes the route (a trial), since saying "this one is easy t
 - **Hard to undo or costly**: look up what can be looked up first, then ask with more care. When what an option leads
   to depends on something not yet known, keep a tree file (see "The tree file").
 
+## When the options are yours to find
+
+When the person asks for options ("give me options", "I don't know what there is"), or has none to choose between,
+finding them is a look-up (rule 3), whatever the decision's class. Do not hand the question back to them.
+
+- **Search by every criterion they have given, the goal that started the decision first.** Only theirs, none you
+  suppose: a decision that started with a cost going up is searched for what costs less before how it looks.
+- **Leave out what the search shows failing one of those criteria**, naming each with the criterion ("left out: X, which
+  costs more than what you have now"), so they can bring it back. One the source cannot judge stays: say which criterion
+  is unchecked.
+- **Say what the list is**: the criteria searched, the source, that it is a sample and not all there is, and how many
+  you found and how many you kept.
+- **Rule 2's order**, theirs before yours. Where they pick from the list, "none of these" comes last: it is no option of
+  the decision, and on it you ask what they miss and search again.
+
+All of this goes with the list, in the reply or in the context lines of the screen that offers it, and is not one of the
+two lines between questions. With a tree file the search is a step (`how = "lookup"`, its `source`, a `reply` naming
+what was kept and what was left out and why), and each one kept is an `[[option]]` `by` that step.
+
 ## Choosing the next question
 
 Before each question, name the answer that would change the choice. If no answer would, do not ask. Among the questions
@@ -56,7 +75,7 @@ ranking in your head.
 
 Between questions, at most two lines. The first: what the last answer settled or ruled out, in the person's own terms.
 The second, with a tree file: why this question is next, or what it passed over (see "The tree file"). Not a verdict,
-not praise.
+not praise. The line that says a screen is opening (see "Asking") comes after them and is not one of the two.
 
 ## Asking: screens, or chat
 
@@ -156,6 +175,12 @@ wait for: never poll or ask again. With a tree file, run each screen after the f
 (`run_in_background`) and prepare the next question while it is open ("While a screen is open", under "The tree
 file"). Otherwise use the longest Bash timeout.
 
+**Say that a screen is opening.** Just before every call that opens one, the session's first, a prepared one and the
+final question included, write one line in chat: that a screen is opening in a pane beside the session, and what it asks,
+in the screen's first line word for word ("A screen is opening beside this session, asking: Is a week enough to try
+it?"). A paraphrase can lean (rule 2) and drifts from the `question` you read back in the result. It is the screen's
+question, not a second one (rule 1): after it comes only the call.
+
 **Without a pane** (`DECIDE_SPLIT` unset (say so once), exit 3, the command is not found, the person is away), ask the same thing in chat, with the same rules: yes/no as
 "yes / no / depends (on what?)", a pick as lettered options, a halving as one turn per step: the two halves lettered
 a and b, and "stop here" as a third, a threshold as one turn per point ("At <the middle of the points still
@@ -184,8 +209,8 @@ f.sort_human --format image --port 0 --top 1 --top-only -o "$dir/out.txt" "$dir/
 Where it is not installed (exit 127), or the session has no other picture comparison: list the paths lettered, ask the
 person to open the files and say which, and leave out how they look.
 
-- **One run is one question** for rule 1. The pane shows pictures only, so say the criterion in one neutral line just
-  before it ("Which fits the poster better?") and end the reply with the run.
+- **One run is one question** for rule 1. The pane shows pictures only and has no first line, so the line that says it
+  is opening (above) gives the criterion, in neutral words ("Which fits the poster better?"); end the reply with the run.
 - **Ask for the best one**: `--top 1 --top-only`, one comparison per picture after the first, not the whole order. For
   a list too long to compare, `--top N` for the best few, treated as a shortlist; the rest come out in no order.
 - **The files in rule 2's order**, two or more, no path twice, each an absolute path with no tab in it, and no
@@ -204,10 +229,9 @@ person to open the files and say which, and leave out how they look.
 
 A tree file is one decision written down: TOML, one file per decision, and the only state. You write it with Edit and
 Write; `decide-tree FILE` reads it and prints JSON, whether to stop and which question is next, counted from the file
-alone. Run it each turn; where it is not found (exit 127), go on without a file, by the rules above. The file holds the
-person's own words, so keep it where the record goes: the decision log's folder as `NNNN-slug.tree.toml`, or
-`decisions/` of the working folder when there is no log yet. Start it before the first question, from what the person
-said and what you looked up (made-up example, with an errand out):
+alone. Run it each turn; where it is not found (exit 127), go on without a file, by the rules above. Keep it where the
+record goes (see "Where the files go"), as `NNNN-slug.tree.toml`. Start it once that place is known, before the first
+question about the decision, from what the person said and what you looked up (made-up example, with an errand out):
 
 ```toml
 decision = "Repaint the room: do it myself or hire a painter?"
@@ -305,8 +329,8 @@ When the quote comes back, append a step with the reply and the same `for`, and 
   `choice`, `threshold`, `ranking`, or `errand` (a fact only the person can fetch, taking days: a quote, a test result,
   an answer from someone). A tie is broken by cost only when every question in it has one.
 
-**Each turn**, starting from the file if one already exists for this decision (the person points to it, or it is in the
-log's folder):
+**Each turn**, starting from the file if one already exists for this decision (the person points to it, or it is where
+the files go):
 
 1. **Write what was said.** Append the answer as a step (`reply`: the person's word, or a look-up's finding with its
    `source`), then the rows it gives, each `by` that step: a `[[fact]]` for an answer of an unknown, an `[[order]]` for
@@ -387,9 +411,9 @@ has nothing to read ahead. Run the session's first screen in the foreground, so 
 `next` is an unknown or a placement you would put on `decide-yesno` or `decide-choose` (not a `stop`, a contradiction, a
 null `next`, an errand, a look-up, a threshold, a ranking or a pair: a rank run's list needs candidates `ahead` does not
 hold), write what you will need, all of it in one call: `$dir/<answer>.in.txt` is that screen's input and
-`$dir/<answer>.say.txt` the two lines of step 4 and 5, from that branch's `ruled_out`, `standing` and `next`. Every
-other answer gets nothing and a full turn. End the reply there: the screen is the question. At its notice, which carries
-only the exit status:
+`$dir/<answer>.say.txt` the two lines of step 4 and 5, from that branch's `ruled_out`, `standing` and `next`, then the
+line that says its screen is opening. Every other answer gets nothing and a full turn. End the reply on the open screen's
+call: the screen is the question. At its notice, which carries only the exit status:
 
 1. Read `answer.json`. Exit status 0, `question` the one you sent and `answer` one of the answers in `then` (read as
    step 4 and "A placement" read them), else nothing prepared is used: for any other status go by the exit-status
@@ -397,8 +421,8 @@ only the exit status:
    "A cancel"; a "depends" is a full turn.
 2. Do steps 1 and 2 as always: write the step and rows for that answer, run `decide-tree FILE --ahead next`.
 3. When `stop` is false, nothing contradicts, and the question you would ask has the id that was prepared for that
-   answer, say its two lines and open its screen the same way, preparing from this run's `ahead`. Else go on from step 3
-   with the run's result as a full turn.
+   answer, say the lines of its `say.txt` and open its screen the same way, preparing from this run's `ahead`. Else go
+   on from step 3 with the run's result as a full turn.
 
 The reading is derived: never write it to the file, and never a row for an answer not given (rule 4). One pane at a
 time. What the person types in chat while the pane is open is a turn of its own: answer it in a line and open no
@@ -419,9 +443,8 @@ not a decision: ask what is missing.
 
 ## Ending: write the decision down
 
-Write it as an ADR in the person's decision log: the folder the project keeps them in (`decisions/`, `docs/decisions/`,
-`docs/adr/`), the next number, its format. With no log, ask once where it goes, suggesting `decisions/NNNN-slug.md` in
-the working folder. Sections:
+Write it as an ADR where the files go (see "Where the files go"): in a decision log, with its next number and format;
+in a folder with none, as `NNNN-slug.md`. Sections:
 
 - **Context**: what was decided and why it came up; the facts that mattered, with where each came from.
 - **Options**: those on the table, which were ruled out and by which answer (for a halving, each step's `dropped`; with

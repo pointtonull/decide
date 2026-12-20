@@ -486,3 +486,23 @@ def test_the_branches_the_text_says_to_use_and_the_ones_it_says_to_skip_both_exi
     free, busy = evaluate(load(EXAMPLE), ahead="next")["ahead"]["then"]
     assert busy["stop"] is True and busy["next"] is None  # nothing to prepare: the stop is a full turn
     assert free["stop"] is False and free["next"]["kind"] == "placement" and free["next"]["cost"] == "yesno"
+
+
+def test_an_option_found_by_a_look_up_loads_and_has_gaps_until_its_cells_are_drawn():
+    result = read(
+        """
+[[step]]
+id = "q4"
+how = "lookup"
+question = "Who else repaints rooms around here?"
+reply = "Kept: a student crew. Left out: a decorator, over budget."
+source = "a local listings page (made up)"
+
+[[option]]
+id = "crew"
+name = "hire a student crew"
+by = "q4"
+"""
+    )
+    assert "crew" in result["standing"]
+    assert result["gaps"]["count"] > read()["gaps"]["count"]
