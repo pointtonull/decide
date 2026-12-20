@@ -350,10 +350,11 @@ When the quote comes back, append a step with the reply and the same `for`, and 
 the files go):
 
 1. **Write what was said.** Append the answer as a step (`reply`: the person's word, or a look-up's finding with its
-   `source`), then the rows it gives, each `by` that step: a `[[fact]]` for an answer of an unknown, an `[[order]]` for
-   what they said about outcomes. Steps, facts and orders are appended and a step is never rewritten; what the person
-   says again about an outcome replaces what they said before, so append the new row. When the model grows (a new
-   unknown, an outcome that splits in two), edit the cells it touches and say so in a step's `note`.
+   `source`, marked first-hand or commentary), then the rows it gives, each `by` that step: a `[[fact]]` for an answer
+   of an unknown, an `[[order]]` for what they said about outcomes. Steps, facts and orders are appended and a step is
+   never rewritten; what the person says again about an outcome replaces what they said before, so append the new row.
+   When the model grows (a new unknown, an outcome that splits in two), edit the cells it touches and say so in a step's
+   `note`.
 2. **Run `decide-tree FILE --ahead next`.** `--ahead ID` instead when the screen will ask another question than `next`
    (see "Ask the rest first"); no `--ahead` when you will not open a screen (see "While a screen is open").
 3. **Read it.** `stop` true: see Stopping. `contradictions` lists what the person said that cannot all hold: ask again,
@@ -374,7 +375,8 @@ the files go):
    pair and a placement are asked as below) and
    write the answer as the file spells it ("yes" to the weekend is `free`). A "depends" gives no fact: a step with its
    `note`, then see "A fact they do not know", or the next run hands the same question back. A `next` whose `cost` is
-   `lookup` is yours to look up: append the step and the fact, and run again.
+   `lookup` is yours to look up: append the step and the fact, and run again; when the look-up does not answer it, see
+   "A look-up that stays silent".
 5. **Say what was ruled out.** When `ruled_out` gains an option, the first line says so, with the option that beats it
    ("do it myself is out: hiring is at least as good in every case and better in one"), so the person can say it is
    wrong; what they say again replaces the row (step 1).
@@ -402,6 +404,16 @@ person to rank everything first (most of it moves nothing). With the screens abo
 - What the person says about outcomes unasked ("I'd never accept B"), or in their opening words, is written the same
   way, `by` the step where they said it, and no more than they said.
 
+**A look-up that stays silent** on the point the choice turns on (the text does not cover the case, or you found none
+that does) leaves that point open: neither commentary that guesses at it nor your memory closes it. Say what was
+settled and what is open. With no tree file, add who could answer the rest: it is the person's to fetch. With one:
+
+- Write the look-up as a step: `how = "lookup"`, its `source`, a `reply` saying what it found and a `note` saying what
+  it is silent on, with no `for` (a reply that names the unknown would read as its answer). What it does settle is a
+  `[[fact]]` `by` that step.
+- The open point is an errand: set `cost = "errand"` on the unknown that asks it, or add one when none does, with the
+  cells it touches (step 1). From there it is an errand like any other (below).
+
 **A fact they do not know** is one an unknown asked for and they could not give: they say they do not know, or answer
 "depends" and name no other fact, on a screen or in chat. Do not ask it again. Write their step as always, with no fact,
 set the unknown's `cost` to `errand` and say so in that step's `note`, after their words (one you can look up after all
@@ -421,11 +433,13 @@ interview.
   cancel: ask the rest first. The answer holds for every errand this session, so do not ask again.
 - **Send it** as a request, not a question: what to fetch and from whom. Append a step with no `reply`, `for` its
   unknown. `decide-tree` then lists it in `waiting` and skips it as `next`: ask the best other question in the same
-  reply, which still ends with one question.
+  reply, which still ends with one question. One request carries every errand to the same party that has a `rank` and is
+  not out yet: one step, `for` each of their unknowns.
 - **Ask the rest first**: take the first candidate by `rank` that is not an errand, since the tree does not know the
   answer and keeps returning the errand. When none is left, the errand is the next question: request it, and wait.
   The person can say "send it" at any turn; when what is left moves nothing yet, the second line says so.
-- **When it comes back**, append its step and fact and run again. If `stop` is true while one is out, say it was not
+- **When it comes back**, append its step and fact and run again. Its `for` names only the unknowns the reply answers: a
+  reply that names one ends the wait for it. If `stop` is true while one is out, say it was not
   needed ("the answers so far settle it"); `waiting` is empty then, so go by the step you wrote.
 
 **While a screen is open**, the next question can be made ready. A yes/no, or a pick among an unknown's answers, has a

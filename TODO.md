@@ -9,8 +9,8 @@ Project: Decide
 - [-] skill: decide-together: private decision: before the first file, ask where the tree file and the record go; the working folder only when it has no remote (ADR 0024)
 - [-] skill: decide-together: make an unknown the person cannot answer ("depends", "I don't know") an errand, or the tree asks it again (ADR 0025)
 - [-] skill: decide-together: say the graph can be shown, paste decide-graph's output as it is, rerun with --only when it is too long
-- [-] skill: decide-together: say in one chat line that a screen is opening and what it asks, before the call that waits on it (ADR 0024)
 - [-] skill: decide-together: 'give me options': look them up by every criterion given, the goal first, say source and sample size, leave out known failures (ADR 0024)
+- [x] skill: decide-together: say in one chat line that a screen is opening and what it asks, before the call that waits on it (ADR 0024)
 
 # Backlog
 

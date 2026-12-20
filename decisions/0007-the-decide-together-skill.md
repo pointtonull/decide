@@ -39,6 +39,9 @@ before the call that opens it (decision 22); TODO task: `skill: decide-together:
 opening and what it asks, before the call that waits on it (ADR 0024)`. Amended a thirteenth time the same day: options
 the person asks for, or has none of, are a look-up (decision 23); TODO task: `skill: decide-together: 'give me options':
 look them up by every criterion given, the goal first, say source and sample size, leave out known failures (ADR 0024)`.
+Amended a fourteenth time the same day: the skill says the graph can be shown and pastes what `decide-graph` prints
+(decision 24); TODO task: `skill: decide-together: say the graph can be shown, paste decide-graph's output as it is, rerun
+with --only when it is too long`.
 
 ## Context
 
@@ -368,6 +371,25 @@ follows meant settling what the slogans left open:
       alphabetical order, named the 2 left out with what each failed, said it was a sample, mostly from third-party
       sites, linked them, and ended on one question with no recommendation. One run, one turn: not seen are a screen,
       "none of these", a tree file and options asked for mid-interview.
+24. **The skill says the graph can be shown, and pastes what `decide-graph` prints** (2026-12-20; ADR 0015 decisions 1,
+    6 and 9, ADR 0023 decision 9, ADR 0025 finding 7; TODO task: `skill: decide-together: say the graph can be shown,
+    paste decide-graph's output as it is, rerun with --only when it is too long`). A paragraph, "The graph", at the end
+    of "The tree file", and one clause in "Ending" (18 lines and 1.6 KB, and the clause):
+    - **Said once**, as a statement, at the end of the first second line that names an unknown: a question there would be
+      a second one (rule 1), and a line of its own a third.
+    - **Shown on request**: the outline for where things stand or why a question is next or was skipped, `--view outcomes`
+      for what a verdict rests on or a branch said to be wrong. Not offered at the stop. Pasted as it is in a fenced block.
+    - **Too long:** `--only` for the part they named; with none named, which part is that turn's one question. The tool
+      does not pick a part because picking leans (ADR 0023 decision 9), and the same holds for the skill.
+    - **In the record**, what `decide-graph` prints once the choice is made goes in the Evidence (ADR 0015 decision 6).
+    - **Not taken:** pasting the list of `--only` ids (they are file references); drawing every part in turn, which is the
+      long drawing the cut is there to avoid.
+    - **Evidence:** four headless turns (`claude -p`, `--tools "Bash,Read" --strict-mcp-config`, the skill appended to the
+      system prompt) on made-up tree files. Asked where things stand, and asked for one option's branches of a tree past
+      the limit (it ran `--only a`), it pasted blocks byte-identical to the tool's output. Asked for the long tree with no
+      part named, it pasted nothing and ended on which part, options then unknowns. On a first turn it ended the second
+      line with "You can ask to see where things stand." One run each: not seen are the offer staying unrepeated, a
+      request while a screen is open, the record, and a branch said to be wrong.
 
 ## Consequences
 

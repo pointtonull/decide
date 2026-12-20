@@ -2,7 +2,8 @@
 
 Date: 2026-12-14. Status: proposed; an evaluation that was written with nothing built. Built later the same day as
 `decide-graph` (ADR 0023 records the readings the code settled: the order questions, the errand out, the ruled-out
-wording and the cut); the skill text is not changed. Follows ADR 0013
+wording and the cut); the skill text was not changed then, and names the command since 2026-12-20 (ADR 0007 decision
+24). Follows ADR 0013
 (decisions 4, 6, 7, 8 and 9: what the tree is, that the person can see and correct it, and that its picture is another
 task's), ADR 0014 (decisions 1, 3, 4 and 8: the three verdicts, the ranking, and that the skill says why) and ADR 0011
 (no pane unless the person's setup gives one). TODO task: `tree: evaluate: graphs that help the person read the tree

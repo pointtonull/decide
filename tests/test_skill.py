@@ -374,6 +374,62 @@ for = ["quote"]
     assert evaluate(load(UNSENT + late))["waiting"] == []
 
 
+# ---- a look-up that stays silent on the point (ADR 0025 finding 3) ----
+
+TO_LOOK_UP = UNSENT.replace('cost = "errand"', 'cost = "lookup"')
+
+SILENT = """
+[[step]]
+id = "q3"
+how = "lookup"
+source = "the painter's price page (first-hand)"
+reply = "Prices by room size."
+note = "silent on whether the ceiling is extra, so on what the quote would be"
+"""
+
+
+def sent(step, *unknowns):
+    """The request step for one or several errands: no reply."""
+    return f'\n[[step]]\nid = "{step}"\nhow = "chat"\nquestion = "asked"\nfor = {json.dumps(unknowns)}\n'
+
+
+def came_back(step, *unknowns):
+    """A reply that settles the quote, with the `for` given. "over" leaves the choice open: a stop would empty
+    `waiting` whatever the `for` says."""
+    return (
+        f'\n[[step]]\nid = "{step}"\nhow = "chat"\nreply = "More than I can pay."\nfor = {json.dumps(unknowns)}\n'
+        f'\n[[fact]]\nunknown = "quote"\nanswer = "over"\nby = "{step}"\n'
+    )
+
+
+def test_a_silent_look_up_left_as_a_look_up_is_handed_back():
+    assert TO_LOOK_UP != UNSENT
+    result = evaluate(load(TO_LOOK_UP + SILENT))  # why the text changes the cost
+    assert result["settled"] == {}
+    assert (result["next"]["id"], result["next"]["cost"]) == ("quote", "lookup")
+
+
+def test_the_open_point_made_an_errand_and_sent_is_waited_for():
+    result = evaluate(load(UNSENT + SILENT + sent("q4", "quote")))
+    assert result["waiting"] == ["quote"]
+    assert result["next"]["id"] == "weekend"
+
+
+def test_a_silent_look_up_step_naming_the_unknown_after_the_request_clears_the_errand():
+    # why the text puts no `for` on it
+    late = sent("q3", "quote") + SILENT.replace('id = "q3"', 'id = "q4"') + 'for = ["quote"]\n'
+    assert evaluate(load(UNSENT + late))["waiting"] == []
+
+
+def test_one_request_for_two_errands_waits_for_both_until_each_is_answered():
+    # any two unknowns will do: the reader does not ask who the request goes to
+    both = UNSENT + sent("q3", "quote", "weekend")
+    assert sorted(evaluate(load(both))["waiting"]) == ["quote", "weekend"]
+    assert evaluate(load(both + came_back("q4", "quote")))["waiting"] == ["weekend"]
+    # why the reply's `for` names only what it answers
+    assert evaluate(load(both + came_back("q4", "quote", "weekend")))["waiting"] == []
+
+
 def test_with_no_order_at_all_every_question_is_inert_and_the_errand_ties_the_weekend():
     # the first turn of most decisions: nothing the person said about the outcomes, so no fact can move who stands.
     # A smoke run on a text that held inert questions back asked nothing and sent the errand unasked here.

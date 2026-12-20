@@ -78,7 +78,8 @@ can change one on purpose.
 ## Consequences
 
 - **The skill text does not name the command yet** (ADR 0015 decision 9); a task is added. When the output is the "too
-  long" notice, the skill must run again with `--only`, or it pastes a list of ids to the person.
+  long" notice, the skill must run again with `--only`, or it pastes a list of ids to the person. *(2026-12-20: the skill
+  names it and does so, ADR 0007 decision 24.)*
 - **ADR 0015 decision 7's line counts (16, 22 and 28 at 4, 6 and 8 unknowns) gain one line for each run of order
   questions.**
 - **The outline can say an unknown is both answered and open** (decision 2); a person may read that as a contradiction.

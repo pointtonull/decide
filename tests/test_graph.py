@@ -1,6 +1,7 @@
 """decide-graph: the outline and the outcomes view of ADR 0015, drawn from a tree file (ADR 0023), and the command."""
 
 import io
+import re
 import subprocess
 import sys
 from itertools import product
@@ -10,10 +11,11 @@ import pytest
 from test_tree import make
 
 from decide.common import EXIT_INPUT
-from decide.graph import LIMIT, draw_file, run, verdict_line
+from decide.graph import LIMIT, draw_file, parse_args, run, verdict_line
 from decide.treefile import load
 
 PAINTERS = Path(__file__).parent / "data" / "painters.toml"
+SKILL = Path(__file__).parent.parent / "skills" / "decide-together" / "SKILL.md"
 LOOKUP_FACT = '\n[[fact]]\nunknown = "landlord"\nanswer = "yes"\nby = "q3"\n'  # q3 is the lease look-up
 
 
@@ -336,6 +338,21 @@ def test_a_short_tree_is_drawn_whole_without_asking_for_a_part():
 def test_only_names_an_option_or_an_unknown_and_nothing_else():
     with pytest.raises(Exception, match="--only 'nope' is no option or unknown: diy, hire, landlord, quote, weekend"):
         outcomes(painters(98), "nope")
+
+
+# ---- what SKILL.md says about it (ADR 0007 decision 24) ----
+
+
+def test_every_command_the_skill_names_parses():
+    named = re.findall(r"`decide-graph\s([^`]*)`", SKILL.read_text())
+    assert any("--only" in arguments for arguments in named)
+    for arguments in named:
+        parse_args(arguments.split())  # argparse exits on a flag it does not have, or --only without the outcomes view
+
+
+def test_the_notice_the_skill_looks_for_is_the_one_a_long_tree_prints():
+    assert 'says "too long to draw at once"' in " ".join(SKILL.read_text().split())
+    assert "too long to draw at once" in outcomes(big())
 
 
 # ---- the command ----
