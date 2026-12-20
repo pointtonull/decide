@@ -45,6 +45,9 @@ with --only when it is too long`. Amended a fifteenth time the same day: an unkn
 errand (decision 25); TODO task: `skill: decide-together: make an unknown the person cannot answer ("depends", "I don't
 know") an errand, or the tree asks it again (ADR 0025)`. Amended a sixteenth time the same day: where the tree file and
 the record go is settled before the first of them is written, and a folder with a remote is not the default (decision 26).
+Amended a seventeenth time the same day: for a fact the choice turns on the skill reads the text that decides it, and a
+look-up that stays silent becomes an errand (decision 27); TODO task: `skill: decide-together: for a fact the choice turns
+on, read the rule's own text and say the source; a look-up that stays silent becomes an errand (ADR 0025)`.
 
 ## Context
 
@@ -413,6 +416,10 @@ follows meant settling what the slogans left open:
       placement answered "I don't know" still comes back (`test_a_depends_leaves_the_placement_open`).
     - **Evidence:** four tests in `tests/test_skill.py` on the painters' example: the same question handed back, the
       errand passed over when the rest is asked first, a sent request in `waiting`, and a named fact taking the cells.
+      Two headless turns (`claude -p`, the skill appended to the system prompt, no screens) on a made-up tree file where
+      the person answered "depends. I don't know." about the weekend: both set the unknown to `errand` with a note. With
+      "send it now" already answered yes it sent the request and asked something else; with it never asked, it asked that
+      first and sent nothing. One run each: not seen are a screen's "depends" and a named fact.
 26. **Where the tree file and the record go is settled before the first of them is written** (2026-12-20; ADR 0024
     finding 1, which has what happened; TODO task: `skill: decide-together: private decision: before the first file, ask
     where the tree file and the record go; the working folder only when it has no remote`). A section, "Where the files
@@ -435,6 +442,30 @@ follows meant settling what the slogans left open:
       repository: it asked and suggested its `decisions/`. A repository with a `decisions/` and no remote: it did not
       ask, and tried to write the tree file there (the run had no write permission). The answer's turn and the record
       were not run.
+
+27. **For a fact the choice turns on the skill reads the text that decides it, and a look-up that stays silent becomes an
+    errand** (2026-12-20; ADR 0025 finding 3, which has what happened; the task named in the header).
+    - **The text itself, and its source said** (rule 3, with or without a tree file): the rule, the contract or the
+      maker's page, not only what others say about it; wherever the fact is given, whether that text (first-hand) or
+      commentary is where it came from.
+    - **Silent means open:** when the text does not cover the case, or none was found that does, neither commentary that
+      guesses nor Claude's memory closes it. What was settled and what is open are both said, and with no tree file, who
+      could answer the rest.
+    - **In the tree file** the look-up is a `lookup` step with its `source`, `reply` and a `note` saying what it is silent
+      on, and no `for`: a later step with a reply naming an unknown ends the wait for it (ADR 0022 decision 8), so it
+      would read as the answer. The open point's `cost` becomes `errand`; left `lookup`, `decide-tree` hands the look-up
+      back as the next thing to do.
+    - **One request per party:** errands to the same party that have a `rank` and are not out yet go in one step, `for`
+      each of their unknowns, and the reply's `for` names only what it answers. Narrower than "send every live errand at
+      once", which ADR 0021 does not offer: it adds only what the request to that party can carry.
+    - **Evidence:** four tests in `tests/test_skill.py`: left as `lookup`, the silent point is handed back; made an errand
+      and sent, it is waited for; a silent look-up step naming it after the request would clear the wait; one request for
+      two errands waits for both until each is answered. The skill run headless on 2026-12-20 (`claude -p` with the
+      skill's text appended to the system prompt, a made-up repainting decision, `DECIDE_SPLIT` unset, one run, two
+      turns): it read the rules file, called it first-hand and a neighbour's post commentary, wrote the silent `lookup`
+      step with no `for`, set the open point to `errand` and asked whether to send it; on a yes that added a second
+      question for the same party it wrote one request `for` both. It wrote no `[[fact]]`: what the rules settled was not
+      an unknown of the tree. A reply to the request was not run.
 
 ## Consequences
 

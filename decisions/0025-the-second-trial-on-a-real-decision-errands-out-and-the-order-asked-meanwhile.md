@@ -5,6 +5,8 @@ or test changed here. Follows ADR 0024 (the first trial, which ran before the tr
 and ADRs 0014 to 0023 (the tree, its ranking, its errands, `decide-tree` and `decide-graph`). TODO task: `tree: try: use it
 on one real decision and record how it went in an ADR`.
 
+Note (2026-12-20): finding 3's proposed text is in the skill (ADR 0007 decision 27), tried once on a made-up case.
+
 ## Context
 
 The skill was tried a second time on a real decision, on the night of 2026-12-18 to 19, this time with a tree file kept
