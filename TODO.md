@@ -14,7 +14,7 @@ Project: Decide
 
 # Backlog
 
-- [ ] tree: ruff format: src/decide/tree.py and tests/test_tree.py fail 'uv run ruff format --check'
+- [ ] tree: ruff format: reformat src/decide/tree.py and tests/test_tree.py so 'ruff format --check' passes
 
 # Sun 20 Dec 2026
 

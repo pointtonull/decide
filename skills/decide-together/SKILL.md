@@ -410,8 +410,8 @@ that does) leaves that point open: neither commentary that guesses at it nor you
 settled and what is open. With no tree file, add who could answer the rest: it is the person's to fetch. With one:
 
 - Write the look-up as a step: `how = "lookup"`, its `source`, a `reply` saying what it found and a `note` saying what
-  it is silent on, with no `for` (a reply that names the unknown would read as its answer). What it does settle is a
-  `[[fact]]` `by` that step.
+  it is silent on, with no `for` (a reply that names the unknown would read as its answer). What it does settle of an
+  unknown is a `[[fact]]` `by` that step.
 - The open point is an errand: set `cost = "errand"` on the unknown that asks it, or add one when none does, with the
   cells it touches (step 1). From there it is an errand like any other (below).
 
