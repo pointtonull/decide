@@ -9,6 +9,8 @@ Project: Decide
 
 # Backlog
 
+- [ ] skill: decide-together: add a task to the person's own task list for each errand sent, one per party, not only a step in the tree file (ADR 0025)
+
 # Sat 26 Dec 2026
 
 - [x] skill: decide-together: say in one chat line that a screen is opening and what it asks, before the call that waits on it (ADR 0024)
