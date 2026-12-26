@@ -327,7 +327,16 @@ def order_questions(table, statements, order, base, first):
         cost = PLACEMENT_COST if kind == "placement" else PAIR_COST
         questions.append(
             Question(
-                kind, ident, text, labels, says, scenarios, cost, first + len(questions), extra=extra, hypotheses=hypotheses
+                kind,
+                ident,
+                text,
+                labels,
+                says,
+                scenarios,
+                cost,
+                first + len(questions),
+                extra=extra,
+                hypotheses=hypotheses,
             )
         )
 
@@ -489,7 +498,9 @@ def look_ahead(tree, result, questions, wanted):
         entry = {"answer": label}
         if asked.says[index] is not None:
             entry["says"] = asked.says[index]
-        entry.update({key: after[key] for key in ("stop", "best", "standing", "ruled_out", "contradictions", "waiting")})
+        entry.update(
+            {key: after[key] for key in ("stop", "best", "standing", "ruled_out", "contradictions", "waiting")}
+        )
         entry["next"] = None
         if after["next"] is not None:
             candidate = next(c for c in after["candidates"] if c["id"] == after["next"]["id"])

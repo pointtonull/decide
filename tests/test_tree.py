@@ -713,7 +713,11 @@ def test_ahead_of_a_placement_reads_yes_as_acceptable_and_no_as_not_acceptable()
 def test_ahead_of_a_pair_reads_better_worse_and_same_as_the_statements_written():
     result = evaluate(load(pair_text()), ahead="next")
     assert result["next"]["id"] == "pair:good:bad" and result["ahead"]["kind"] == "pair"
-    rows = {"better": ("better", ["good", "bad"]), "worse": ("better", ["bad", "good"]), "same": ("same", ["good", "bad"])}
+    rows = {
+        "better": ("better", ["good", "bad"]),
+        "worse": ("better", ["bad", "good"]),
+        "same": ("same", ["good", "bad"]),
+    }
     assert [e["answer"] for e in result["ahead"]["then"]] == list(rows)
     for entry in result["ahead"]["then"]:
         kind, ids = rows[entry["answer"]]
