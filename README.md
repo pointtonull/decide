@@ -5,9 +5,10 @@
 A Claude Code skill and a few terminal tools for making a decision *together* with an AI: it asks one question at a
 time, you answer in a small TUI, and it does not know the answer in advance.
 
-Status: early. The yes/no, choose and bisect (halving and threshold) screens run, and the skill is a draft
-(`skills/decide-together/SKILL.md`, not yet tried on a real decision); the other screens are still to come. Design in `decisions/`,
-starting with `0001-decide-together-skill-and-tuis.md`.
+Status: early. The yes/no, choose, rank and bisect (halving and threshold) screens run, and the skill is a draft
+(`skills/decide-together/SKILL.md`). A decision tree in the SilverDecisions sense (decision, chance and terminal nodes,
+probabilities and payoffs, a roll-back, sensitivity analysis) is the next piece and is not built: see
+`decisions/0028-*.md`. Design in `decisions/`, starting with `0001-decide-together-skill-and-tuis.md`.
 
 ## Try it
 
@@ -23,25 +24,6 @@ printf 'Is the wait acceptable?\n- 1 day\n- 3 days\n- 1 week\n- 2 weeks\n- 1 mon
 cat turn.json
 printf 'Which ending is better?\n- painted by me\n- old colour stays\n- hired out\n' | uv run decide-rank --output order.json   # h, l, s or u
 cat order.json
-```
-
-`decide-tree` is not a screen: it reads a decision's tree file (`decisions/0019-*.md`) and prints, as JSON, whether
-the interview can stop, each open question's verdict and the next one to ask (`decisions/0014-*.md`, `0020`, `0021`,
-`0022`):
-
-```sh
-uv run decide-tree tests/data/painters.toml   # or a tree file on stdin; --output result.json to write a file
-```
-
-`--ahead next` (or a question's id) adds an `ahead` key: the reading after each answer to that question, so the skill can
-make the next screen ready while the person is answering (`decisions/0026-*.md`).
-
-`decide-graph` draws the same file as text for the person (`decisions/0015-*.md`, `0023`): where things stand, or with
-`--view outcomes` the tree the verdicts rest on (`--only ID` draws one option or unknown when it is too long):
-
-```sh
-uv run decide-graph tests/data/painters.toml
-uv run decide-graph tests/data/painters.toml --view outcomes
 ```
 
 The scale for `--mode threshold` runs from where the answer is yes (the first line) to where it is no (the last). The

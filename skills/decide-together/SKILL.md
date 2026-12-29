@@ -33,23 +33,8 @@ the same way. Then classify it, from what they said, and ask only if it is uncle
 yourself unless it changes the route (a trial), since saying "this one is easy to undo" already leans:
 
 - **Reversible and cheap to try** (undone in days, at small cost): do not research it. Work out the smallest trial: what
-  to try, for how long, what would make them stop. Keep no tree file for it.
-- **Hard to undo or costly**: look up what can be looked up first, then ask with more care. When what an option leads
-  to depends on something not yet known, keep a tree file (see "The tree file").
-
-### Where the files go
-
-The tree file and the record hold the person's own words, and a folder may be published: know where they go before you
-write the first one. Take what is already settled: a place named in their words or their instructions, a tree file they
-point to or one already kept for this decision, or the decision log (`decisions/`, `docs/decisions/`, `docs/adr/`) of a
-working folder that has no remote. Else ask, in chat, "Where should the files of this decision go?", tree file or not.
-It is the first question of the interview (after what is being decided, when that is not known), and it is no step of
-the tree file. Whether a folder has a remote is a fact, so look it up: `git -C <folder> remote` prints a name when there
-is one, and fails outside a repository. With the question:
-
-- **The working folder has no remote:** suggest its `decisions/`.
-- **It has one:** say so, and that what is written there can be pushed for others to read. Suggest a folder that has
-  none, such as `~/decisions/`. The working folder, its log included, is used only if they name it.
+  to try, for how long, what would make them stop.
+- **Hard to undo or costly**: look up what can be looked up first, then ask with more care.
 
 ## When the options are yours to find
 
@@ -67,32 +52,34 @@ finding them is a look-up (rule 3), whatever the decision's class. Do not hand t
   the decision, and on it you ask what they miss and search again.
 
 All of this goes with the list, in the reply or in the context lines of the screen that offers it, and is not one of the
-two lines between questions. With a tree file the search is a step (`how = "lookup"`, its `source`, a `reply` naming
-what was kept and what was left out and why), and each one kept is an `[[option]]` `by` that step.
+two lines between questions.
 
 ## Choosing the next question
 
 Before each question, name the answer that would change the choice. If no answer would, do not ask. Among the questions
 that could, take the one that leaves the fewest options standing in its worst answer; only on a tie, the one the person
-answers most cheaply. With a tree file `decide-tree` does this count and names the question, so run it instead of
-ranking in your head.
+answers most cheaply.
 
 - **No cheap filters first.** A question that leaves the options as they are costs a turn and buys nothing, however
-  cheap, and "is X acceptable at all?" does that until something else is settled. The ranking decides, and cost only
+  cheap, and "is X acceptable at all?" does that until something else is settled. The count decides, and cost only
   breaks ties. A list too long to compare (more than 24 options) is still cut by halves first (`decide-bisect`), and
   what is left is compared. An "acceptable at X?" over a scale of values (a wait, a price, a size) is one threshold
   screen (`decide-bisect --mode threshold`), not one yes/no screen per value.
 - **Neutral wording.** Ask about the criterion, not about your favourite.
 - **One disconfirming question.** Once the answers favour one option, ask how it could fail, concretely enough for a
   yes/no: "If <specific thing> happened, would it still be acceptable?" Once, not every turn; again only if the
-  favoured option changes. Its answer goes into the tree file like any other.
+  favoured option changes.
 - **"Depends" is an answer.** Its note names what to ask next. A fact they do not know ("I don't know", or a
-  "depends" that names nothing) is not asked again: it is to be found out.
+  "depends" that names nothing) is not asked again: it is to be found out, by you if you can look it up (rule 3), else
+  by them: say what to fetch and from whom.
+- **A look-up that stays silent** on the point the choice turns on (the text does not cover the case, or you found none
+  that does) leaves that point open: neither commentary that guesses at it nor your memory closes it. Say what was
+  settled and what is open, and who could answer the rest: it is the person's to fetch.
 - **No numbers the person did not give.** No invented probabilities or scores.
 
 Between questions, at most two lines. The first: what the last answer settled or ruled out, in the person's own terms.
-The second, with a tree file: why this question is next, or what it passed over (see "The tree file"). Not a verdict,
-not praise. The line that says a screen is opening (see "Asking") comes after them and is not one of the two.
+The second: why this question is next, or what it passed over. Not a verdict, not praise. The line that says a screen is
+opening (see "Asking") comes after them and is not one of the two.
 
 ## Asking: screens, or chat
 
@@ -149,18 +136,15 @@ sent. Read its `question` and `answer` against what you sent before you use eith
 
 - **The question.** `question` in the result is the one the person left, whatever you wrote. The context is not in the
   result, so an edit of the context alone does not show. When `question` differs from yours, the answer is to their
-  wording: put theirs in the record, never yours. Carry it into a tree file only if it still asks the same
-  unknown (the step holds their question as `question`, then the fact); if it asks something else, or you cannot tell,
-  write the step with a `note` and no fact or order row, and ask again once. A yes to a reworded question, written as
-  the answer to yours, is answering for the person (rule 4).
+  wording: put theirs in the record, never yours. If it asks something else than yours, or you cannot tell, do not take
+  the answer as one to yours: ask again once. A yes to a reworded question, taken as the answer to yours, is answering
+  for the person (rule 4).
 - **The options.** A `decide-choose` `answer`, the options a halving leaves, and a threshold's `last_yes` and `first_no`
   may be options you never sent, added or reworded by the person. That is theirs, not a mistake: it joins the options
-  after the ones already there (rule 2), and in a tree file it is an `[[option]]` `by` that step, with its cells left as
-  gaps to ask, never filled. A pick outside your list is still the pick, and at the final question it is the Decision.
+  after the ones already there (rule 2). A pick outside your list is still the pick, and at the final question it is the
+  Decision.
 - **Rank.** The tiers of a `decide-rank` `answer` may hold an item you never sent, and may lack one you sent (the
-  person took it out of the list). An item added is theirs: in a tree file an `[[outcome]]` with the item as its
-  `words`, which no cell reaches, and the step's `note` says it was added. An item taken out gets no row, and the
-  `note` says so; it is not an answer about that outcome.
+  person took it out of the list). An item added is theirs; an item taken out is not an answer about that item.
 - **Bisect.** The result does not say an edit happened. A halving's editor holds the options still standing, so an
   option dropped earlier does not come back, and the `steps` before the edit are about the lists before it: they say what
   was ruled out, not a path to `answer`. A threshold's editor holds the whole scale, so a point the person adds is theirs
@@ -188,16 +172,13 @@ It needs `DECIDE_SPLIT` (or `--split`): a command that takes a shell line as its
 and returns when the pane closes. That is the person's terminal setup and none ships here: never guess one. It opens
 nothing, and exits 3 with the reason on stderr, when `DECIDE_SPLIT` is unset or the person has been away from the
 keyboard for five minutes. A wait can take minutes, and the notice of a call that moves to the background is the one to
-wait for: never poll or ask again. With a tree file, run each screen after the first as a background call
-(`run_in_background`) and prepare the next question while it is open ("While a screen is open", under "The tree
-file"). Otherwise use the longest Bash timeout.
+wait for: never poll or ask again. Use the longest Bash timeout.
 
-**Say that a screen is opening.** Just before every call that opens one, the session's first, a prepared one and the
-final question included, write one line in chat: that a screen is opening in a pane beside the session, and what it asks,
-in the screen's first line word for word ("A screen is opening beside this session, asking: Is a week enough to try
-it?"). A paraphrase can lean (rule 2) and drifts from the `question` you read back in the result. It is the screen's
-question, not a second one (rule 1): say nothing more after it. Next comes the call, and with a tree file the preparing
-that goes on while the screen is open.
+**Say that a screen is opening.** Just before every call that opens one, the session's first and the final question
+included, write one line in chat: that a screen is opening in a pane beside the session, and what it asks, in the
+screen's first line word for word ("A screen is opening beside this session, asking: Is a week enough to try it?"). A
+paraphrase can lean (rule 2) and drifts from the `question` you read back in the result. It is the screen's question,
+not a second one (rule 1): say nothing more after it. Next comes the call.
 
 **Without a pane** (`DECIDE_SPLIT` unset (say so once), exit 3, the command is not found, the person is away), ask the same thing in chat, with the same rules: yes/no as
 "yes / no / depends (on what?)", a pick as lettered options, a halving as one turn per step: the two halves lettered
@@ -243,276 +224,38 @@ person to open the files and say which, and leave out how they look.
 - **Stopping** ends on the same comparison, for the best one of those standing; with one picture left, the yes/no names
   its file. The written record gives each picture as its path.
 
-## The tree file
-
-A tree file is one decision written down: TOML, one file per decision, and the only state. You write it with Edit and
-Write; `decide-tree FILE` reads it and prints JSON, whether to stop and which question is next, counted from the file
-alone. Run it each turn; where it is not found (exit 127), go on without a file, by the rules above. Keep it where the
-record goes (see "Where the files go"), as `NNNN-slug.tree.toml`. Start it once that place is known, before the first
-question about the decision, from what the person said and what you looked up (made-up example, with an errand out):
-
-```toml
-decision = "Repaint the room: do it myself or hire a painter?"
-
-[[step]]
-id = "q1"          # q1, q2, ...: rising down the file, appended, never rewritten
-how = "request"    # request | yesno | choose | bisect | threshold | sort | chat | lookup
-reply = "I want the room a new colour. Should I paint it myself or hire a painter?"
-
-[[option]]
-id = "diy"         # ids: lowercase letters, digits, underscores (q<N> is for steps)
-name = "do it myself"
-by = "q1"          # the step that said it; a row you drew yourself has no `by`
-
-[[option]]
-id = "hire"
-name = "hire a painter"
-by = "q1"
-
-[[unknown]]        # something not yet known, with the answers it could have
-id = "quote"
-question = "is the painter's quote within budget?"
-answers = ["within", "over"]
-cost = "errand"    # lookup | yesno | choice | threshold | ranking | errand: how it will be asked
-
-[[unknown]]
-id = "weekend"
-question = "is the weekend free to paint?"
-answers = ["free", "busy"]
-cost = "yesno"
-
-[[outcome]]        # where an option can end up, in the person's words
-id = "hire_in"
-words = "painted by the painter within budget"
-
-[[outcome]]
-id = "hire_over"
-words = "painted by the painter over budget"
-
-[[outcome]]
-id = "diy_done"
-words = "painted by me"
-
-[[outcome]]
-id = "old"
-words = "old colour stays"
-
-[[cell]]           # an option, in the states `when` names (some unknowns, or none), leads to an outcome
-option = "hire"
-when = { quote = "within" }
-outcome = "hire_in"
-
-[[cell]]
-option = "hire"
-when = { quote = "over" }
-outcome = "hire_over"
-
-[[cell]]
-option = "diy"
-when = { weekend = "free" }
-outcome = "diy_done"
-
-[[cell]]
-option = "diy"
-when = { weekend = "busy" }
-outcome = "old"
-
-[[step]]
-id = "q2"
-how = "chat"
-question = "Best first, how would you rank these four endings?"
-reply = ["painted by the painter within budget", "painted by me", "painted by the painter over budget", "old colour stays"]
-
-[[order]]          # what the person said: one of better (best first), same, acceptable, not_acceptable
-better = ["hire_in", "diy_done", "hire_over", "old"]
-by = "q2"          # a step with the person's reply, never a look-up
-
-[[step]]           # an errand sent: no reply yet, `for` the unknown it serves
-id = "q3"
-how = "chat"
-question = "Ask the painter for a quote."
-for = ["quote"]
-```
-
-When the quote comes back, append a step with the reply and the same `for`, and the fact: `[[fact]]` with `unknown =
-"quote"`, `answer = "within"` (or `not = "over"`, to rule one answer out) and `by` that step.
-
-- **Only these keys.** The reader names the row it refuses (exit 2): an unknown key, an id used twice, a cell, fact or
-  order that names something that is not there, an order whose `by` is a look-up. Fix the row and run once more.
-- **Words for the person, ids for the file.** Say outcomes, options and questions in the person's words, in rule 2's
-  order; ids are only references.
-- **A gap is a state with no cell for an option**, and that option cannot win there. Draw the cell from what the person
-  said, or ask; never fill it with a guess. `gaps.count` above 0 says it.
-- **`cost` on every unknown**, by how it will be asked: `lookup` (you can find it yourself: do it, rule 3), `yesno`,
-  `choice`, `threshold`, `ranking`, or `errand` (a fact only the person can fetch, taking days: a quote, a test result,
-  an answer from someone). A tie is broken by cost only when every question in it has one.
-
-**Each turn**, starting from the file if one already exists for this decision (the person points to it, or it is where
-the files go):
-
-1. **Write what was said.** Append the answer as a step (`reply`: the person's word, or a look-up's finding with its
-   `source`, marked first-hand or commentary), then the rows it gives, each `by` that step: a `[[fact]]` for an answer
-   of an unknown, an `[[order]]` for what they said about outcomes. Steps, facts and orders are appended and a step is
-   never rewritten; what the person says again about an outcome replaces what they said before, so append the new row.
-   When the model grows (a new unknown, an outcome that splits in two), edit the cells it touches and say so in a step's
-   `note`.
-2. **Run `decide-tree FILE --ahead next`.** `--ahead ID` instead when the screen will ask another question than `next`
-   (see "Ask the rest first"); no `--ahead` when you will not open a screen (see "While a screen is open").
-3. **Read it.** `stop` true: see Stopping. `contradictions` lists what the person said that cannot all hold: ask again,
-   the question is among `candidates`. `next` is the question to ask, and its entry in `candidates` has the `answers`,
-   with who would be `best` and who would be `standing` under each. `next` null with `waiting` set: say what you wait for
-   and end the reply with no question; an errand out is not a stop. `next` null, `waiting` empty and `stop` false:
-   something is missing (look at `gaps` and `contradictions`); with nothing there, say you have no question the tree
-   ranks and ask in chat what is missing.
-4. **Say why, then ask `next`.** Why is the second line between questions: for each answer, in rule 2's order, who would
-   be best, or with none best yet, who would stand, by their names ("Next: is the weekend free to paint? If it is, both
-   options still stand; if it is busy, hiring is best."). Add, each time it happens, what the ranking passed over:
-   `passed_over` names cheaper questions it went before ("I am asking X before Y, though Y is quicker to answer,
-   because X narrows the options more; say so if you want Y first"), and a candidate whose `verdict` is `zero` is not
-   asked ("the landlord's answer moves nothing: both options end the same"). When every answer to `next` leaves the same
-   `standing`, it moves nothing yet and the ranking put it last: it is still asked, an errand out or not, because the
-   person's order is what the answers will be read against; say so, so the person can call it noise. Ask an
-   unknown on the screen its `cost` names (`decide-yesno` for a yes/no, `decide-choose` for a pick of its answers; a
-   pair and a placement are asked as below) and
-   write the answer as the file spells it ("yes" to the weekend is `free`). A "depends" gives no fact: a step with its
-   `note`, then see "A fact they do not know", or the next run hands the same question back. A `next` whose `cost` is
-   `lookup` is yours to look up: append the step and the fact, and run again; when the look-up does not answer it, see
-   "A look-up that stays silent".
-5. **Say what was ruled out.** When `ruled_out` gains an option, the first line says so, with the option that beats it
-   ("do it myself is out: hiring is at least as good in every case and better in one"), so the person can say it is
-   wrong; what they say again replaces the row (step 1).
-
-**The person's order of the outcomes** is only what they said. Take none from a look-up, from how the options are
-listed, or from what seems obvious. A comparison the file lacks is a question like any other: `decide-tree` lists each
-one a standing option needs as a candidate of `kind` `placement` or `pair`, ranked with the unknowns, so do not ask the
-person to rank everything first (most of it moves nothing). With the screens above:
-
-- **A placement** ("is this ending acceptable?") is `decide-yesno`, first line "Is <the outcome's words> acceptable to
-  you?". Yes is `acceptable = ["id"]`, no is `not_acceptable = ["id"]`. "Depends" says nothing: a step with its `note` and
-  no row; what it depends on is the next thing to ask.
-- **A pair** ("which is better?") is a `decide-rank` run, not a `decide-choose` per pair. When `next` is a pair, the
-  items are the words of its two outcomes and of every other `pair` candidate's outcomes that touch the list so far
-  (repeat until none is added), in the order of the `[[outcome]]` rows (rule 2). One run is the turn's one question
-  and settles the pairs of that list together. It may ask again a pair the file already answers: the newest statement
-  wins (step 1). Write one step, `how = "sort"`, its `reply` one string per tier, best first, tied items joined with
-  " = ", and these rows, each `by` it:
-  - `same = [...]` with the ids of each tier that holds more than one outcome;
-  - `better = [...]` with one id per tier, best tier first, once for every way to take one outcome from each tier: one
-    row when nothing is tied. A `better` list is one statement with no closure across statements, so a pair in two
-    tiers is only read when some row holds both of them. No row for an outcome the person took out of the list.
-  The screen's items are the outcomes' `words`: read each back to its id by them. One that matches no `words` is
-  theirs (see "The person can edit what you asked"). A cancel is asked once in chat, as for any screen, and writes no row.
-- What the person says about outcomes unasked ("I'd never accept B"), or in their opening words, is written the same
-  way, `by` the step where they said it, and no more than they said.
-
-**A look-up that stays silent** on the point the choice turns on (the text does not cover the case, or you found none
-that does) leaves that point open: neither commentary that guesses at it nor your memory closes it. Say what was
-settled and what is open. With no tree file, add who could answer the rest: it is the person's to fetch. With one:
-
-- Write the look-up as a step: `how = "lookup"`, its `source`, a `reply` saying what it found and a `note` saying what
-  it is silent on, with no `for` (a reply that names the unknown would read as its answer). What it does settle of an
-  unknown is a `[[fact]]` `by` that step.
-- The open point is an errand: set `cost = "errand"` on the unknown that asks it, or add one when none does, with the
-  cells it touches (step 1). From there it is an errand like any other (below).
-
-**A fact they do not know** is one an unknown asked for and they could not give: they say they do not know, or answer
-"depends" and name no other fact, on a screen or in chat. Do not ask it again. Write their step as always, with no fact,
-set the unknown's `cost` to `errand` and say so in that step's `note`, after their words (one you can look up after all
-is a `lookup` instead: rule 3). From there it is an errand like any other (below): the question about sending it if not
-asked yet, else the answer already given. A "depends" that does name a fact is not this: that fact is what to ask next,
-added as an `[[unknown]]` with the cells it touches edited (step 1). Only an unknown becomes an errand: whether an ending
-is acceptable, and which of two is better, only they can say.
-
-**An errand** is an unknown with `cost = "errand"`. It takes days and is answered later, so it does not hold the
-interview.
-
-- **Ask once whether to send it now.** When an errand not yet sent is `next`, or has the same `key` as `next`, and some
-  other question that is not an errand is still ranked, that turn's one question is on `decide-yesno`: "Send <what to
-  fetch> now, and go on with the other questions meanwhile?", with the context "Sent now, it may turn out unneeded if
-  the other answers settle the choice. Asked after, the choice waits for it." Append it as a step (`how = "yesno"`, the
-  answer as `reply`, no `for`: a reply that names the unknown would read as its answer). Yes: send it. No, depends or a
-  cancel: ask the rest first. The answer holds for every errand this session, so do not ask again.
-- **Send it** as a request, not a question: what to fetch and from whom. Append a step with no `reply`, `for` its
-  unknown. `decide-tree` then lists it in `waiting` and skips it as `next`: ask the best other question in the same
-  reply, which still ends with one question. One request carries every errand to the same party that has a `rank` and is
-  not out yet: one step, `for` each of their unknowns.
-- **Ask the rest first**: take the first candidate by `rank` that is not an errand, since the tree does not know the
-  answer and keeps returning the errand. When none is left, the errand is the next question: request it, and wait.
-  The person can say "send it" at any turn; when what is left moves nothing yet, the second line says so.
-- **When it comes back**, append its step and fact and run again. Its `for` names only the unknowns the reply answers: a
-  reply that names one ends the wait for it. If `stop` is true while one is out, say it was not
-  needed ("the answers so far settle it"); `waiting` is empty then, so go by the step you wrote.
-
-**While a screen is open**, the next question can be made ready. A yes/no, or a pick among an unknown's answers, has a
-few labels, so `ahead` in the result reads the file once for each: `then` has, per answer, the `stop`, `best`,
-`standing`, `ruled_out`, `contradictions`, `waiting` and `next` that the file would give if that answer were written (an
-unknown's answers; `yes` or `no` for a placement). A screen whose answer is no one label (`decide-rank`, `decide-bisect`)
-has nothing to read ahead. Run the session's first screen in the foreground, so a missing pane shows at once (exit 3, see
-"Without a pane"); once a screen has opened, launch each next one as a background call, then, for each answer whose
-`next` is an unknown or a placement you would put on `decide-yesno` or `decide-choose` (not a `stop`, a contradiction, a
-null `next`, an errand, a look-up, a threshold, a ranking or a pair: a rank run's list needs candidates `ahead` does not
-hold), write what you will need, all of it in one call: `$dir/<answer>.in.txt` is that screen's input and
-`$dir/<answer>.say.txt` the two lines of step 4 and 5, from that branch's `ruled_out`, `standing` and `next`, then the
-line that says its screen is opening. Every other answer gets nothing and a full turn. End the reply there: the screen is
-the question. At its notice, which carries only the exit status:
-
-1. Read `answer.json`. Exit status 0, `question` the one you sent and `answer` one of the answers in `then` (read as
-   step 4 and "A placement" read them), else nothing prepared is used: for any other status go by the exit-status
-   paragraph above (the person may have gone away: exit 3, ask in chat), by "The person can edit what you asked" and
-   "A cancel"; a "depends" is a full turn.
-2. Do steps 1 and 2 as always: write the step and rows for that answer, run `decide-tree FILE --ahead next`.
-3. When `stop` is false, nothing contradicts, and the question you would ask has the id that was prepared for that
-   answer, say the lines of its `say.txt` and open its screen the same way, preparing from this run's `ahead`. Else go
-   on from step 3 with the run's result as a full turn.
-
-The reading is derived: never write it to the file, and never a row for an answer not given (rule 4). One pane at a
-time. What the person types in chat while the pane is open is a turn of its own: answer it in a line and open no
-screen; if it changes the file (an option, a constraint, an order), nothing prepared is used. What this saves is the
-time you take to compose the next screen, not the calls, and only when the answer is the usual one: step 3 decides, so
-the next question is never taken as known. A person who answers before you are done has waited for all of it, so keep
-it short. With no tree file there is nothing to read ahead, and where a call cannot run in the background, or the person
-asks, the screen runs in the foreground and nothing is prepared.
-
-**The graph.** `decide-graph FILE` draws the tree file as text, for the person to read. The first time the second line
-between questions names an unknown, end that line by telling them they can ask to see where things stand: a statement,
-not a question (rule 1), and only that once.
-
-- **When.** They ask where things stand, or why a question is next or was skipped: `decide-graph FILE`. They ask what a
-  verdict rests on, or say a branch is wrong: `decide-graph FILE --view outcomes`. Not on other turns, and do not offer
-  it at the stop: it names the side that the stop line leaves out.
-- **Paste what it prints as it is**, in a fenced block, with nothing added, cut or reworded inside: a block you have
-  changed is your picture, not the tree's. Your own words go outside it. The question waiting for an answer still comes
-  last, after the block. Asked while a screen is open, the block is the whole reply: the screen already asks the
-  question, so open no other.
-- **Too long** (the outcomes view only): when the output says "too long to draw at once" and lists `--only` ids, do not
-  paste it. Run `decide-graph FILE --view outcomes --only ID` for the part they asked about or said is wrong, and paste
-  that. When they named none, that turn's one question is which part, in place of the one waiting: the options, then the
-  unknowns, in the person's words and not as ids. You do not pick one (rule 2).
-- Draw after the latest answers are in the file (step 1). Exit 2: the message names what is wrong; fix it and run again.
-  With no tree file, or the command not found (127), say there is no graph: never draw one yourself.
-
 ## Stopping
 
-Stop when no remaining question could move the decision across the line. With a tree file that is `stop` true, not your
-own sense that nothing the person could say would change the pick: a fact they can fetch is a question, not a reason
-to stop. Say so in one line without saying which side ("no further question I have would change what you pick"). Then
-ask the final question, which is the person's decision: a pick among the options still standing (`standing`, which
-leaves out `ruled_out`), or a yes/no when one is left ("Go with X?"). Their answer is the Decision. A cancel there is
-not a decision: ask what is missing.
+Stop when no remaining question could move the decision across the line. A fact they can fetch is a question, not a
+reason to stop: while the choice still turns on one, say what is open and who could answer it, and end the reply there.
+Say so in one line without saying which side ("no further question I have would change what you pick"). Then ask the
+final question, which is the person's decision: a pick among the options still standing (those not ruled out), or a
+yes/no when one is left ("Go with X?"). Their answer is the Decision. A cancel there is not a decision: ask what is
+missing.
 
 ## Ending: write the decision down
 
-Write it as an ADR where the files go (see "Where the files go"): in a decision log, with its next number and format;
-in a folder with none, as `NNNN-slug.md`. Sections:
+Write it as an ADR in the person's own decision log (its folder, next number and format); in a folder with none, as
+`NNNN-slug.md`.
+
+The record holds the person's own words, and a folder may be published: know where it goes before you write it. Take
+what is already settled: a place named in their words or their instructions, or the decision log (`decisions/`,
+`docs/decisions/`, `docs/adr/`) of a working folder that has no remote. Else ask, in chat, "Where should the record of
+this decision go?", as that turn's one question. Whether a folder has a remote is a fact, so look it up: `git -C
+<folder> remote` prints a name when there is one, and fails outside a repository. With the question:
+
+- **The working folder has no remote:** suggest its `decisions/`.
+- **It has one:** say so, and that what is written there can be pushed for others to read. Suggest a folder that has
+  none, such as `~/decisions/`. The working folder, its log included, is used only if they name it.
+
+Sections:
 
 - **Context**: what was decided and why it came up; the facts that mattered, with where each came from.
-- **Options**: those on the table, which were ruled out and by which answer (for a halving, each step's `dropped`; with
-  a tree file, `ruled_out`).
+- **Options**: those on the table, which were ruled out and by which answer (for a halving, each step's `dropped`).
 - **Decision**: what the person chose, as they answered it, and what they do first.
 - **Consequences**: what it makes easier, harder, or closes off.
 - **Revisit when**: the observable thing that would reopen it (for a trial: the date and what to look for).
-- **Evidence**: the questions and the answers, verbatim (with a tree file, its path, and what `decide-graph FILE` prints
-  now that the choice is made, as it is, in a fenced block); the facts looked up; whether a recommendation was asked for
+- **Evidence**: the questions and the answers, verbatim; the facts looked up; whether a recommendation was asked for
   and given.
 
 Show the path and the Decision line in your reply, so the person can change it. Commit nothing unless asked.
