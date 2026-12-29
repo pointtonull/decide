@@ -65,16 +65,21 @@ What was built instead, and why it was wrong:
    that read the tree file's rows (`test_skill.py`, `test_skill_rank.py`); `tests/data/painters.toml`; the
    `decide-tree` and `decide-graph` entry points; SKILL.md's "The tree file" section and every clause that sends the
    model to a tree file, `decide-tree` or `decide-graph`; the README and `CLAUDE.md` paragraphs about them; and the
-   ADRs that only described them: **0013 to 0023 and 0026** (git has them: the last commit that holds them is the one
-   before this change). Decisions 15, 16, 17, 21, 24, 25, 26 and 27 of ADR 0007, and the parts of ADRs 0007, 0024, 0025
-   and 0027 that describe the tree file, `decide-tree` or `decide-graph`, are cut the same way. Their numbers are not
-   reused: a gap in a list says it was removed here.
+   ADRs that only described them: **0013 to 0023 and 0026** (git has them: commit `94616e1` is the last that holds
+   them). Decisions 15, 16, 17, 21, 24, 25 and 27 of ADR 0007 are removed, decision 26 (where the record goes) is
+   rewritten for a skill with no tree file, and the parts of ADRs 0007, 0024 and 0027 that describe the tree file,
+   `decide-tree` or `decide-graph` are cut the same way. ADR 0025 is rewritten down to the two findings that do not
+   depend on the tree. The numbers of removed decisions and findings are not reused: a gap in a list says it was
+   removed here.
 4. **What is kept**: the screens (`decide-yesno`, `decide-choose`, `decide-bisect` in both modes, `decide-rank`), the
    opener `decide-open`, `common.py` and their tests (ADRs 0002 to 0012 and 0027); the skill's rules: one question per
-   turn, no recommendation until asked, facts looked up and judgments asked, never answering for the person, the first
-   question about where the files go, "give me options" as a look-up, the line that says a screen is opening, the
-   written decision record. The skill goes on working without a tree, as it did before ADR 0014: the next question is
-   the one whose answer could change the choice. Those parts of its text that spoke of the ordinal counting
+   turn, no recommendation until asked, facts looked up and judgments asked, never answering for the person, "give me
+   options" as a look-up, the line that says a screen is opening, the written decision record. The question about where
+   the record goes moves from the interview's first turn to the Ending, since with no tree file the record is the only
+   file (ADR 0007 decision 26). The two no-tree habits the tree file used to carry stay as bullets of "Choosing the next
+   question": a fact they do not know is looked up or named as theirs to fetch, and a look-up that stays silent leaves
+   the point open and says who could answer. The skill goes on working without a tree, as it did before the tree file:
+   the next question is the one whose answer could change the choice. Those parts of its text that spoke of the ordinal counting
    ("the fewest options standing in its worst answer", "no cheap filters first") stay until the rebuilt tree replaces
    them; they are not a tree.
 5. **The new tree is a separate step and is not designed here.** What this ADR fixes is the meaning of the word and the
@@ -97,8 +102,14 @@ What was built instead, and why it was wrong:
   policies, the tornado and the probabilistic analysis with no engine of ours (the lazy order of `~/CLAUDE.md`). Against
   it: no reading of the result back into a terminal, and the bounds of a browser tool in a repo whose screens are terminal
   ones. The choice is a task, to be made after a real file is read.
-- **Fewer tests.** The suite goes from 635 tests to the screens' own (Evidence), and the 10-minute pty tests of the
-  removed layer go with it.
+- **Fewer tests.** The suite goes from 635 tests to 408, the screens' own and the opener's (Evidence), and the pty tests
+  of the removed layer go with it.
+- **A look-ahead and a background screen go with the tree.** ADR 0026 (the next question made ready while a screen is
+  open) answered the author's ask for a more responsive flow and is deleted with the tree it needed. The ask stands as a
+  goal of the rebuilt tree: a roll-back is cheap enough to be recomputed while a screen is open.
+- **The place of the record is asked at the Ending**, not at the first question, since the file that made it urgent is
+  gone. The check on a remote is the same; a private decision's words now sit nowhere in the working folder until the
+  person has said where the record goes.
 - **The public history still shows the old tree.** It is a record of what was tried; nothing links to it from the docs.
 
 ## Revisit when
@@ -125,5 +136,13 @@ What was built instead, and why it was wrong:
   as the tree matures, and only when VOI justifies it; we start with a crude estimate; then a RCF estimate; then we dig
   deeper if the confidence interval is worth shrinking. e.g.: lots of times, a more precise estimate can be achieved
   with a sub-tree"; delete the old ADRs, with the note "keeping old documentation may confuse simple models".
-- **ADR 0013 decisions 1 and 3** and **ADR 0018 decision 2's table** (deleted by this change; git has them) for the
-  premise and the rejection of SilverDecisions at its test 1.
+- **ADR 0013 decisions 1 and 3** and **ADR 0018 decision 2's table** (deleted by this change; git has them, commit
+  `94616e1`) for the premise and the rejection of SilverDecisions at its test 1.
+- **Checks after the removal, 2026-12-29:** `uv tool install --editable .` installed 5 executables (`decide-bisect`,
+  `decide-choose`, `decide-open`, `decide-rank`, `decide-yesno`), and `command -v decide-tree decide-graph` finds
+  neither. `uv run pytest -q`: 408 passed in 2 min 22 s (635 collected before). `uv run ruff check .`: all checks
+  passed; `uv run ruff format --check .`: 12 files already formatted. A search of README, `CLAUDE.md`, `pyproject.toml`,
+  `src/`, `tests/` and `skills/` for `decide-tree`, `decide-graph`, `treefile`, `tree file`, `painters` and `.tree.toml`
+  finds none; in `decisions/` only this ADR and the notes that say what was removed name them, and no remaining ADR
+  points at a deleted one as a source. Not done: no model was run on the new SKILL.md, so the folded bullets and the
+  place-asked-at-the-ending rule are text that no run has followed.

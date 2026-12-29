@@ -30,7 +30,10 @@ Build a skill, `decide-together`, that drives a small set of TUIs, and publish t
 3. **Every screen has an `[e]` key** that opens the options in `$EDITOR` and reloads them. For rank this restarts the
    sort on the edited list and relies on the verdict cache to replay unchanged pairs. Built and tested for the ranker
    on 2026-12-06: see ADR 0002. The other screens do not exist yet.
-4. **The skill's rules** follow decision theory, applied qualitatively (no invented numbers):
+4. **The skill's rules** follow decision theory, applied qualitatively (no invented numbers). *(Amended 2026-12-29, ADR
+   0028: "invented" does not mean "not exact". Numbers come progressively, from the person and from look-ups with their
+   source, and are confirmed by the person, never made up by Claude. "Decision tree" here means SilverDecisions'
+   model, with probabilities, payoffs and a roll-back.)*
    - classify the decision by reversibility first: a reversible one is tested, not researched;
    - ask the question with the highest P(changes the decision) x benefit / cost of answering;
    - eliminate with cheap questions before ranking;

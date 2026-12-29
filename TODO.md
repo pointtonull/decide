@@ -4,13 +4,15 @@ Project: Decide
 
 # Current
 
-- [-] almost all is wrong: Check https://github.com/SilverDecisions/SilverDecisions/wiki , this is what I mean when I say decision trees, my bad if I didn't explain myself. We need to remove a lot of what we have done, maybe start from scratch.
 - [x] tree: ruff format: reformat src/decide/tree.py and tests/test_tree.py so 'ruff format --check' passes
 - [w] tree: resume: when the trial decision's errands return, run it to the stop test, the final question and the record, in a new session (ADR 0025)
 - [w] skill: decide-together: add a task to the person's own task list for each errand sent, one per party, not only a step in the tree file (ADR 0025)
+- [x] almost all is wrong: Check https://github.com/SilverDecisions/SilverDecisions/wiki , this is what I mean when I say decision trees, my bad if I didn't explain myself. We need to remove a lot of what we have done, maybe start from scratch.
 
 # Backlog
 
+- [ ] tree: silverdecisions: fetch a real example JSON file from the repo and note how payoffs and probabilities are nested (ADR 0028)
+- [ ] tree: decide whether our own roll-back engine or SilverDecisions' JSON file is the starting point (ADR 0028)
 
 # Sat 26 Dec 2026
 
