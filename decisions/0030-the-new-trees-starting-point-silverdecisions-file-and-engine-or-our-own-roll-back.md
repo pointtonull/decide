@@ -78,7 +78,7 @@ when a need appears that the Python one would take real work to meet (Revisit wh
 - `sd-computations` is a library with a programmatic API (`ComputationsManager`, `recompute`, `computedValue`), and its
   tests build a tree in code. A tree of ours built in code (a decision between a sure 50 and a chance of 200 at 0.4 or
   -20 at 0.6) rolled back to **68**, the expected value, and chose the gamble.
-- A real file, `test/trees/rockefellerWithParamsNoRandom.json` (saved by 0.8.2, an `rule` of
+- A real file, `test/trees/rockefellerWithParamsNoRandom.json` (saved by 0.8.2, rule
   `expected-value-maximization`), loaded with `DataModel.load(file.data)` and rolled back to **1075**, the value its own
   `computed` holds.
 - **A file written by hand with inputs only**, as a Python tool would emit it (no `location`, `computed`, `id` or
