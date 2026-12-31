@@ -13,7 +13,8 @@ installed as a link (decision 14); the skill says the person can edit what it as
 the screens are installed on `PATH` and the skill stops naming `uv run --project` (decision 19). 2026-12-19: the skill
 names `decide-rank` (decision 20, ADR 0027). 2026-12-20: the skill says in one chat line that a screen is opening
 (decision 22), options the person asks for are a look-up (decision 23), and the place of the record is settled before it
-is written (decision 26).
+is written (decision 26). 2026-12-31: the skill's text is ordered so that "Stopping" and "Ending" survive a compaction
+(decision 28).
 
 **Amended 2026-12-29 (ADR 0028): decisions 15, 16, 17, 21, 24, 25 and 27 are removed**, with the tree file, `decide-tree`
 and `decide-graph` they were about, and the parts of decisions 1, 4, 6, 7, 18, 19, 20, 22, 23 and 26 that spoke of
@@ -285,6 +286,37 @@ follows meant settling what the slogans left open:
 27. *(Removed 2026-12-29, ADR 0028: the tree file's look-up step and one request per party. What lives on without a tree
     is one bullet of "Choosing the next question": a look-up that stays silent leaves the point open, and says what is
     settled, what is open and who could answer.)*
+28. **The skill's text is ordered so that "Stopping" and "Ending" fall inside the first 5,000 tokens a compaction keeps**
+    (2026-12-31; ADR 0029 decision 2, which has the finding and the docs' words; TODO task: `skill: decide-together:
+    reorder or split SKILL.md so Stopping and Ending fall inside the first 5,000 tokens a compaction keeps (ADR 0029)`).
+    - **Reordered.** After "Asking" come "Stopping" and "Ending", then a last section, "Screen details", which holds what
+      costs least to lose: how `decide-rank`, the halving and the threshold mode work and are read, the `e` key's
+      bullets on options, rank and bisect results, and the picture-comparison flow. The words were moved, not
+      reworded. "Asking" keeps the table (which says the threshold's yes end comes first), the call, the exit statuses,
+      the opening line, the chat fallback, the cancel, the `e` key's first bullet (the question: it guards rule 4) and
+      the first two sentences on pictures (they guard rule 2). Added: headings in "Screen details", one sentence ending
+      the picture stub, and a pointer paragraph that says where the details are and, since a compaction cuts them, to
+      invoke the skill again if they are missing (the docs' remedy for a person; not tried: whether a re-invoke after a
+      compaction returns the full text or the "already loaded" note).
+    - **Measured** (ADR 0029's method, `claude -p`, Sonnet 5.5; the baseline moved from 15,866 to 15,906 between
+      batches, so each figure is a range): the file is 21,693 bytes and about 7,070 tokens; up to the end of "Ending",
+      14,437 bytes, 4,640 to 4,680 tokens; the first 15,250 bytes, 4,900 to 4,940, so 5,000 tokens fall near byte
+      15,400. The kept part ends 6 to 7% under the limit. `$ARGUMENTS` is part of the rendered text, so a long decision
+      text eats that margin (about 300 tokens, a long paragraph). The old file was 6,917 tokens, as ADR 0029 said.
+    - **`tests/test_skill.py` keeps it so**: "Ending" must end by byte 14,500 and "Screen details" must be the last
+      section. The check is bytes, not tokens; the limit is 5% under the measured 15,250.
+    - **Tried first and not taken: a split**, the same details in `skills/decide-together/screens.md`, named in
+      `SKILL.md` as `${CLAUDE_SKILL_DIR}/screens.md`, to be read before use. In three headless runs of the live skill
+      (`claude -p "/decide-together ..."`, `DECIDE_SPLIT` unset, Sonnet 5.5: tea or coffee; a ranking of five films with
+      the instruction "before the first question that a screen would ask"; the same with "before you run
+      `decide-rank` or `decide-bisect`") the file was never read. Each run asked its question right from the table
+      alone, so nothing broke, but the details would not have been in context in any session, compacted or not. The
+      reorder has them in context until a compaction, which is the same session a split would lose them in, and after
+      one the two are equally cut. The stream did not show whether `${CLAUDE_SKILL_DIR}` expanded.
+    - **Run on the reordered file:** once, the five films again, first reply only: it looked up the screens and
+      `DECIDE_SPLIT`, found no pane and asked the order in chat, as the text says.
+    - **Not done:** no session was compacted on purpose, so the pointer paragraph's effect and the skill after a
+      compaction are not seen.
 
 ## Consequences
 
@@ -357,6 +389,11 @@ follows meant settling what the slogans left open:
 - The rebuilt tree (ADR 0028) is added to the skill: the text for the choice of the next question (decisions 4 and the
   "Choosing the next question" section) is replaced by what the tree gives, and "No numbers the person did not give"
   becomes ADR 0028 decision 2.
+- A real interview is compacted (decision 28): whether Claude followed "Stopping" and "Ending" after it, whether the
+  pointer to "Screen details" made it invoke the skill again, and what that call returned. A person who says the
+  skill forgot how a screen works after a compaction is the same line.
+- The kept part nears byte 14,500 (decision 28's test fails): move text after "Screen details", or cut it, and measure
+  the tokens again before raising the limit.
 
 ## Evidence
 

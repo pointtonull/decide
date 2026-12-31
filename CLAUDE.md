@@ -16,7 +16,9 @@ person answers in a TUI, and neither side knows the answer up front. Started 202
 - `src/decide/`: `common.py` (the contract every screen shares: ADR 0003) and one module per screen (`yesno.py`,
   `choose.py`, `bisect.py`, `rank.py`), and `opener.py` (`decide-open`, ADR 0011). There is no tree code: "decision
   tree" here means SilverDecisions' model, with probabilities, payoffs and a roll-back (ADR 0028), and it is not built yet.
-- `tests/`: one test file per screen and one for the opener, Textual pilot plus a few runs on a pty. `uv run pytest`.
+- `tests/`: one test file per screen, one for the opener (Textual pilot plus a few runs on a pty) and `test_skill.py`,
+  which keeps `SKILL.md`'s "Stopping" and "Ending" inside the 5,000 tokens a compaction keeps (ADR 0007 decision 28).
+  `uv run pytest`.
 - `skills/decide-together/SKILL.md`: the skill (a draft, ADR 0007). `~/.claude/skills/decide-together` is a symlink to
   its folder (ADR 0007 decision 14), so an edit to it is live in every project at once.
 

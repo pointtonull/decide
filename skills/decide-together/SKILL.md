@@ -96,40 +96,6 @@ its README) that takes its answer from the keys the person presses:
 
 Context is for facts the person needs to answer, never for arguments.
 
-`decide-rank` shows two items side by side and the person says `h` (the left one is better), `l` (the right one) or `s`
-(the same); `u` undoes. The items are placed one at a time, each by comparing it with the first item of the middle tier
-of those placed (then of a tier above or below), so a pair that earlier answers settle is never asked, and the screen
-ends by itself when every item is placed. It asks about n log n pairs at most, not all of them (seven items: at most 14
-answers, not 21; the status line says how many are left), and the left item is always the earlier one in your list, so
-keep rule 2's order. The whole run is your one question for the turn (rule 1): the first line says the criterion in one neutral
-line ("Which ending is better?"). `answer` is the tiers, best first; `steps` holds each pair asked and what was said
-(`left`, `right` or `same`), oldest first. It does not notice a taste that goes in a circle, because the pair that
-would close it is not asked. A cancel (`q`) writes nothing and the answers given are lost, so use it for the few items a
-question compares, not for a long list: that is cut by halves first (`decide-bisect`).
-
-`decide-bisect` shows the options still standing in two halves, `a` and `b`, in the order given. A key keeps that half
-and drops the other, until one option is left or the person presses `s` to stop with the ones left; `u` undoes a step.
-Its first line asks which half to keep, by the person's own criterion. The halves follow the order of the options, so
-keep rule 2's order and do not regroup the list to steer it. Each step drops half the list, so use it only on a list
-too long to compare, and treat what comes out as a shortlist, not a decision. `steps` in the result says which options
-each step dropped: that is the record of what was ruled out, and by which answer.
-
-`decide-bisect --mode threshold` finds where "acceptable?" turns from yes to no. The person answers `y` or `n` at the
-middle of the points still undecided (`u` undoes, `s` stops), at most four times for eight points, and the whole run is
-your one question for the turn. What goes wrong is in the input and the result:
-
-- **Yes end first.** The first point is the yes end and the last the no end. There is no flag to reverse it, and a list
-  the wrong way round is read with every answer inverted. Word the question so that a yes at one point means yes at
-  every point before it ("Is a wait of up to ... acceptable?"), and write the points in that order: `- 1 day`,
-  `- 1 week`, `- 1 month`.
-- **The scale's own order**, not rule 2's. The points are values the person gave or you looked up; any you made up to
-  fill the range go in the Evidence.
-- **Reading the result.** The answer turns after `last_yes` and before `first_no`. Look at `undecided` first: when it
-  holds points, the person stopped and left that range, so report a range, not a settled point (rule 4), and a null
-  bound may only mean the search did not get there. With `undecided` empty, a null `last_yes` means no at every point
-  and a null `first_no` yes at every point. The screen cannot tell an answer that turns more than once from one that
-  turns once, and `steps` (every answer, oldest first) does not show it: the wording above is the guard.
-
 **The person can edit what you asked.** Every screen has an `e` key: it opens the question, its context and its options
 (a yes/no screen has none) in the person's editor and shows what they save. So the result may answer something you never
 sent. Read its `question` and `answer` against what you sent before you use either:
@@ -139,17 +105,10 @@ sent. Read its `question` and `answer` against what you sent before you use eith
   wording: put theirs in the record, never yours. If it asks something else than yours, or you cannot tell, do not take
   the answer as one to yours: ask again once. A yes to a reworded question, taken as the answer to yours, is answering
   for the person (rule 4).
-- **The options.** A `decide-choose` `answer`, the options a halving leaves, and a threshold's `last_yes` and `first_no`
-  may be options you never sent, added or reworded by the person. That is theirs, not a mistake: it joins the options
-  after the ones already there (rule 2). A pick outside your list is still the pick, and at the final question it is the
-  Decision.
-- **Rank.** The tiers of a `decide-rank` `answer` may hold an item you never sent, and may lack one you sent (the
-  person took it out of the list). An item added is theirs; an item taken out is not an answer about that item.
-- **Bisect.** The result does not say an edit happened. A halving's editor holds the options still standing, so an
-  option dropped earlier does not come back, and the `steps` before the edit are about the lists before it: they say what
-  was ruled out, not a path to `answer`. A threshold's editor holds the whole scale, so a point the person adds is theirs
-  (not one you made up, so not for the Evidence's list of those), and the screen does not check the order they leave it
-  in: read `last_yes` and `first_no` as points of their scale, which may not be the one you sent.
+
+How `decide-rank` and the two modes of `decide-bisect` work and how to read their results, what the person's `e` key does
+to each, and picture files are in "Screen details", the last section. A compaction keeps only the start of this file and
+cuts it: if it is missing, invoke this skill again before you use them.
 
 Use a fresh folder per question:
 
@@ -193,36 +152,7 @@ constraint) are asked in chat, plainly.
 **A cancel (exit 1)** says nothing about why. Ask in chat, once: skip this question, reword it, or stop?
 
 **Options that are picture files** are looked at, not described: how a picture looks is for the person's eyes, and your
-words stand in for it and lean (rule 2). No screen above shows pictures, so use a picture comparison. `f.sort_human
---format image` is one (the author's, not part of this repo): it puts two pictures side by side in a pane next to the
-session, has the person say which is better, and writes the files out best first. It opens its own pane, so it runs
-from a plain Bash call, not through `decide-open`, and waits like a screen (longest Bash timeout; if the call moves to
-the background, wait for its notice). In the pane `h` and `l` show one picture alone, `k` says it is better, `j`
-worse, `s` is a tie, `u` undoes and `q` finishes.
-
-```sh
-printf '%s\n' /abs/poster-a.png /abs/poster-b.png /abs/poster-c.png > "$dir/in.txt"
-f.sort_human --format image --port 0 --top 1 --top-only -o "$dir/out.txt" "$dir/in.txt"
-```
-
-Where it is not installed (exit 127), or the session has no other picture comparison: list the paths lettered, ask the
-person to open the files and say which, and leave out how they look.
-
-- **One run is one question** for rule 1. The pane shows pictures only and has no first line, so the line that says it
-  is opening (above) gives the criterion, in neutral words ("Which fits the poster better?"); end the reply with the run.
-- **Ask for the best one**: `--top 1 --top-only`, one comparison per picture after the first, not the whole order. For
-  a list too long to compare, `--top N` for the best few, treated as a shortlist; the rest come out in no order.
-- **The files in rule 2's order**, two or more, no path twice, each an absolute path with no tab in it, and no
-  captions or remarks on file names. Size, date or resolution are facts: look them up (rule 3), do not ask.
-- **Earlier answers.** `f.sort_human` keeps each answer per file path for 30 days and does not ask the same pair again,
-  whatever the question was then, which answers for the person (rule 4). When the same files were compared before for
-  another question, pass copies in this question's fresh folder: a new path is a new picture to it.
-- **Reading the result.** Exit 0: the run finished, and the first line of `out.txt` is the pick. Exit 3: it did not
-  finish (the person quit, or closed the pane), and `out.txt` holds every file in the best order so far, or is empty.
-  That is not a pick: report what it left open, as a range, not as chosen, and when it is empty it is a cancel: ask as
-  above. Any other status means it did not run: ask in chat.
-- **Stopping** ends on the same comparison, for the best one of those standing; with one picture left, the yes/no names
-  its file. The written record gives each picture as its path.
+words stand in for it and lean (rule 2). How to compare them is in "Screen details".
 
 ## Stopping
 
@@ -259,3 +189,94 @@ Sections:
   and given.
 
 Show the path and the Decision line in your reply, so the person can change it. Commit nothing unless asked.
+
+## Screen details
+
+### decide-rank
+
+`decide-rank` shows two items side by side and the person says `h` (the left one is better), `l` (the right one) or `s`
+(the same); `u` undoes. The items are placed one at a time, each by comparing it with the first item of the middle tier
+of those placed (then of a tier above or below), so a pair that earlier answers settle is never asked, and the screen
+ends by itself when every item is placed. It asks about n log n pairs at most, not all of them (seven items: at most 14
+answers, not 21; the status line says how many are left), and the left item is always the earlier one in your list, so
+keep rule 2's order. The whole run is your one question for the turn (rule 1): the first line says the criterion in one neutral
+line ("Which ending is better?"). `answer` is the tiers, best first; `steps` holds each pair asked and what was said
+(`left`, `right` or `same`), oldest first. It does not notice a taste that goes in a circle, because the pair that
+would close it is not asked. A cancel (`q`) writes nothing and the answers given are lost, so use it for the few items a
+question compares, not for a long list: that is cut by halves first (`decide-bisect`).
+
+### decide-bisect, halving
+
+`decide-bisect` shows the options still standing in two halves, `a` and `b`, in the order given. A key keeps that half
+and drops the other, until one option is left or the person presses `s` to stop with the ones left; `u` undoes a step.
+Its first line asks which half to keep, by the person's own criterion. The halves follow the order of the options, so
+keep rule 2's order and do not regroup the list to steer it. Each step drops half the list, so use it only on a list
+too long to compare, and treat what comes out as a shortlist, not a decision. `steps` in the result says which options
+each step dropped: that is the record of what was ruled out, and by which answer.
+
+### decide-bisect --mode threshold
+
+`decide-bisect --mode threshold` finds where "acceptable?" turns from yes to no. The person answers `y` or `n` at the
+middle of the points still undecided (`u` undoes, `s` stops), at most four times for eight points, and the whole run is
+your one question for the turn. What goes wrong is in the input and the result:
+
+- **Yes end first.** The first point is the yes end and the last the no end. There is no flag to reverse it, and a list
+  the wrong way round is read with every answer inverted. Word the question so that a yes at one point means yes at
+  every point before it ("Is a wait of up to ... acceptable?"), and write the points in that order: `- 1 day`,
+  `- 1 week`, `- 1 month`.
+- **The scale's own order**, not rule 2's. The points are values the person gave or you looked up; any you made up to
+  fill the range go in the Evidence.
+- **Reading the result.** The answer turns after `last_yes` and before `first_no`. Look at `undecided` first: when it
+  holds points, the person stopped and left that range, so report a range, not a settled point (rule 4), and a null
+  bound may only mean the search did not get there. With `undecided` empty, a null `last_yes` means no at every point
+  and a null `first_no` yes at every point. The screen cannot tell an answer that turns more than once from one that
+  turns once, and `steps` (every answer, oldest first) does not show it: the wording above is the guard.
+
+### What the `e` key does to each result
+
+The first bullet, on the question, is in "Asking". The others:
+
+- **The options.** A `decide-choose` `answer`, the options a halving leaves, and a threshold's `last_yes` and `first_no`
+  may be options you never sent, added or reworded by the person. That is theirs, not a mistake: it joins the options
+  after the ones already there (rule 2). A pick outside your list is still the pick, and at the final question it is the
+  Decision.
+- **Rank.** The tiers of a `decide-rank` `answer` may hold an item you never sent, and may lack one you sent (the
+  person took it out of the list). An item added is theirs; an item taken out is not an answer about that item.
+- **Bisect.** The result does not say an edit happened. A halving's editor holds the options still standing, so an
+  option dropped earlier does not come back, and the `steps` before the edit are about the lists before it: they say what
+  was ruled out, not a path to `answer`. A threshold's editor holds the whole scale, so a point the person adds is theirs
+  (not one you made up, so not for the Evidence's list of those), and the screen does not check the order they leave it
+  in: read `last_yes` and `first_no` as points of their scale, which may not be the one you sent.
+
+### Picture files
+
+No screen above shows pictures, so use a picture comparison. `f.sort_human
+--format image` is one (the author's, not part of this repo): it puts two pictures side by side in a pane next to the
+session, has the person say which is better, and writes the files out best first. It opens its own pane, so it runs
+from a plain Bash call, not through `decide-open`, and waits like a screen (longest Bash timeout; if the call moves to
+the background, wait for its notice). In the pane `h` and `l` show one picture alone, `k` says it is better, `j`
+worse, `s` is a tie, `u` undoes and `q` finishes.
+
+```sh
+printf '%s\n' /abs/poster-a.png /abs/poster-b.png /abs/poster-c.png > "$dir/in.txt"
+f.sort_human --format image --port 0 --top 1 --top-only -o "$dir/out.txt" "$dir/in.txt"
+```
+
+Where it is not installed (exit 127), or the session has no other picture comparison: list the paths lettered, ask the
+person to open the files and say which, and leave out how they look.
+
+- **One run is one question** for rule 1. The pane shows pictures only and has no first line, so the line that says it
+  is opening (above) gives the criterion, in neutral words ("Which fits the poster better?"); end the reply with the run.
+- **Ask for the best one**: `--top 1 --top-only`, one comparison per picture after the first, not the whole order. For
+  a list too long to compare, `--top N` for the best few, treated as a shortlist; the rest come out in no order.
+- **The files in rule 2's order**, two or more, no path twice, each an absolute path with no tab in it, and no
+  captions or remarks on file names. Size, date or resolution are facts: look them up (rule 3), do not ask.
+- **Earlier answers.** `f.sort_human` keeps each answer per file path for 30 days and does not ask the same pair again,
+  whatever the question was then, which answers for the person (rule 4). When the same files were compared before for
+  another question, pass copies in this question's fresh folder: a new path is a new picture to it.
+- **Reading the result.** Exit 0: the run finished, and the first line of `out.txt` is the pick. Exit 3: it did not
+  finish (the person quit, or closed the pane), and `out.txt` holds every file in the best order so far, or is empty.
+  That is not a pick: report what it left open, as a range, not as chosen, and when it is empty it is a cancel: ask as
+  above. Any other status means it did not run: ask in chat.
+- **Stopping** ends on the same comparison, for the best one of those standing; with one picture left, the yes/no names
+  its file. The written record gives each picture as its path.

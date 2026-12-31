@@ -1,0 +1,16 @@
+{
+  "name": "decide-rollback",
+  "private": true,
+  "type": "module",
+  "description": "Rolls a SilverDecisions JSON file back with SilverDecisions' own engine (ADR 0030). The bundle is built here, never committed: the engine is LGPL-3.0, this repo is MIT.",
+  "scripts": {
+    "build": "esbuild rollback.js --bundle --platform=node --format=cjs --outfile=dist/rollback.cjs --log-level=warning"
+  },
+  "dependencies": {
+    "sd-computations": "0.6.1",
+    "sd-model": "0.2.11"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

@@ -9,3 +9,4 @@ dist/
 CLAUDE.local.md
 out/
 todo.d/
+node_modules/
