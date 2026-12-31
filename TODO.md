@@ -5,8 +5,8 @@ Project: Decide
 # Current
 
 - [-] tree: decide whether our own roll-back engine or SilverDecisions' JSON file is the starting point (ADR 0028)
-- [-] evaluate: superpowers' brainstorming skill
 - [x] tree: silverdecisions: fetch a real example JSON file from the repo and note how payoffs and probabilities are nested (ADR 0028)
+- [x] evaluate: superpowers' brainstorming skill
 
 # Backlog
 

@@ -1,14 +1,15 @@
 # 0029: superpowers' brainstorming skill interviews for what to build and ends in a recommendation; it is not a way to decide together, and it taught one thing about our own skill
 
-Date: 2026-12-31. Status: proposed; a desk evaluation from the skill's text, nothing was run. No skill text, code or test
-changed here. Follows ADR 0007 (the skill) and ADR 0024 and 0025 (the trials). TODO task: `evaluate: superpowers'
+Date: 2026-12-31. Status: proposed; a desk evaluation from the skill's text, and one measurement of our own skill's size
+in tokens (Evidence). The skill was not run. No skill text, code or test changed here. Follows ADR 0007 (the skill) and ADR 0024 and 0025 (the trials). TODO task: `evaluate: superpowers'
 brainstorming skill`.
 
 ## Context
 
 `brainstorming` is one of the 15 skills of `obra/superpowers` (MIT, a Claude Code plugin): "You MUST use this before any
 creative work - creating features, building components, adding functionality, modifying behavior, or planning anything
-new, in software or out of it". Read at upstream's `main`, release v7.1.0 (commit `522986dabe`, 2026-12-12): `SKILL.md`
+new, in software or out of it". Read at upstream's `main` on 2026-12-31, where the last commit to touch it is the v7.1.0 release (`522986dabe`,
+2026-12-12): `SKILL.md`
 (355 lines, 17,707 bytes), `visual-companion.md` (14,188 bytes), `builder-check-prompt.md` (881 bytes) and five files in
 `scripts/` for a local server.
 
@@ -43,12 +44,21 @@ the reverse: the person makes a choice, and Claude never states it.
    Upstream's v7.0.1 notes say Claude Code cuts a skill at 20,000 characters when it re-attaches it after a compaction,
    that one skill lost its fix-round limit that way, and that they moved text into `references/` files and added a test
    that fails at 20,000 bytes. The Claude Code docs say the same in tokens: after a compaction "the first 5,000 tokens of
-   each" invoked skill are kept, so "put the most important instructions near the top". Ours is 21,106 bytes. "Stopping"
-   starts at byte 18,754 and "Ending: write the decision down" at 19,362, and byte 20,000 falls inside its paragraph on
-   where the record goes, the privacy check of ADR 0024 finding 1. At about four characters a token, 5,000 tokens end at
-   or before byte 20,000. So in a session long enough to compact (trial 2 ran 19 screens over hours), what can go is the
-   stopping rule and the whole ending, the half of the skill no trial has exercised. One task is added for it: reorder
-   the skill, or move the screens' detail to a file the skill reads when it needs it. Which is for that task.
+   each" invoked skill are kept, so "put the most important instructions near the top". Ours is 21,106 bytes, and it is
+   over on either count:
+   - **By tokens (the docs), measured:** the file is 6,921 tokens, 3.05 bytes a token, so the first 5,000 end near byte
+     15,250, line 184 of 261, inside "Asking: screens, or chat". Past it are 77 lines: the rest of the chat fallback, the
+     cancel rule, the pictures paragraph, and all of "Stopping" (from byte 18,754) and "Ending: write the decision down"
+     (from byte 19,362), which holds the check of ADR 0024 finding 1 on where a private record may go.
+   - **By characters (upstream):** byte 20,000 falls inside "Ending", in its paragraph on where the record goes.
+
+   **It happens in use:** trial 2's session was compacted twice during its interview (2026-12-19, 01:13 and 01:57 UTC).
+   The interview never reached the stop or the record (ADR 0025), so whether the loss would have shown is unknown; the
+   skill was longer then (26,408 bytes at the last commit before the trial, `18a2d81`). What no trial has done is
+   finish: none has written a record (ADR 0024 and 0025), so the ending's text has not been tested at all, lost or not. One task is added for it: bring the stopping and
+   ending rules inside the first 5,000 tokens by reordering the skill, or by moving the screens' detail to a file it
+   reads when it needs it; which, and whether a line near the top that tells Claude to invoke the skill again after a
+   compaction (the docs' own remedy for a person to apply) helps, is for that task.
 
 3. **An input to ADR 0024 finding 3** ("should I?" as a request for a view), which stays the author's to decide. Upstream
    met the same shape and splits on whether the person asked for the process: asked (by name, or "for a design
@@ -99,10 +109,17 @@ the reverse: the person makes a choice, and Claude never states it.
   release commits. Scratch copies in `/tmp`, not in the repo.
 - The Claude Code docs, `https://code.claude.com/docs/en/skills.md`, section "Skill content lifecycle" and the
   troubleshooting line on a compacted conversation, fetched the same day.
-- Our numbers, from `wc -c` and `grep -b '^## '` on `skills/decide-together/SKILL.md` (21,106 bytes, ASCII, so also
-  21,106 characters): the headings' byte offsets are in decision 2, and `head -c 20000` ends inside the paragraph that
-  begins "The record holds the person's own words", in its sentence on `git -C <folder> remote`.
+- Our sizes, from `wc -c` and `grep -b '^## '` on `skills/decide-together/SKILL.md` (21,106 bytes, ASCII, so also 21,106
+  characters): the headings' byte offsets are in decision 2, and `head -c 20000` ends inside the paragraph that begins
+  "The record holds the person's own words", in its sentence on `git -C <folder> remote`.
+- Our token count, from a scratch script in `/tmp` that is not kept: `claude -p` with hooks off and nothing saved, the
+  file given with `--append-system-prompt-file`, model alias `sonnet` (Sonnet 5.5), the first request's input and cache
+  tokens, two runs per variant (both runs of each gave the same total). Baseline (a one-line file) 23,568 tokens. Above
+  it: the first 18,754 bytes 6,169; the first 19,362 bytes 6,353; the first 20,000 bytes 6,566; the whole file 6,921
+  (3.04 to 3.05 bytes a token throughout). 5,000 tokens at 3.05 is byte 15,250. Another model may count differently, and
+  the docs do not say how Claude Code counts.
+- Trial 2's compactions: the session store's compaction records for that session, two, at the times in decision 2.
+  Trial 1's were not looked up.
 - Not done, and what limits the result: **no session ran with brainstorming**, so every claim about how it behaves is
-  its text and its release notes; upstream's figures are its own scenario tests on build requests; whether a compaction
-  happened in either trial was not checked; how Claude Code cuts a skill is the docs' word (tokens) against upstream's
-  (20,000 characters), and the byte measure is an upper bound.
+  its text and its release notes; upstream's figures are its own scenario tests on build requests; no run showed what a
+  compacted `decide-together` session does without its tail.
