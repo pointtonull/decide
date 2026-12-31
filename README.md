@@ -7,8 +7,9 @@ time, you answer in a small TUI, and it does not know the answer in advance.
 
 Status: early. The yes/no, choose, rank and bisect (halving and threshold) screens run, and the skill is a draft
 (`skills/decide-together/SKILL.md`). A decision tree in the SilverDecisions sense (decision, chance and terminal nodes,
-probabilities and payoffs, a roll-back, sensitivity analysis) is the next piece and is not built: see
-`decisions/0028-*.md`. Design in `decisions/`, starting with `0001-decide-together-skill-and-tuis.md`.
+probabilities and payoffs, a roll-back, sensitivity analysis) is the next piece and is mostly not built: only a Node
+helper that rolls a tree file back exists (`rollback/`), and nothing calls it yet. See `decisions/0028-*.md` and
+`decisions/0032-*.md`. Design in `decisions/`, starting with `0001-decide-together-skill-and-tuis.md`.
 
 ## Try it
 

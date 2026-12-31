@@ -108,7 +108,7 @@ sent. Read its `question` and `answer` against what you sent before you use eith
 
 How `decide-rank` and the two modes of `decide-bisect` work and how to read their results, what the person's `e` key does
 to each, and picture files are in "Screen details", the last section. A compaction keeps only the start of this file and
-cuts it: if it is missing, invoke this skill again before you use them.
+cuts it: if it is missing or cut short, invoke this skill again before you use them.
 
 Use a fresh folder per question:
 

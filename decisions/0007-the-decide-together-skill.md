@@ -295,12 +295,13 @@ follows meant settling what the slogans left open:
       reworded. "Asking" keeps the table (which says the threshold's yes end comes first), the call, the exit statuses,
       the opening line, the chat fallback, the cancel, the `e` key's first bullet (the question: it guards rule 4) and
       the first two sentences on pictures (they guard rule 2). Added: headings in "Screen details", one sentence ending
-      the picture stub, and a pointer paragraph that says where the details are and, since a compaction cuts them, to
-      invoke the skill again if they are missing (the docs' remedy for a person; not tried: whether a re-invoke after a
-      compaction returns the full text or the "already loaded" note).
+      the picture stub, one line ahead of the `e` key's other bullets, and a pointer paragraph that says where the
+      details are and, since a compaction cuts them, to invoke the skill again if they are missing or cut short (the cut
+      falls inside the first of them, so a compacted session still sees part of it; the docs' remedy for a person; not
+      tried: whether a re-invoke after a compaction returns the full text or the "already loaded" note).
     - **Measured** (ADR 0029's method, `claude -p`, Sonnet 5.5; the baseline moved from 15,866 to 15,906 between
       batches, so each figure is a range): the file is 21,693 bytes and about 7,070 tokens; up to the end of "Ending",
-      14,437 bytes, 4,640 to 4,680 tokens; the first 15,250 bytes, 4,900 to 4,940, so 5,000 tokens fall near byte
+      14,437 bytes when measured (14,450 after a 13-byte wording fix), 4,640 to 4,680 tokens; the first 15,250 bytes, 4,900 to 4,940, so 5,000 tokens fall near byte
       15,400. The kept part ends 6 to 7% under the limit. `$ARGUMENTS` is part of the rendered text, so a long decision
       text eats that margin (about 300 tokens, a long paragraph). The old file was 6,917 tokens, as ADR 0029 said.
     - **`tests/test_skill.py` keeps it so**: "Ending" must end by byte 14,500 and "Screen details" must be the last

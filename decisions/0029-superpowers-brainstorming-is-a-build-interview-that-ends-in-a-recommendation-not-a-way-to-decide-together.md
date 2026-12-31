@@ -61,7 +61,7 @@ the reverse: the person makes a choice, and Claude never states it.
    compaction (the docs' own remedy for a person to apply) helps, is for that task. *Done 2026-12-31 (ADR 0007
    decision 28): the skill was reordered, not split (a split's file was never read in three runs), with a test, and a
    pointer paragraph that says to invoke the skill again if "Screen details" is missing; "Ending" now ends at byte
-   14,437, 4,640 to 4,680 tokens.*
+   14,450, 4,640 to 4,690 tokens.*
 
 3. **An input to ADR 0024 finding 3** ("should I?" as a request for a view), which stays the author's to decide. Upstream
    met the same shape and splits on whether the person asked for the process: asked (by name, or "for a design

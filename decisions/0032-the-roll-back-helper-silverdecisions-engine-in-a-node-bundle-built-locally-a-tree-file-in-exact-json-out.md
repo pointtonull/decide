@@ -63,8 +63,9 @@ refusal looks like.
   is too slow; none is built.
 - **Node is a runtime dependency that can break without any change of ours.** It did on the day the helper was built:
   the author's Homebrew `node` 26.15.1_2 would not start after `simdjson` was upgraded under it
-  (`libsimdjson.40.dylib` not found; `node` 26.15.1_3 is the rebuild). Nothing in this repo caused it or can fix it. It
-  is the first real case of ADR 0030's "Revisit when: Node is missing where the skill runs".
+  (`libsimdjson.40.dylib` not found, the library having moved to `.41`; `brew info node` lists 26.15.1_3 as available,
+  which is probably built against it: not tried). Nothing in this repo caused it or can fix it. It is the first real
+  case of ADR 0030's "Revisit when: Node is missing where the skill runs".
 - **Only expected-value `max` and `min` are tested.** The other single-criterion rules (`maxi-min`, `maxi-max`,
   `mini-max`, `mini-min`) are accepted and run the engine's own code, with no test of ours.
 - **The result drops what the app shows and the helper does not need**: the policy tables, the display values, the
@@ -103,9 +104,10 @@ refusal looks like.
   guard, the unknown-rule check, the validation, the pre-0.7.0 fallback, the atomic rename, `optimal`, the `#`
   probability) were each caught by the test that names it, and the source was restored and rebuilt after.
 - **Real files**, fetched into a scratch folder and not kept (`SilverDecisions/sd-computations`
-  `test/trees/rockefellerWithParamsNoRandom.json`, and `payoffrules_pass.json` of ADR 0031):
-  - the rockefeller file rolled back to `"1075"` with `sprzedaj` 750, `instaluj` 1000 and `testuj` 1075 optimal, the
-    values and the `optimal` flags the app saved in its own `computed`;
+  `test/trees/rockefellerWithParamsNoRandom.json`, `payoffrules_pass.json` of ADR 0031, and `sample-tree.json`):
+  - the rockefeller file rolled back to `"1075"`: the root's three edges are `sprzedaj` 750, `instaluj` 1000 and
+    `testuj` 1075, and only `testuj` is optimal (the edges below the other two are not). The root value and the
+    `optimal` flags match the ones the app saved in its own `computed`;
   - `payoffrules_pass.json` with its `rule` removed gave `"7/3"`, which is ADR 0031's saved `["2 1/3"]`; with its own
     rule (`max-max`, two criteria) it is refused, exit 2;
   - `sample-tree.json` (`p = random(0,1)`) rolled back to a different number each run, as decision 7 says.
