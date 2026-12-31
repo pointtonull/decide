@@ -30,7 +30,7 @@ describes (read 2026-12-29 through a fetch agent, see Evidence):
   ICERs. **Flipping** a probability-only subtree reverses its order of conditioning by Bayes' formula.
 - **A file.** JSON with a `data.trees` list of root nodes; a node has a `type`, `childEdges`, a name and optional code and
   scope; an edge has a name, `payoff` and `probability`. The wiki's developer's guide names the keys but gives no
-  complete file, so the nesting of payoffs and probabilities is not yet known (Revisit when).
+  complete file; the nesting of payoffs and probabilities was read from real files on 2026-12-31 (ADR 0031).
 
 What was built instead, and why it was wrong:
 
@@ -115,7 +115,8 @@ What was built instead, and why it was wrong:
 ## Revisit when
 
 - **A real SilverDecisions JSON file is read** (the repo's `examples/`): the nesting of payoffs and probabilities, whether
-  they are strings or evaluated numbers, and what `computed` holds decide whether writing the format is cheap.
+  they are strings or evaluated numbers, and what `computed` holds decide whether writing the format is cheap. **Done
+  2026-12-31, ADR 0031** (the repo has no `examples/`; the files are in `demo/data/` and `test/trees/`).
 - **The first numeric tree is used on a real decision**: check that a crude estimate is not mistaken for a result by the
   person, and that "confirm the looked-up estimate" is one question and not a chore.
 - **The value of information needs a number the tree has not got** (a probability of an answer, a cost of asking): then
@@ -130,7 +131,8 @@ What was built instead, and why it was wrong:
   Usage tricks and known issues; 6 Working with variables; 7 Sensitivity analysis; 8 Multiple criteria decision
   analysis; Documentation; Developer's guide (the JSON keys); Gallery; Community; SilverDecisions in SPOD. Not read: the
   example JSON files and images the pages link to. The wiki does not write the roll-back as an equation: that a terminal
-  node's payoff is the sum along its path is the agent's inference from "aggregate payoff of the whole path".
+  node's payoff is the sum along its path is the agent's inference from "aggregate payoff of the whole path"
+  (ADR 0031 confirms it from a real file's `computed`).
 - **The author's three answers, 2026-12-29** (a form, after ADR 0001 to 0027 and the wiki were laid out): remove the
   tree layer only and keep the screens; numbers as "looked-up estimates as a starting point", with the note "progressive
   as the tree matures, and only when VOI justifies it; we start with a crude estimate; then a RCF estimate; then we dig
