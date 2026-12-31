@@ -4,11 +4,11 @@ Project: Decide
 
 # Current
 
-- [-] tree: roll-back: Node helper that rolls a SilverDecisions JSON file back with sd-computations, bundle built locally with esbuild, JSON out (ADR 0030)
 - [x] tree: silverdecisions: fetch a real example JSON file from the repo and note how payoffs and probabilities are nested (ADR 0028)
 - [x] evaluate: superpowers' brainstorming skill
 - [x] tree: decide whether our own roll-back engine or SilverDecisions' JSON file is the starting point (ADR 0028)
 - [x] skill: decide-together: reorder or split SKILL.md so Stopping and Ending fall inside the first 5,000 tokens a compaction keeps (ADR 0029)
+- [x] tree: roll-back: Node helper that rolls a SilverDecisions JSON file back with sd-computations, bundle built locally with esbuild, JSON out (ADR 0030)
 
 # Backlog
 
