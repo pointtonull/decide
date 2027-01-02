@@ -6,7 +6,7 @@ Project: Decide
 
 - [x] tree: roll-back: Python call: run rollback/dist/rollback.cjs from decide, return its result as Fractions, tell the failures apart by exit code (ADR 0032)
 - [x] tree: roll-back: Node missing, not starting or bundle not built: say so and what to run, and put the build step in the install docs (ADR 0030)
-- [x] run experiment with the decide-together skill on one real decision: "best course of action for me to stay legally in UK now that I am not longer employed by TripAdvisor" +
+- [x] run experiment with the decide-together skill on one real private decision +
 
 # Backlog
 
