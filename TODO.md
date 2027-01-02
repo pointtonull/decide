@@ -4,11 +4,14 @@ Project: Decide
 
 # Current
 
-- [-] run experiment with the decide-together skill on one real decision: "best course of action for me to stay legally in UK now that I am not longer employed by TripAdvisor" +
 - [x] tree: roll-back: Python call: run rollback/dist/rollback.cjs from decide, return its result as Fractions, tell the failures apart by exit code (ADR 0032)
 - [x] tree: roll-back: Node missing, not starting or bundle not built: say so and what to run, and put the build step in the install docs (ADR 0030)
+- [x] run experiment with the decide-together skill on one real decision: "best course of action for me to stay legally in UK now that I am not longer employed by TripAdvisor" +
 
 # Backlog
+
+- [ ] skill: try: run decide-together on a real private decision from scratch, via /decide-together, DECIDE_SPLIT set, to the stop, the final question and a record kept outside this repo (ADR 0025)
+- [ ] skill: try: record how that run went in an ADR, the decision's shape only, against the open revisit lines of ADRs 0007, 0024, 0025 (silent look-up, pane wait, record place, compaction)
 
 # Sat 02 Jan 2027
 
