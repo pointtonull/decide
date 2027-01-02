@@ -1,6 +1,7 @@
 # 0032: the roll-back helper: SilverDecisions' engine in a Node bundle built locally, a tree file in, exact JSON out
 
-Date: 2026-12-31. Status: implemented and tested (`rollback/`, `tests/test_rollback.py`); nothing calls it yet. Follows
+Date: 2026-12-31. Status: implemented and tested (`rollback/`, `tests/test_rollback.py`); called from Python by ADR 0033
+(stdout is enough, and the failures are told apart there), not yet by the skill. Follows
 ADR 0030 decisions 1 to 4 and settles what its decision 5 left open for the helper (where it lives, the versions to
 pin). TODO task: `tree: roll-back: Node helper that rolls a SilverDecisions JSON file back with sd-computations, bundle
 built locally with esbuild, JSON out (ADR 0030)`.
@@ -75,7 +76,10 @@ refusal looks like.
 
 ## Revisit when
 
-- **The Python side calls the helper** (next task): does a caller need `--output` at all, or is stdout enough? And does
+- **The Python side calls the helper** (answered by ADR 0033: stdout is enough; "node does not start" and "the bundle is
+  not built" cannot come from the helper's exit codes, since neither runs it, so the caller looks for node and the bundle
+  before running, asks `node --version` only after an exit code the helper never uses, and reads the codes for the
+  rest): does a caller need `--output` at all, or is stdout enough? And does
   it need to tell "node does not start" from "the bundle is not built" from "the tree is invalid" by exit code, and not
   by reading stderr?
 - **The first value-of-information sweep runs on a real tree**: if the 0.4 s per process is felt, move the loop inside

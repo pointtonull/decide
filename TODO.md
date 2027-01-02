@@ -4,16 +4,19 @@ Project: Decide
 
 # Current
 
+- [-] run experiment with the decide-together skill on one real decision: "best course of action for me to stay legally in UK now that I am not longer employed by TripAdvisor" +
+- [x] tree: roll-back: Python call: run rollback/dist/rollback.cjs from decide, return its result as Fractions, tell the failures apart by exit code (ADR 0032)
+- [x] tree: roll-back: Node missing, not starting or bundle not built: say so and what to run, and put the build step in the install docs (ADR 0030)
+
+# Backlog
+
+# Sat 02 Jan 2027
+
 - [x] tree: silverdecisions: fetch a real example JSON file from the repo and note how payoffs and probabilities are nested (ADR 0028)
 - [x] evaluate: superpowers' brainstorming skill
 - [x] tree: decide whether our own roll-back engine or SilverDecisions' JSON file is the starting point (ADR 0028)
 - [x] skill: decide-together: reorder or split SKILL.md so Stopping and Ending fall inside the first 5,000 tokens a compaction keeps (ADR 0029)
 - [x] tree: roll-back: Node helper that rolls a SilverDecisions JSON file back with sd-computations, bundle built locally with esbuild, JSON out (ADR 0030)
-
-# Backlog
-
-- [ ] tree: roll-back: Python call: run rollback/dist/rollback.cjs from decide, return its result as Fractions, tell the failures apart by exit code (ADR 0032)
-- [ ] tree: roll-back: Node missing, not starting or bundle not built: say so and what to run, and put the build step in the install docs (ADR 0030)
 
 # Thu 31 Dec 2026
 

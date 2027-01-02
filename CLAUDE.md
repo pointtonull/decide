@@ -14,16 +14,19 @@ person answers in a TUI, and neither side knows the answer up front. Started 202
   `PATH` with `uv tool install --editable .` (ADR 0007 decision 19): code edits are live, but a new or renamed entry
   point needs that command run again.
 - `src/decide/`: `common.py` (the contract every screen shares: ADR 0003) and one module per screen (`yesno.py`,
-  `choose.py`, `bisect.py`, `rank.py`), and `opener.py` (`decide-open`, ADR 0011). There is no tree code in Python:
-  "decision tree" here means SilverDecisions' model, with probabilities, payoffs and a roll-back (ADR 0028), and the tree
-  is not built yet beyond `rollback/`.
+  `choose.py`, `bisect.py`, `rank.py`), `opener.py` (`decide-open`, ADR 0011) and `rollback.py` (`roll_back()`: runs
+  the Node helper and returns its result as `Fraction`s, ADR 0033; no screen, no entry point, and it imports neither
+  Textual nor `common.py`). There is no other tree code in Python: "decision tree" here means SilverDecisions' model,
+  with probabilities, payoffs and a roll-back (ADR 0028), and the tree is not built yet beyond `rollback/` and that call.
 - `rollback/`: Node, not Python. The helper that rolls a SilverDecisions tree file back with SilverDecisions' own engine
   (ADR 0030, ADR 0032). The repo holds its recipe (`rollback.js`, `package.json`, `package-lock.json`, `README.md`), never
   the bundle: the engine is LGPL-3.0 and this repo is MIT, so `dist/` and `node_modules/` stay git-ignored and the bundle
-  is built on the machine (`cd rollback && npm ci --ignore-scripts && npm run build`). Nothing calls it yet.
+  is built on the machine (`cd rollback && npm ci --ignore-scripts && npm run build`). Only `decide.rollback` calls it;
+  the skill does not yet.
 - `tests/`: one test file per screen, one for the opener (Textual pilot plus a few runs on a pty), `test_rollback.py`
-  (the helper's bundle run in Node; it skips, saying why, when `node` does not start or the bundle is not built) and
-  `test_skill.py`, which keeps `SKILL.md`'s "Stopping" and "Ending" inside the 5,000 tokens a compaction keeps (ADR 0007
+  (the helper's bundle run in Node; it skips, saying why, when `node` does not start or the bundle is not built),
+  `test_rollback_call.py` (`decide.rollback`: a fake `node` script for every failure, so that half never skips, and the
+  real bundle for the results) and `test_skill.py`, which keeps `SKILL.md`'s "Stopping" and "Ending" inside the 5,000 tokens a compaction keeps (ADR 0007
   decision 28). `uv run pytest`.
 - `skills/decide-together/SKILL.md`: the skill (a draft, ADR 0007). `~/.claude/skills/decide-together` is a symlink to
   its folder (ADR 0007 decision 14), so an edit to it is live in every project at once.

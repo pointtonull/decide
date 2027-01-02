@@ -1,7 +1,8 @@
 # 0030: the new tree's starting point: SilverDecisions' file and engine, or our own roll-back
 
 Date: 2026-12-31. Status: accepted by the author (a form, 2026-12-31: option A marked, no notes); the helper is built
-(ADR 0032), nothing calls it yet. TODO task: `tree: decide whether our own roll-back engine or SilverDecisions' JSON
+(ADR 0032) and called from Python (ADR 0033, which also says what is reported when Node is missing); the skill does not
+call it yet. TODO task: `tree: decide whether our own roll-back engine or SilverDecisions' JSON
 file is the starting point (ADR 0028)`. Follows ADR 0028 decision 5 and ADR 0031 (a real SilverDecisions file).
 
 ## Context
@@ -67,7 +68,8 @@ when a need appears that the Python one would take real work to meet (Revisit wh
    skill's business.
 5. **Not decided here**: where the helper lives in the repo, how the Python side calls it, the versions to pin, and
    what the skill does when Node is missing. Each is a task of the first iteration. (Where it lives and the versions:
-   ADR 0032, decisions 1 and 2.)
+   ADR 0032, decisions 1 and 2. How the Python side calls it, and the message for a missing Node, a Node that does not
+   start and a bundle not built: ADR 0033. What the skill does with that message is still open.)
 
 ## Consequences
 

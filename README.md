@@ -8,8 +8,9 @@ time, you answer in a small TUI, and it does not know the answer in advance.
 Status: early. The yes/no, choose, rank and bisect (halving and threshold) screens run, and the skill is a draft
 (`skills/decide-together/SKILL.md`). A decision tree in the SilverDecisions sense (decision, chance and terminal nodes,
 probabilities and payoffs, a roll-back, sensitivity analysis) is the next piece and is mostly not built: only a Node
-helper that rolls a tree file back exists (`rollback/`), and nothing calls it yet. See `decisions/0028-*.md` and
-`decisions/0032-*.md`. Design in `decisions/`, starting with `0001-decide-together-skill-and-tuis.md`.
+helper that rolls a tree file back exists (`rollback/`), and `decide.rollback` calls it from Python; the skill uses
+neither yet. See `decisions/0028-*.md`, `decisions/0032-*.md` and `decisions/0033-*.md`. Design in `decisions/`,
+starting with `0001-decide-together-skill-and-tuis.md`.
 
 ## Try it
 
@@ -44,7 +45,8 @@ keyboard for five minutes, it opens nothing and exits 3.
 
 ## Install
 
-Two steps, both from the root of this checkout, so the skill runs from any project and not only from here.
+Two steps, both from the root of this checkout, so the skill runs from any project and not only from here (a third,
+below, is only for the decision tree).
 
 The commands, on `PATH` (`~/.local/bin` for uv's tools):
 
@@ -64,6 +66,20 @@ ln -s "$PWD/skills/decide-together" ~/.claude/skills/decide-together
 
 A running session picks the skill up with no restart; ask for it with `/decide-together` or "help me decide ...". The
 skill finds the screens on `PATH` and asks in chat where they are not (`decisions/0007-*.md`, decisions 14 and 19).
+
+The roll-back of a decision tree (a third step, only for the tree, which the skill does not use yet) runs
+SilverDecisions' engine in Node. It needs **Node.js with npm** on `PATH`, and a bundle built on your machine, because
+the engine is LGPL-3.0 and this repo is MIT, so the bundle is never committed:
+
+```sh
+cd rollback
+npm ci --ignore-scripts    # installs the pinned engine and esbuild; runs none of their install scripts
+npm run build              # writes rollback/dist/rollback.cjs (2 MB)
+```
+
+`decide.rollback` finds the bundle beside the package, so this needs the editable install above. When Node is missing,
+does not start, or the bundle is not built, `decide.rollback.roll_back` raises an error that says so and what to run
+(`decisions/0033-*.md`); `rollback/README.md` has the helper's own notes.
 
 ## Why
 

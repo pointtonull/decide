@@ -33,6 +33,14 @@ node's path in the file), 3 the output cannot be written. Every number in the re
 An input file needs only what the skill writes: the trees, and `code` for the variables (no `location`, `computed` or
 ids). Only one-criterion rules are rolled back; a file whose `rule` is one of the four two-criteria rules is refused.
 
+## Call it from Python
+
+`decide.rollback.roll_back(tree)` (`src/decide/rollback.py`, ADR 0033) runs the bundle on a tree file (a dict, or a path)
+and returns `RollBack(rule, trees)` with every number a `Fraction`. It tells the failures apart, each with what to run:
+`NodeMissing`, `BundleNotBuilt` and `NodeBroken` (all `Unavailable`), `InvalidTree` (exit 2, with the helper's lines in
+`.reasons`) and `RollbackFailed` (anything else). It finds this folder beside the package, so it needs the editable
+install of the top-level README.
+
 ## Test
 
 `uv run pytest tests/test_rollback.py` from the repo root. It skips, and says why, when `node` is missing or does not

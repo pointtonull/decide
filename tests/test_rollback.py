@@ -9,23 +9,21 @@ import json
 import shutil
 import subprocess
 from fractions import Fraction
-from pathlib import Path
 
 import pytest
 
+from decide.rollback import BUNDLE, Unavailable, check
+
 NODE = shutil.which("node")
-BUNDLE = Path(__file__).parent.parent / "rollback" / "dist" / "rollback.cjs"
 
 
 def why_not():
-    """Why the helper cannot run here, or None."""
-    if NODE is None:
-        return "node is not on PATH"
-    started = subprocess.run([NODE, "--version"], capture_output=True, text=True)
-    if started.returncode != 0:
-        return f"node does not start (exit {started.returncode}): {started.stderr.strip()[:300]}"
-    if not BUNDLE.exists():
-        return "the bundle is not built: cd rollback && npm ci --ignore-scripts && npm run build"
+    """Why the helper cannot run here, or None: the words of `decide.rollback.check`, so a skip says what the person
+    would be told (ADR 0033)."""
+    try:
+        check()
+    except Unavailable as error:
+        return " ".join(str(error).split())
     return None
 
 
